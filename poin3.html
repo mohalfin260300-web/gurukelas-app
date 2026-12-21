@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desain Komplit — Penilaian &amp; Rapor IKM Kelas 3</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f3f6f5; color: #0f172a; }
+    .nav-item { transition: all 0.15s ease; }
+    .nav-item.active {
+      background: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.22);
+    }
+    .nav-item.active i, .nav-item.active svg { color: #ffffff !important; }
+    .nav-item.active .step-num { background: rgba(255,255,255,0.2); color: #fff; }
+    .paper-shadow {
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .toggle-pill { transition: all 0.15s ease; user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      aside, #mobile-nav, #top-header, .no-print, #toast, #modal-backdrop { display: none !important; }
+      body { background: #fff !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .paper-shadow { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Desktop Left Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
+    <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-slate-900 truncate">Rapor &amp; Penilaian</div>
+        <div class="text-[11px] text-slate-500 truncate">Modul 3 · Kurikulum Merdeka</div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3 space-y-1">
+      <div class="px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ringkasan</div>
+      <button data-nav="dashboard" class="nav-item active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-500 shrink-0"></i>
+        <span>Dashboard &amp; Alur</span>
+      </button>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Input Data (7 Bagian)</div>
+      <button data-nav="sekolah" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+        <span>Data Sekolah</span>
+      </button>
+      <button data-nav="master" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+        <span>Siswa, Mapel &amp; Ekskul</span>
+      </button>
+      <button data-nav="tplm" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+        <span>TP &amp; Lingkup Materi</span>
+      </button>
+      <button data-nav="formatif" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">4</span>
+        <span>Asesmen Formatif</span>
+      </button>
+      <button data-nav="sumatif" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">5</span>
+        <span>Asesmen Sumatif</span>
+      </button>
+      <button data-nav="ekskul" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">6</span>
+        <span>Ekskul &amp; Ketidakhadiran</span>
+      </button>
+
+      <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Rekap &amp; Cetak</div>
+      <button data-nav="output" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+        <span class="step-num w-5 h-5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">7</span>
+        <span>Rapor, Leger &amp; Induk</span>
+      </button>
+    </div>
+
+    <div class="p-3 border-t border-slate-100">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">
+        <div class="font-semibold flex items-center gap-1.5 mb-0.5">
+          <i data-lucide="flask-conical" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Mode Preview Konsep</span>
+        </div>
+        <p class="text-amber-800/90 leading-snug">Semua perubahan di sini langsung tersinkron ke tab Rapor &amp; Leger.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header -->
+    <header id="top-header" class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="page-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Dashboard &amp; Alur Penilaian</h1>
+              <span class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">IKM 2022 → Web</span>
+            </div>
+            <p id="header-subtitle" class="text-[11px] text-slate-500 truncate"></p>
+          </div>
+        </div>
+
+        <!-- Global Mapel Selector (shown on TP/LM, Formatif, Sumatif) -->
+        <div id="global-mapel-wrap" class="hidden items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 self-start sm:self-auto">
+          <i data-lucide="book-open" class="w-4 h-4 text-teal-700 shrink-0"></i>
+          <label for="mapel-select" class="text-xs font-medium text-slate-500 shrink-0">Mapel:</label>
+          <select id="mapel-select" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"></select>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal Nav -->
+      <nav id="mobile-nav" class="lg:hidden px-4 pb-2.5 overflow-x-auto no-scrollbar">
+        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl min-w-max text-xs">
+          <button data-nav="dashboard" class="nav-item active px-3 py-1.5 rounded-lg font-medium text-slate-600">Dashboard</button>
+          <button data-nav="sekolah" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">1. Sekolah</button>
+          <button data-nav="master" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">2. Master</button>
+          <button data-nav="tplm" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">3. TP/LM</button>
+          <button data-nav="formatif" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">4. Formatif</button>
+          <button data-nav="sumatif" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">5. Sumatif</button>
+          <button data-nav="ekskul" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">6. Ekskul</button>
+          <button data-nav="output" class="nav-item px-3 py-1.5 rounded-lg font-medium text-slate-600">7. Rapor</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-5">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4" id="dash-kpis"></div>
+
+        <!-- 7-Step Workflow Checklist Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Peta Lengkap Input &amp; Output (Pengganti 77 Sheet Excel)</h2>
+              <p class="text-xs text-slate-500">Klik kartu mana saja untuk mencoba langsung tampilan dan interaksinya.</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 self-start">Semua tersambung real-time</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="dash-steps"></div>
+        </div>
+
+        <!-- Excel Bugs Fixed Notice -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="shield-check" class="w-4 h-4 text-teal-700"></i>
+            <h3 class="text-sm font-bold text-slate-900">Perbaikan dari Temuan File Excel IKM 2022</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="font-semibold text-slate-800 mb-1">Tanpa broken link / VBA</div>
+              <p class="text-slate-600">Tidak ada lagi error <code class="text-[11px]">[3]IDENTITAS!D19</code> atau macro cetak yang terblokir.</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="font-semibold text-slate-800 mb-1">Deskripsi rapi otomatis</div>
+              <p class="text-slate-600">Hilang koma gantung di akhir kalimat, otomatis memakai kata <em>"dan"</em> + bisa diedit manual.</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="font-semibold text-slate-800 mb-1">Slot Ekskul sinkron</div>
+              <p class="text-slate-600">Input dan cetak selalu serasi (tidak lagi 4 slot di <code class="text-[11px]">NEKS</code> vs 5 baris di <code class="text-[11px]">RAPOR</code>).</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="font-semibold text-slate-800 mb-1">Absensi dari Poin 1</div>
+              <p class="text-slate-600">Rekap <strong>S / I / A</strong> disiapkan terhubung otomatis dari Administrasi Harian.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: 1. DATA SEKOLAH -->
+      <section id="view-sekolah" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6">
+          <div class="mb-4">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">1. Identitas Sekolah &amp; Semester</h2>
+            <p class="text-xs text-slate-500">Pengganti sheet <code class="text-[11px]">DATA SEKOLAH</code>. Setiap perubahan langsung tampil di Sampul, Rapor, dan Buku Induk.</p>
+          </div>
+          <div id="sekolah-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm"></div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+            <button id="btn-save-sekolah" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Terapkan Perubahan</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: 2. MASTER SISWA, MAPEL & EKSKUL -->
+      <section id="view-master" class="hidden space-y-4">
+        <div class="inline-flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
+          <button data-sub="siswa" class="master-sub-btn px-3.5 py-2 rounded-lg font-semibold bg-teal-700 text-white transition">Daftar Siswa</button>
+          <button data-sub="mapel" class="master-sub-btn px-3.5 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition">Mapel &amp; Mulok</button>
+          <button data-sub="ekskul-list" class="master-sub-btn px-3.5 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition">Program Ekskul</button>
+        </div>
+
+        <div id="master-sub-content"></div>
+      </section>
+
+      <!-- VIEW: 3. TP & LINGKUP MATERI -->
+      <section id="view-tplm" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Tujuan Pembelajaran (TP)</h2>
+                <p class="text-xs text-slate-500">Pengganti <code class="text-[11px]">TP 1–15</code>. Dipakai otomatis menyusun deskripsi rapor.</p>
+              </div>
+              <span id="tp-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 shrink-0"></span>
+            </div>
+            <ul id="tp-list" class="space-y-2 mb-4 flex-1"></ul>
+            <form id="add-tp-form" class="flex gap-2 pt-3 border-t border-slate-100">
+              <input id="new-tp-input" type="text" placeholder="Tambah TP baru (kalimat capaian)..." class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600" />
+              <button type="submit" class="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1 shrink-0 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Lingkup Materi (LM)</h2>
+                <p class="text-xs text-slate-500">Pengganti <code class="text-[11px]">LM 1–15</code>. Otomatis jadi kolom di Sumatif.</p>
+              </div>
+              <span id="lm-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 shrink-0"></span>
+            </div>
+            <ul id="lm-list" class="space-y-2 mb-4 flex-1"></ul>
+            <form id="add-lm-form" class="flex gap-2 pt-3 border-t border-slate-100">
+              <input id="new-lm-input" type="text" placeholder="Tambah judul LM baru..." class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600" />
+              <button type="submit" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg flex items-center gap-1 shrink-0 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: 4. ASESMEN FORMATIF -->
+      <section id="view-formatif" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">4. Asesmen Formatif (Pengganti <code class="text-xs">F1–F15</code>)</h2>
+              <p class="text-xs text-slate-500">Klik tombol status <strong>KKTP</strong> dan <strong>Tampil</strong> untuk menyusun kalimat capaian secara otomatis.</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+              <span class="px-2 py-1 rounded-md bg-teal-100 text-teal-800 font-medium">✓ Tercapai</span>
+              <span class="px-2 py-1 rounded-md bg-amber-100 text-amber-800 font-medium">! Bimbingan</span>
+              <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-500 font-medium">Hide</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm" id="formatif-table"></table>
+          </div>
+        </div>
+
+        <!-- Live Auto Description + Manual Override -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="wand-2" class="w-4 h-4 text-teal-700"></i>
+              <h3 class="text-sm font-bold text-slate-900">Pratinjau &amp; Edit Manual Deskripsi Rapor</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="formatif-preview-student" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-teal-600"></select>
+              <button id="btn-reset-desc" class="text-[11px] font-semibold text-slate-600 hover:text-teal-700 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-teal-300 transition">Reset Otomatis</button>
+            </div>
+          </div>
+          <div id="formatif-desc-preview" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: 5. ASESMEN SUMATIF -->
+      <section id="view-sumatif" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">5. Asesmen Sumatif (Pengganti <code class="text-xs">S1–S15</code>)</h2>
+              <p class="text-xs text-slate-500">Isi nilai 0–100. Kolom <strong>NA LM</strong>, <strong>NA SAS</strong>, dan <strong>Nilai Rapor</strong> dihitung seketika.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+                <span class="text-slate-500 font-medium">KKM:</span>
+                <input id="kkm-input" type="number" min="0" max="100" value="75" class="w-12 bg-transparent font-bold text-slate-800 text-center focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1">
+                <button data-weight="50-50" class="weight-btn px-3 py-1 rounded-lg text-xs font-semibold bg-teal-700 text-white transition">50:50 (Excel)</button>
+                <button data-weight="60-40" class="weight-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">60% : 40%</button>
+              </div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm" id="sumatif-table"></table>
+          </div>
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span id="formula-desc"></span>
+            <span>·</span>
+            <span>Nilai di bawah KKM ditandai amber sebagai pengingat remedial.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: 6. EKSKUL & KETIDAKHADIRAN -->
+      <section id="view-ekskul" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">6. Ekstrakurikuler &amp; Ketidakhadiran</h2>
+              <p class="text-xs text-slate-500">Pengganti <code class="text-[11px]">NEKS</code> &amp; kolom <code class="text-[11px]">S/I/A</code> di <code class="text-[11px]">DATA SISWA</code>. Jumlah slot ekskul input &amp; cetak selalu sinkron.</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 self-start">S/I/A nanti ditarik otomatis dari Poin 1</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs" id="ekskul-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: 7. OUTPUT (RAPOR, LEGER NA, SAMPUL, BUKU INDUK) -->
+      <section id="view-output" class="hidden space-y-4">
+        <div class="no-print bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-col gap-3">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <!-- Output Document Mode Switcher -->
+            <div class="inline-flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+              <button data-out="rapor" class="out-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white transition">Rapor Utama</button>
+              <button data-out="leger" class="out-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Leger Nilai (NA)</button>
+              <button data-out="sampul" class="out-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Sampul &amp; Identitas</button>
+              <button data-out="induk" class="out-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Buku Induk</button>
+            </div>
+
+            <!-- Export buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-export-xlsx" class="px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>Excel (.xlsx)</span>
+              </button>
+              <button id="btn-export-docx" class="px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="file-text" class="w-4 h-4"></i><span>Word (.docx)</span>
+              </button>
+              <button id="btn-print-rapor" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i><span>Cetak / PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="output-student-bar" class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <i data-lucide="user-check" class="w-4 h-4 text-teal-700 shrink-0"></i>
+            <label for="output-student-select" class="text-xs font-medium text-slate-600 shrink-0">Pilih Siswa (pengganti sel <code class="text-[11px]">L2 / J2</code>):</label>
+            <select id="output-student-select" class="text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:border-teal-600"></select>
+          </div>
+        </div>
+
+        <article id="output-paper" class="bg-white rounded-xl border border-slate-200 paper-shadow p-5 sm:p-10 text-slate-900 overflow-x-auto"></article>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900">Tambah Peserta Didik</h3>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="add-student-form" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+          <input name="nama" required type="text" placeholder="Contoh: Nadia Azzahra" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+          <input name="nis" type="text" placeholder="2406" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">NISN</label>
+          <input name="nisn" type="text" placeholder="0158100006" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
+          <select name="lp" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600">
+            <option value="L">Laki-laki (L)</option>
+            <option value="P">Perempuan (P)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat, Tgl Lahir</label>
+          <input name="ttl" type="text" placeholder="Salatiga, 12 Mei 2017" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ayah</label>
+          <input name="ayah" type="text" placeholder="Nama ayah" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ibu</label>
+          <input name="ibu" type="text" placeholder="Nama ibu" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-slate-100 mt-1">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Sample Preview Data ----------
+    const school = {
+      nama: "SD Contoh Nusantara (Preview)",
+      npsn: "20300001",
+      nss: "101032200001",
+      alamat: "Jl. Pendidikan No. 12",
+      kodePos: "50741",
+      desa: "Tingkir",
+      kecamatan: "Tingkir",
+      kabKota: "Salatiga",
+      provinsi: "Jawa Tengah",
+      email: "admin@sdcontoh.sch.id",
+      kepsek: "[Nama Kepala Sekolah]",
+      nipKepsek: "-",
+      waliKelas: "[Nama Wali Kelas]",
+      nipWali: "-",
+      kelas: "III A (Tiga A)",
+      fase: "B",
+      semester: "I (Satu)",
+      tahunAjaran: "2026/2027",
+      tanggalRapor: "Salatiga, 20 Desember 2026"
+    };
+
+    const ekskulPrograms = ["Pramuka", "Tahfidz", "Futsal", "Melukis", "Dokter Kecil", "Seni Tari"];
+
+    let students = [
+      { id: 1, nis: "2401", nisn: "0158100001", nama: "Bima Pratama", lp: "L", ttl: "Salatiga, 14 Feb 2017", agama: "Islam", alamat: "Jl. Melati No. 5", ayah: "Hendra Pratama", ibu: "Siti Rahma", sakit: 1, izin: 0, alpha: 0,
+        ekskul: [{ nama: "Pramuka", ket: "Aktif mengikuti latihan baris-berbaris dan kerja sama tim." }, { nama: "Tahfidz", ket: "Mampu menghafal surat pendek dengan makhraj yang baik." }] },
+      { id: 2, nis: "2402", nisn: "0158100002", nama: "Citra Dewi", lp: "P", ttl: "Semarang, 03 Apr 2017", agama: "Islam", alamat: "Jl. Kenanga No. 8", ayah: "Budi Santoso", ibu: "Rina Lestari", sakit: 0, izin: 1, alpha: 0,
+        ekskul: [{ nama: "Pramuka", ket: "Menunjukkan sikap disiplin dan suka membantu teman satu regu." }] },
+      { id: 3, nis: "2403", nisn: "0158100003", nama: "Daffa Ramadhan", lp: "L", ttl: "Salatiga, 22 Jun 2017", agama: "Islam", alamat: "Jl. Diponegoro No. 19", ayah: "Arif Hidayat", ibu: "Dewi Wulandari", sakit: 2, izin: 1, alpha: 0,
+        ekskul: [{ nama: "Futsal", ket: "Antusias berlatih teknik dasar dan menjunjung sportivitas." }] },
+      { id: 4, nis: "2404", nisn: "0158100004", nama: "Kirana Putri", lp: "P", ttl: "Kab. Semarang, 09 Agu 2017", agama: "Islam", alamat: "Jl. Cempaka No. 3", ayah: "Agus Wijaya", ibu: "Sri Utami", sakit: 0, izin: 0, alpha: 0,
+        ekskul: [{ nama: "Melukis", ket: "Kreatif memadukan warna dan tekun menyelesaikan karya." }] },
+      { id: 5, nis: "2405", nisn: "0158100005", nama: "Raka Mahendra", lp: "L", ttl: "Salatiga, 30 Okt 2017", agama: "Islam", alamat: "Jl. Flamboyan No. 11", ayah: "Joko Susilo", ibu: "Wati Nuraini", sakit: 1, izin: 0, alpha: 1,
+        ekskul: [{ nama: "Pramuka", ket: "Perlu meningkatkan fokus saat menerima arahan pembina." }] }
+    ];
+
+    const subjects = [
+      {
+        id: "bind", nama: "Bahasa Indonesia", jenis: "Intrakurikuler",
+        tps: [
+          { id: 1, text: "memahami ide pokok dari teks bacaan sederhana" },
+          { id: 2, text: "menulis kalimat efektif dengan huruf kapital dan tanda titik yang tepat" },
+          { id: 3, text: "menyampaikan pendapat secara lisan dengan runtut" }
+        ],
+        lms: ["Teks Narasi & Ide Pokok", "Tanda Baca & Ejaan", "Cerita Pengalaman"],
+        formatif: {
+          1: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 }, 3: { kktp: 0, tampil: 1 } },
+          2: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 }, 3: { kktp: 1, tampil: 1 } },
+          3: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 0, tampil: 1 }, 3: { kktp: 1, tampil: 0 } },
+          4: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 }, 3: { kktp: 1, tampil: 1 } },
+          5: { 1: { kktp: 0, tampil: 1 }, 2: { kktp: 0, tampil: 1 }, 3: { kktp: 1, tampil: 1 } }
+        },
+        customDesc: {},
+        sumatif: {
+          1: { lm: [84, 88, 76], nonTes: 80, tes: 78 },
+          2: { lm: [92, 95, 90], nonTes: 92, tes: 94 },
+          3: { lm: [78, 70, 74], nonTes: 75, tes: 68 },
+          4: { lm: [90, 86, 92], nonTes: 90, tes: 88 },
+          5: { lm: [68, 72, 70], nonTes: 72, tes: 66 }
+        }
+      },
+      {
+        id: "mtk", nama: "Matematika", jenis: "Intrakurikuler",
+        tps: [
+          { id: 1, text: "membaca dan menuliskan bilangan cacah sampai 1.000" },
+          { id: 2, text: "menyelesaikan soal penjumlahan dan pengurangan bersusun" },
+          { id: 3, text: "mengenali pola bilangan dan bangun datar sederhana" }
+        ],
+        lms: ["Bilangan Cacah", "Penjumlahan & Pengurangan", "Perkalian Dasar"],
+        formatif: {
+          1: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 }, 3: { kktp: 1, tampil: 1 } },
+          2: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 }, 3: { kktp: 0, tampil: 1 } },
+          3: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 0, tampil: 1 }, 3: { kktp: 0, tampil: 1 } },
+          4: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 }, 3: { kktp: 1, tampil: 1 } },
+          5: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 0, tampil: 1 }, 3: { kktp: 0, tampil: 1 } }
+        },
+        customDesc: {},
+        sumatif: {
+          1: { lm: [88, 90, 86], nonTes: 85, tes: 88 },
+          2: { lm: [84, 80, 78], nonTes: 82, tes: 76 },
+          3: { lm: [72, 68, 70], nonTes: 70, tes: 65 },
+          4: { lm: [95, 92, 94], nonTes: 94, tes: 92 },
+          5: { lm: [74, 65, 70], nonTes: 68, tes: 64 }
+        }
+      },
+      {
+        id: "ipas", nama: "IPAS", jenis: "Intrakurikuler",
+        tps: [
+          { id: 1, text: "menjelaskan tahapan siklus hidup makhluk hidup di sekitar" },
+          { id: 2, text: "mengidentifikasi perubahan wujud benda sederhana" }
+        ],
+        lms: ["Siklus Hidup", "Wujud & Perubahan Benda"],
+        formatif: {
+          1: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          2: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          3: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 0, tampil: 1 } },
+          4: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          5: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 0, tampil: 1 } }
+        },
+        customDesc: {},
+        sumatif: {
+          1: { lm: [86, 84], nonTes: 88, tes: 82 },
+          2: { lm: [92, 90], nonTes: 90, tes: 92 },
+          3: { lm: [80, 74], nonTes: 78, tes: 72 },
+          4: { lm: [88, 90], nonTes: 88, tes: 86 },
+          5: { lm: [76, 70], nonTes: 74, tes: 70 }
+        }
+      },
+      {
+        id: "pkn", nama: "Pendidikan Pancasila", jenis: "Intrakurikuler",
+        tps: [
+          { id: 1, text: "menerapkan nilai gotong royong di lingkungan kelas" },
+          { id: 2, text: "mengenal hak dan kewajiban sebagai anggota kelas" }
+        ],
+        lms: ["Gotong Royong", "Hak & Kewajiban"],
+        formatif: {
+          1: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          2: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          3: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          4: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 1, tampil: 1 } },
+          5: { 1: { kktp: 1, tampil: 1 }, 2: { kktp: 0, tampil: 1 } }
+        },
+        customDesc: {},
+        sumatif: {
+          1: { lm: [90, 88], nonTes: 92, tes: 86 },
+          2: { lm: [94, 92], nonTes: 94, tes: 92 },
+          3: { lm: [84, 82], nonTes: 84, tes: 80 },
+          4: { lm: [92, 90], nonTes: 92, tes: 90 },
+          5: { lm: [80, 74], nonTes: 78, tes: 72 }
+        }
+      },
+      {
+        id: "bjw", nama: "Bahasa Jawa", jenis: "Muatan Lokal",
+        tps: [
+          { id: 1, text: "memahami ungkapan sopan santun bahasa Jawa ngoko dan krama sederhana" }
+        ],
+        lms: ["Unggah-Ungguh Basa"],
+        formatif: {
+          1: { 1: { kktp: 1, tampil: 1 } },
+          2: { 1: { kktp: 1, tampil: 1 } },
+          3: { 1: { kktp: 1, tampil: 1 } },
+          4: { 1: { kktp: 1, tampil: 1 } },
+          5: { 1: { kktp: 0, tampil: 1 } }
+        },
+        customDesc: {},
+        sumatif: {
+          1: { lm: [84], nonTes: 82, tes: 80 },
+          2: { lm: [90], nonTes: 88, tes: 90 },
+          3: { lm: [78], nonTes: 76, tes: 74 },
+          4: { lm: [88], nonTes: 86, tes: 88 },
+          5: { lm: [72], nonTes: 70, tes: 68 }
+        }
+      }
+    ];
+
+    // ---------- App State ----------
+    const state = {
+      activeNav: "dashboard",
+      masterSub: "siswa",
+      activeMapelId: "bind",
+      selectedStudentId: 1,
+      weightMode: "50-50",
+      kkm: 75,
+      outputMode: "rapor"
+    };
+
+    const navTitles = {
+      dashboard: "Dashboard & Alur Penilaian",
+      sekolah: "1. Data Sekolah & Semester",
+      master: "2. Master Siswa, Mapel & Ekskul",
+      tplm: "3. Tujuan Pembelajaran & Lingkup Materi",
+      formatif: "4. Asesmen Formatif (Deskripsi)",
+      sumatif: "5. Asesmen Sumatif (Nilai Akhir)",
+      ekskul: "6. Ekstrakurikuler & Ketidakhadiran",
+      output: "7. Rekap, Rapor, Sampul & Buku Induk"
+    };
+
+    // ---------- Helpers ----------
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]);
+    }
+    function getMapel(id = state.activeMapelId) {
+      return subjects.find(s => s.id === id) || subjects[0];
+    }
+    function getStudent(id = state.selectedStudentId) {
+      return students.find(s => s.id === id) || students[0];
+    }
+    function avg(arr) {
+      const nums = arr.filter(v => v !== "" && v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
+      return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    }
+    function calcGrades(mapel, studentId) {
+      const rec = mapel.sumatif[studentId] || { lm: [], nonTes: "", tes: "" };
+      const naLm = avg(rec.lm);
+      const naSas = avg([rec.nonTes, rec.tes]);
+      let finalScore = null;
+      if (naLm !== null && naSas !== null) {
+        finalScore = state.weightMode === "60-40" ? naLm * 0.6 + naSas * 0.4 : (naLm + naSas) / 2;
+      } else if (naLm !== null) {
+        finalScore = naLm;
+      } else if (naSas !== null) {
+        finalScore = naSas;
+      }
+      return { naLm, naSas, finalScore };
+    }
+    function fmtInt(v) { return v === null || Number.isNaN(v) ? "–" : Math.round(v); }
+    function fmtDec(v) { return v === null || Number.isNaN(v) ? "–" : v.toFixed(1); }
+    function joinIndo(items) {
+      if (items.length === 0) return "";
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return items[0] + " dan " + items[1];
+      return items.slice(0, -1).join(", ") + ", dan " + items[items.length - 1];
+    }
+    function buildDescriptions(mapel, student) {
+      const manual = mapel.customDesc?.[student.id];
+      const f = mapel.formatif[student.id] || {};
+      const achieved = [], needsHelp = [];
+      mapel.tps.forEach(tp => {
+        const entry = f[tp.id] || { kktp: 1, tampil: 1 };
+        if (entry.tampil === 1) {
+          if (entry.kktp === 1) achieved.push(tp.text);
+          else needsHelp.push(tp.text);
+        }
+      });
+      const autoHigh = achieved.length ? `${student.nama} menunjukkan pemahaman dalam ${joinIndo(achieved)}.` : "";
+      const autoLow = needsHelp.length ? `${student.nama} membutuhkan bimbingan dalam ${joinIndo(needsHelp)}.` : "";
+      return {
+        high: manual && manual.high !== undefined ? manual.high : autoHigh,
+        low: manual && manual.low !== undefined ? manual.low : autoLow,
+        isCustom: Boolean(manual && (manual.high !== undefined || manual.low !== undefined))
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function ensureStudentInSubjects(stId) {
+      subjects.forEach(m => {
+        if (!m.formatif[stId]) m.formatif[stId] = {};
+        m.tps.forEach(tp => {
+          if (!m.formatif[stId][tp.id]) m.formatif[stId][tp.id] = { kktp: 1, tampil: 1 };
+        });
+        if (!m.sumatif[stId]) m.sumatif[stId] = { lm: m.lms.map(() => ""), nonTes: "", tes: "" };
+      });
+    }
+
+    // ---------- Render Helpers ----------
+    function syncHeader() {
+      document.getElementById("page-title").textContent = navTitles[state.activeNav] || "Rapor & Penilaian";
+      document.getElementById("header-subtitle").textContent = `${school.kelas} · Fase ${school.fase} · Semester ${school.semester} · TA ${school.tahunAjaran}`;
+      const showMapel = ["tplm", "formatif", "sumatif"].includes(state.activeNav);
+      const wrap = document.getElementById("global-mapel-wrap");
+      wrap.classList.toggle("hidden", !showMapel);
+      wrap.classList.toggle("flex", showMapel);
+
+      document.getElementById("mapel-select").innerHTML = subjects.map(s =>
+        `<option value="${esc(s.id)}" ${s.id === state.activeMapelId ? "selected" : ""}>${esc(s.nama)}${s.jenis === "Muatan Lokal" ? " (Mulok)" : ""}</option>`
+      ).join("");
+
+      const studentOpts = students.map((st, idx) =>
+        `<option value="${st.id}" ${st.id === state.selectedStudentId ? "selected" : ""}>${idx + 1}. ${esc(st.nama)}</option>`
+      ).join("");
+      document.getElementById("formatif-preview-student").innerHTML = studentOpts;
+      document.getElementById("output-student-select").innerHTML = studentOpts;
+
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === state.activeNav);
+      });
+    }
+
+    function renderDashboard() {
+      const totalPairs = students.length * subjects.length;
+      let filledScores = 0;
+      let classSum = 0, classCount = 0, belowKkm = 0;
+      subjects.forEach(m => {
+        students.forEach(st => {
+          const { finalScore } = calcGrades(m, st.id);
+          if (finalScore !== null) {
+            filledScores++;
+            classSum += finalScore;
+            classCount++;
+            if (Math.round(finalScore) < state.kkm) belowKkm++;
+          }
+        });
+      });
+      const pct = totalPairs ? Math.round((filledScores / totalPairs) * 100) : 0;
+
+      document.getElementById("dash-kpis").innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Peserta Didik</div>
+          <div class="text-2xl font-bold text-slate-900 mt-0.5">${students.length}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Kapasitas maks. 40 siswa</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Mapel &amp; Mulok</div>
+          <div class="text-2xl font-bold text-slate-900 mt-0.5">${subjects.length}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Kapasitas maks. 15 mapel</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Progres Nilai Masuk</div>
+          <div class="text-2xl font-bold text-teal-700 mt-0.5">${pct}%</div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full bg-teal-600 rounded-full" style="width:${pct}%"></div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">Rata-rata Kelas / &lt;KKM</div>
+          <div class="text-2xl font-bold text-slate-900 mt-0.5">${classCount ? (classSum / classCount).toFixed(1) : "–"} <span class="text-sm font-semibold ${belowKkm ? "text-amber-600" : "text-emerald-600"}">(${belowKkm})</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">KKM aktif: ${state.kkm}</div>
+        </div>
+      `;
+
+      const steps = [
+        { nav: "sekolah", num: "1", title: "Data Sekolah", sub: "Identitas, Kepsek, Wali Kelas, TA, tanggal rapor", status: "Siap", color: "teal" },
+        { nav: "master", num: "2", title: "Siswa, Mapel & Ekskul", sub: `${students.length} siswa · ${subjects.length} mapel · ${ekskulPrograms.length} ekskul`, status: "Siap", color: "teal" },
+        { nav: "tplm", num: "3", title: "Bank TP & Lingkup Materi", sub: "Kelola hingga 25 TP & 10 LM per mapel", status: "Aktif", color: "teal" },
+        { nav: "formatif", num: "4", title: "Asesmen Formatif", sub: "Saklar KKTP & Tampil → Deskripsi otomatis", status: "Siap", color: "teal" },
+        { nav: "sumatif", num: "5", title: "Asesmen Sumatif", sub: "Nilai LM + opsional SAS → Nilai Akhir", status: `${pct}%`, color: "sky" },
+        { nav: "ekskul", num: "6", title: "Ekskul & Ketidakhadiran", sub: "Pilihan ekskul, deskripsi & rekap S/I/A", status: "Sinkron", color: "teal" },
+        { nav: "output", num: "7", title: "Rapor, Leger, Sampul & Induk", sub: "Preview cetak + Export Excel / Word / PDF", status: "Output", color: "amber" }
+      ];
+      document.getElementById("dash-steps").innerHTML = steps.map(s => `
+        <button data-goto="${s.nav}" class="text-left bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 transition group">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="w-6 h-6 rounded-lg bg-teal-700 text-white text-xs font-bold flex items-center justify-center">${s.num}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${s.status}</span>
+          </div>
+          <div class="text-sm font-bold text-slate-900 group-hover:text-teal-800">${s.title}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${s.sub}</div>
+        </button>
+      `).join("");
+    }
+
+    function renderSekolah() {
+      const fields = [
+        ["nama", "Nama Sekolah", "sm:col-span-2"],
+        ["npsn", "NPSN", ""],
+        ["nss", "NSS", ""],
+        ["alamat", "Alamat Sekolah", "sm:col-span-2"],
+        ["kodePos", "Kode Pos", ""],
+        ["desa", "Desa / Kelurahan", ""],
+        ["kecamatan", "Kecamatan", ""],
+        ["kabKota", "Kabupaten / Kota", ""],
+        ["provinsi", "Provinsi", ""],
+        ["email", "Email Sekolah", ""],
+        ["kepsek", "Nama Kepala Sekolah", ""],
+        ["nipKepsek", "NIP Kepala Sekolah", ""],
+        ["waliKelas", "Nama Wali Kelas", ""],
+        ["nipWali", "NIP Wali Kelas", ""],
+        ["kelas", "Kelas", ""],
+        ["fase", "Fase", ""],
+        ["semester", "Semester", ""],
+        ["tahunAjaran", "Tahun Ajaran", ""],
+        ["tanggalRapor", "Tempat / Tanggal Rapor", "sm:col-span-2"]
+      ];
+      document.getElementById("sekolah-form").innerHTML = fields.map(([key, label, span]) => `
+        <div class="${span}">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">${label}</label>
+          <input data-school-key="${key}" type="text" value="${esc(school[key])}"
+            class="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600" />
+        </div>
+      `).join("");
+    }
+
+    function renderMaster() {
+      document.querySelectorAll(".master-sub-btn").forEach(btn => {
+        const active = btn.dataset.sub === state.masterSub;
+        btn.className = `master-sub-btn px-3.5 py-2 rounded-lg font-semibold transition ${active ? "bg-teal-700 text-white" : "text-slate-600 hover:text-slate-900"}`;
+      });
+      const box = document.getElementById("master-sub-content");
+
+      if (state.masterSub === "siswa") {
+        box.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Data Peserta Didik (${students.length} / 40)</h2>
+                <p class="text-xs text-slate-500">Pengganti <code class="text-[11px]">DATA SISWA</code>. Dipakai bersama di Poin 1, 2, dan 3 (tanpa kolom sisa K13 yang tidak terpakai).</p>
+              </div>
+              <button id="btn-open-add-student" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 self-start transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i><span>Tambah Siswa</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 px-3">No</th>
+                    <th class="py-2.5 px-3">NIS / NISN</th>
+                    <th class="py-2.5 px-3">Nama Peserta Didik</th>
+                    <th class="py-2.5 px-2 text-center">L/P</th>
+                    <th class="py-2.5 px-3">Tempat, Tgl Lahir</th>
+                    <th class="py-2.5 px-3">Orang Tua (Ayah / Ibu)</th>
+                    <th class="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${students.map((st, idx) => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+                      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${esc(st.nis)} / ${esc(st.nisn)}</td>
+                      <td class="py-2.5 px-3 font-semibold text-slate-800">${esc(st.nama)}</td>
+                      <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${st.lp === "L" ? "bg-sky-50 text-sky-700" : "bg-rose-50 text-rose-700"}">${esc(st.lp)}</span></td>
+                      <td class="py-2.5 px-3 text-slate-600">${esc(st.ttl)}</td>
+                      <td class="py-2.5 px-3 text-slate-600">${esc(st.ayah)} / ${esc(st.ibu)}</td>
+                      <td class="py-2.5 px-3 text-center">
+                        <button data-del-student="${st.id}" class="text-slate-400 hover:text-rose-600 p-1 transition" title="Hapus siswa">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.masterSub === "mapel") {
+        box.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Daftar Mata Pelajaran &amp; Muatan Lokal (${subjects.length} / 15)</h2>
+                <p class="text-xs text-slate-500">Pengganti sheet <code class="text-[11px]">INTRAKURIKULER</code> &amp; <code class="text-[11px]">MUATAN LOKAL</code>.</p>
+              </div>
+            </div>
+            <ul class="space-y-2">
+              ${subjects.map((m, i) => `
+                <li class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-bold text-slate-400 w-5">${i + 1}.</span>
+                    <span class="font-semibold text-slate-800">${esc(m.nama)}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${m.jenis === "Muatan Lokal" ? "bg-amber-100 text-amber-800" : "bg-teal-50 text-teal-800"}">${esc(m.jenis)}</span>
+                  </div>
+                  <button data-del-mapel="${esc(m.id)}" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </li>
+              `).join("")}
+            </ul>
+            <form id="add-mapel-form" class="flex flex-col sm:flex-row gap-2 pt-3 border-t border-slate-100">
+              <input id="new-mapel-name" type="text" placeholder="Nama mapel baru (mis. PJOK, Seni Rupa)..." class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+              <select id="new-mapel-type" class="text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600">
+                <option value="Intrakurikuler">Intrakurikuler</option>
+                <option value="Muatan Lokal">Muatan Lokal</option>
+              </select>
+              <button type="submit" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg shrink-0">Tambah Mapel</button>
+            </form>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Program Ekstrakurikuler</h2>
+              <p class="text-xs text-slate-500">Pengganti sheet <code class="text-[11px]">EKSTRAKURIKULER</code>. Daftar ini muncul sebagai pilihan dropdown di menu 6.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${ekskulPrograms.map((name, i) => `
+                <span class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800">
+                  ${esc(name)}
+                  <button data-del-ekskul-prog="${i}" class="text-slate-400 hover:text-rose-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </span>
+              `).join("")}
+            </div>
+            <form id="add-ekskul-prog-form" class="flex gap-2 pt-3 border-t border-slate-100">
+              <input id="new-ekskul-prog" type="text" placeholder="Tambah program ekskul baru..." class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+              <button type="submit" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg shrink-0">Tambah</button>
+            </form>
+          </div>
+        `;
+      }
+    }
+
+    function renderTpLm() {
+      const m = getMapel();
+      document.getElementById("tp-count-badge").textContent = `${m.tps.length} / 25 TP`;
+      document.getElementById("tp-list").innerHTML = m.tps.map((tp, idx) => `
+        <li class="flex items-start gap-2.5 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs sm:text-sm">
+          <span class="font-bold text-teal-700 shrink-0 mt-0.5">TP ${idx + 1}</span>
+          <span class="text-slate-700 flex-1">${esc(tp.text)}</span>
+          <button data-del-tp="${tp.id}" class="text-slate-400 hover:text-rose-600 p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </li>
+      `).join("");
+
+      document.getElementById("lm-count-badge").textContent = `${m.lms.length} / 10 LM`;
+      document.getElementById("lm-list").innerHTML = m.lms.map((lm, idx) => `
+        <li class="flex items-center gap-2.5 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs sm:text-sm">
+          <span class="font-bold text-slate-600 shrink-0">LM ${idx + 1}</span>
+          <span class="text-slate-800 flex-1 font-medium">${esc(lm)}</span>
+          <button data-del-lm="${idx}" class="text-slate-400 hover:text-rose-600 p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </li>
+      `).join("");
+    }
+
+    function renderFormatif() {
+      const m = getMapel();
+      const thead = `
+        <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[160px]">Nama Siswa</th>
+            ${m.tps.map((tp, i) => `
+              <th class="py-3 px-3 font-semibold text-center min-w-[175px]">
+                <div class="text-teal-800">TP ${i + 1}</div>
+                <div class="font-normal normal-case text-slate-500 line-clamp-2 mt-0.5 text-[11px]">${esc(tp.text)}</div>
+              </th>
+            `).join("")}
+          </tr>
+        </thead>
+      `;
+      const tbody = `<tbody class="divide-y divide-slate-100">
+        ${students.map((st, idx) => {
+          const f = m.formatif[st.id] || {};
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-4 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-100">
+                <span class="text-slate-400 font-normal mr-1.5">${idx + 1}.</span>${esc(st.nama)}
+              </td>
+              ${m.tps.map(tp => {
+                const entry = f[tp.id] || { kktp: 1, tampil: 1 };
+                return `
+                  <td class="py-2.5 px-3 text-center">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button data-toggle-kktp="${st.id}:${tp.id}" class="toggle-pill px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${entry.kktp === 1 ? "bg-teal-100 text-teal-800 border-teal-200" : "bg-amber-100 text-amber-800 border-amber-200"}">
+                        ${entry.kktp === 1 ? "✓ Tercapai" : "! Bimbingan"}
+                      </button>
+                      <button data-toggle-tampil="${st.id}:${tp.id}" class="toggle-pill px-2 py-1 rounded-lg border text-[11px] font-medium ${entry.tampil === 1 ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-400 border-slate-200"}">
+                        ${entry.tampil === 1 ? "Tampil" : "Hide"}
+                      </button>
+                    </div>
+                  </td>
+                `;
+              }).join("")}
+            </tr>
+          `;
+        }).join("")}
+      </tbody>`;
+      document.getElementById("formatif-table").innerHTML = thead + tbody;
+      renderFormatifDescPreview();
+    }
+
+    function renderFormatifDescPreview() {
+      const m = getMapel();
+      const st = getStudent();
+      const d = buildDescriptions(m, st);
+      document.getElementById("formatif-desc-preview").innerHTML = `
+        <div class="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Capaian Tertinggi</span>
+            ${d.isCustom ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white text-teal-700 border border-teal-200">Diedit Manual</span>' : '<span class="text-[10px] text-teal-700">Otomatis</span>'}
+          </div>
+          <textarea data-desc-edit="high" rows="3" class="w-full bg-white/80 border border-teal-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-600">${esc(d.high)}</textarea>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Perlu Bimbingan</span>
+            ${d.isCustom ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white text-amber-700 border border-amber-200">Diedit Manual</span>' : '<span class="text-[10px] text-amber-700">Otomatis</span>'}
+          </div>
+          <textarea data-desc-edit="low" rows="3" class="w-full bg-white/80 border border-amber-200 rounded-lg p-2 text-xs text-slate-800 focus:outline-none focus:border-amber-600">${esc(d.low)}</textarea>
+        </div>
+      `;
+    }
+
+    function renderSumatif() {
+      const m = getMapel();
+      document.getElementById("kkm-input").value = state.kkm;
+      document.querySelectorAll(".weight-btn").forEach(btn => {
+        const active = btn.dataset.weight === state.weightMode;
+        btn.className = `weight-btn px-3 py-1 rounded-lg text-xs font-semibold transition ${active ? "bg-teal-700 text-white" : "text-slate-600 hover:text-slate-900"}`;
+      });
+      document.getElementById("formula-desc").innerHTML = state.weightMode === "60-40"
+        ? "<strong>Rumus:</strong> 60% NA LM + 40% NA SAS (bila SAS kosong, memakai NA LM)."
+        : "<strong>Rumus:</strong> Rata-rata murni 50% NA LM + 50% NA SAS (seperti rumus <code class='text-[10px]'>AVERAGE(O,R)</code> di Excel).";
+
+      const thead = `
+        <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[160px]" rowspan="2">Nama Siswa</th>
+            <th class="py-2 px-3 font-semibold text-center border-b border-slate-200 bg-teal-50/50 text-teal-900" colspan="${m.lms.length}">Sumatif Lingkup Materi</th>
+            <th class="py-2 px-2 font-semibold text-center bg-teal-50 text-teal-900" rowspan="2">NA LM</th>
+            <th class="py-2 px-3 font-semibold text-center border-b border-slate-200 bg-sky-50/60 text-sky-900" colspan="2">SAS (Opsional)</th>
+            <th class="py-2 px-2 font-semibold text-center bg-sky-50 text-sky-900" rowspan="2">NA SAS</th>
+            <th class="py-2 px-3 font-bold text-center bg-slate-900 text-white" rowspan="2">Nilai Rapor</th>
+          </tr>
+          <tr>
+            ${m.lms.map((lm, i) => `<th class="py-2 px-2 font-semibold text-center min-w-[78px] bg-teal-50/30 normal-case" title="${esc(lm)}">LM ${i + 1}</th>`).join("")}
+            <th class="py-2 px-2 font-semibold text-center min-w-[74px] bg-sky-50/40 normal-case">Non-Tes</th>
+            <th class="py-2 px-2 font-semibold text-center min-w-[74px] bg-sky-50/40 normal-case">Tes</th>
+          </tr>
+        </thead>
+      `;
+      const tbody = `<tbody class="divide-y divide-slate-100">
+        ${students.map((st, idx) => {
+          const rec = m.sumatif[st.id] || { lm: m.lms.map(() => ""), nonTes: "", tes: "" };
+          const { naLm, naSas, finalScore } = calcGrades(m, st.id);
+          const low = finalScore !== null && Math.round(finalScore) < state.kkm;
+          return `
+            <tr class="hover:bg-slate-50/60">
+              <td class="py-2.5 px-4 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-100">
+                <span class="text-slate-400 font-normal mr-1.5">${idx + 1}.</span>${esc(st.nama)}
+              </td>
+              ${m.lms.map((_, i) => `
+                <td class="py-2 px-1.5 text-center">
+                  <input type="number" min="0" max="100" data-lm-input="${st.id}:${i}" value="${rec.lm[i] ?? ""}"
+                    class="w-16 text-center text-xs sm:text-sm font-medium py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </td>
+              `).join("")}
+              <td class="py-2 px-2 text-center font-semibold text-teal-800 bg-teal-50/40" data-nalm="${st.id}">${fmtDec(naLm)}</td>
+              <td class="py-2 px-1.5 text-center">
+                <input type="number" min="0" max="100" data-sas-input="${st.id}:nonTes" value="${rec.nonTes ?? ""}"
+                  class="w-16 text-center text-xs sm:text-sm font-medium py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-sky-600" />
+              </td>
+              <td class="py-2 px-1.5 text-center">
+                <input type="number" min="0" max="100" data-sas-input="${st.id}:tes" value="${rec.tes ?? ""}"
+                  class="w-16 text-center text-xs sm:text-sm font-medium py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-sky-600" />
+              </td>
+              <td class="py-2 px-2 text-center font-semibold text-sky-800 bg-sky-50/40" data-nasas="${st.id}">${fmtDec(naSas)}</td>
+              <td class="py-2 px-3 text-center font-bold text-sm ${low ? "text-amber-700 bg-amber-50" : "text-slate-900 bg-slate-100"}" data-final="${st.id}">${fmtInt(finalScore)}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>`;
+      document.getElementById("sumatif-table").innerHTML = thead + tbody;
+    }
+
+    function renderEkskul() {
+      const thead = `
+        <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4 font-semibold min-w-[155px]">Nama Siswa</th>
+            <th class="py-3 px-3 font-semibold min-w-[260px]">Ekskul Utama &amp; Deskripsi</th>
+            <th class="py-3 px-2 font-semibold text-center w-20">Sakit (S)</th>
+            <th class="py-3 px-2 font-semibold text-center w-20">Izin (I)</th>
+            <th class="py-3 px-2 font-semibold text-center w-20">Alpha (A)</th>
+          </tr>
+        </thead>
+      `;
+      const tbody = `<tbody class="divide-y divide-slate-100">
+        ${students.map((st, idx) => {
+          const e0 = st.ekskul[0] || { nama: ekskulPrograms[0] || "", ket: "" };
+          return `
+            <tr class="hover:bg-slate-50/60 align-top">
+              <td class="py-3 px-4 font-semibold text-slate-800">
+                <span class="text-slate-400 font-normal mr-1.5">${idx + 1}.</span>${esc(st.nama)}
+              </td>
+              <td class="py-2.5 px-3 space-y-1.5">
+                <select data-ekskul-name="${st.id}" class="w-full sm:w-44 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-teal-600">
+                  <option value="">— Tidak Ikut —</option>
+                  ${ekskulPrograms.map(p => `<option value="${esc(p)}" ${p === e0.nama ? "selected" : ""}>${esc(p)}</option>`).join("")}
+                </select>
+                <input data-ekskul-ket="${st.id}" type="text" value="${esc(e0.ket)}" placeholder="Tulis deskripsi singkat capaian ekskul..."
+                  class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+              </td>
+              <td class="py-3 px-2 text-center"><input type="number" min="0" data-absen="${st.id}:sakit" value="${st.sakit}" class="w-14 text-center py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-800" /></td>
+              <td class="py-3 px-2 text-center"><input type="number" min="0" data-absen="${st.id}:izin" value="${st.izin}" class="w-14 text-center py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-800" /></td>
+              <td class="py-3 px-2 text-center"><input type="number" min="0" data-absen="${st.id}:alpha" value="${st.alpha}" class="w-14 text-center py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-800" /></td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>`;
+      document.getElementById("ekskul-table").innerHTML = thead + tbody;
+    }
+
+    function renderOutput() {
+      document.querySelectorAll(".out-tab-btn").forEach(btn => {
+        const active = btn.dataset.out === state.outputMode;
+        btn.className = `out-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? "bg-teal-700 text-white" : "text-slate-600 hover:text-slate-900"}`;
+      });
+      document.getElementById("output-student-bar").style.display = state.outputMode === "leger" ? "none" : "flex";
+
+      const st = getStudent();
+      const paper = document.getElementById("output-paper");
+
+      if (state.outputMode === "rapor") {
+        const rows = subjects.map((m, i) => {
+          const { finalScore } = calcGrades(m, st.id);
+          const desc = buildDescriptions(m, st);
+          return `
+            <tr>
+              <td class="border border-slate-400 px-2.5 py-2 text-center align-top">${i + 1}</td>
+              <td class="border border-slate-400 px-2.5 py-2 align-top font-medium">${esc(m.nama)}</td>
+              <td class="border border-slate-400 px-2.5 py-2 text-center align-top font-bold">${fmtInt(finalScore)}</td>
+              <td class="border border-slate-400 px-3 py-2 align-top text-[12px] leading-relaxed space-y-1">
+                ${desc.high ? `<div>${esc(desc.high)}</div>` : ""}
+                ${desc.low ? `<div class="text-slate-700">${esc(desc.low)}</div>` : ""}
+                ${!desc.high && !desc.low ? `<span class="italic text-slate-400">Belum ada deskripsi TP ditampilkan.</span>` : ""}
+              </td>
+            </tr>`;
+        }).join("");
+
+        const activeEkskul = st.ekskul.filter(e => e.nama);
+        const ekskulRows = activeEkskul.length
+          ? activeEkskul.map((e, i) => `
+              <tr>
+                <td class="border border-slate-400 px-2.5 py-1.5 text-center">${i + 1}</td>
+                <td class="border border-slate-400 px-2.5 py-1.5 font-medium">${esc(e.nama)}</td>
+                <td class="border border-slate-400 px-3 py-1.5 text-[12px]">${esc(e.ket)}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="3" class="border border-slate-400 px-3 py-2 text-center text-slate-400 italic">Tidak mengikuti kegiatan ekstrakurikuler</td></tr>`;
+
+        paper.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-6">
+              <h2 class="text-base sm:text-lg font-bold tracking-wide">LAPORAN HASIL BELAJAR</h2>
+              <div class="text-xs sm:text-sm font-semibold text-slate-600">(RAPOR)</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 text-xs mb-6">
+              <div class="grid grid-cols-[120px_1fr]"><span class="text-slate-600">Nama Peserta Didik</span><span class="font-semibold">: ${esc(st.nama)}</span></div>
+              <div class="grid grid-cols-[110px_1fr]"><span class="text-slate-600">Kelas</span><span class="font-semibold">: ${esc(school.kelas)}</span></div>
+              <div class="grid grid-cols-[120px_1fr]"><span class="text-slate-600">NIS / NISN</span><span>: ${esc(st.nis)} / ${esc(st.nisn)}</span></div>
+              <div class="grid grid-cols-[110px_1fr]"><span class="text-slate-600">Fase</span><span>: ${esc(school.fase)}</span></div>
+              <div class="grid grid-cols-[120px_1fr]"><span class="text-slate-600">Sekolah</span><span>: ${esc(school.nama)}</span></div>
+              <div class="grid grid-cols-[110px_1fr]"><span class="text-slate-600">Semester</span><span>: ${esc(school.semester)}</span></div>
+              <div class="grid grid-cols-[120px_1fr]"><span class="text-slate-600">Alamat</span><span>: ${esc(school.alamat)}</span></div>
+              <div class="grid grid-cols-[110px_1fr]"><span class="text-slate-600">Tahun Pelajaran</span><span>: ${esc(school.tahunAjaran)}</span></div>
+            </div>
+            <table class="w-full border-collapse text-xs mb-6">
+              <thead><tr class="bg-slate-100">
+                <th class="border border-slate-400 px-2.5 py-2 w-10">No</th>
+                <th class="border border-slate-400 px-2.5 py-2 w-40 text-left">Muatan Pelajaran</th>
+                <th class="border border-slate-400 px-2.5 py-2 w-20">Nilai Akhir</th>
+                <th class="border border-slate-400 px-3 py-2 text-left">Capaian Kompetensi</th>
+              </tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <table class="w-full border-collapse text-xs mb-6">
+              <thead><tr class="bg-slate-100">
+                <th class="border border-slate-400 px-2.5 py-1.5 w-10">No</th>
+                <th class="border border-slate-400 px-2.5 py-1.5 w-40 text-left">Ekstrakurikuler</th>
+                <th class="border border-slate-400 px-3 py-1.5 text-left">Keterangan</th>
+              </tr></thead>
+              <tbody>${ekskulRows}</tbody>
+            </table>
+            <div class="max-w-xs mb-8">
+              <div class="text-xs font-bold mb-1">Ketidakhadiran</div>
+              <table class="w-full border-collapse text-xs">
+                <tr><td class="border border-slate-400 px-2.5 py-1.5">Sakit</td><td class="border border-slate-400 px-2.5 py-1.5 text-center w-20">${st.sakit} hari</td></tr>
+                <tr><td class="border border-slate-400 px-2.5 py-1.5">Izin</td><td class="border border-slate-400 px-2.5 py-1.5 text-center">${st.izin} hari</td></tr>
+                <tr><td class="border border-slate-400 px-2.5 py-1.5">Tanpa Keterangan</td><td class="border border-slate-400 px-2.5 py-1.5 text-center">${st.alpha} hari</td></tr>
+              </table>
+            </div>
+            <div class="grid grid-cols-2 gap-8 text-xs pt-2">
+              <div><div>Orang Tua / Wali,</div><div class="h-14"></div><div class="border-b border-slate-400 w-44"></div></div>
+              <div>
+                <div>${esc(school.tanggalRapor)}</div>
+                <div>Wali Kelas ${esc(school.kelas)},</div>
+                <div class="h-12"></div>
+                <div class="font-semibold underline">${esc(school.waliKelas)}</div>
+                <div class="text-slate-600">NIP. ${esc(school.nipWali)}</div>
+              </div>
+            </div>
+            <div class="mt-8 text-center text-xs">
+              <div>Mengetahui,</div><div>Kepala Sekolah</div><div class="h-12"></div>
+              <div class="font-semibold underline">${esc(school.kepsek)}</div>
+              <div class="text-slate-600">NIP. ${esc(school.nipKepsek)}</div>
+            </div>
+          </div>`;
+      } else if (state.outputMode === "leger") {
+        paper.innerHTML = `
+          <div>
+            <div class="text-center mb-5">
+              <h2 class="text-base font-bold">LEGER / REKAP NILAI AKHIR (NA)</h2>
+              <p class="text-xs text-slate-600">${esc(school.nama)} · Kelas ${esc(school.kelas)} · Semester ${esc(school.semester)} · TA ${esc(school.tahunAjaran)}</p>
+            </div>
+            <table class="w-full border-collapse text-xs">
+              <thead><tr class="bg-slate-100">
+                <th class="border border-slate-400 px-2.5 py-2 w-10">No</th>
+                <th class="border border-slate-400 px-3 py-2 text-left min-w-[150px]">Nama Siswa</th>
+                ${subjects.map(m => `<th class="border border-slate-400 px-2 py-2 text-center">${esc(m.nama)}</th>`).join("")}
+                <th class="border border-slate-400 px-2 py-2 text-center bg-teal-50">Rata-rata</th>
+                <th class="border border-slate-400 px-2 py-2 text-center">S / I / A</th>
+              </tr></thead>
+              <tbody>
+                ${students.map((s, i) => {
+                  const vals = subjects.map(m => calcGrades(m, s.id).finalScore);
+                  const r = avg(vals);
+                  return `<tr>
+                    <td class="border border-slate-400 px-2 py-1.5 text-center">${i + 1}</td>
+                    <td class="border border-slate-400 px-3 py-1.5 font-medium">${esc(s.nama)}</td>
+                    ${vals.map(v => `<td class="border border-slate-400 px-2 py-1.5 text-center ${v !== null && Math.round(v) < state.kkm ? "bg-amber-50 text-amber-800 font-bold" : ""}">${fmtInt(v)}</td>`).join("")}
+                    <td class="border border-slate-400 px-2 py-1.5 text-center font-bold bg-teal-50/60">${fmtDec(r)}</td>
+                    <td class="border border-slate-400 px-2 py-1.5 text-center text-[11px]">${s.sakit} / ${s.izin} / ${s.alpha}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (state.outputMode === "sampul") {
+        paper.innerHTML = `
+          <div class="max-w-xl mx-auto border-2 border-double border-slate-800 rounded-lg p-8 sm:p-12 text-center space-y-6">
+            <div class="w-16 h-16 mx-auto rounded-full border-2 border-slate-700 flex items-center justify-center text-slate-700">
+              <i data-lucide="award" class="w-8 h-8"></i>
+            </div>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tracking-wide">RAPOR</div>
+              <div class="text-sm sm:text-base font-bold">PESERTA DIDIK</div>
+              <div class="text-sm font-bold text-slate-700">SEKOLAH DASAR (SD)</div>
+            </div>
+            <div class="pt-4">
+              <div class="text-xs text-slate-500 mb-1">Nama Peserta Didik:</div>
+              <div class="border border-slate-700 rounded py-2.5 px-4 font-bold text-base">${esc(st.nama)}</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500 mb-1">NIS / NISN:</div>
+              <div class="border border-slate-700 rounded py-2 px-4 font-semibold text-sm">${esc(st.nis)} / ${esc(st.nisn)}</div>
+            </div>
+            <div class="pt-8 text-xs space-y-1">
+              <div class="font-bold uppercase">${esc(school.nama)}</div>
+              <div class="text-slate-600">${esc(school.alamat)}, ${esc(school.desa)}, ${esc(school.kecamatan)}</div>
+              <div class="text-slate-600">${esc(school.kabKota)}, ${esc(school.provinsi)} ${esc(school.kodePos)}</div>
+            </div>
+          </div>`;
+      } else {
+        // Buku Induk
+        const rows = subjects.map((m, i) => {
+          const { naLm, naSas, finalScore } = calcGrades(m, st.id);
+          return `<tr>
+            <td class="border border-slate-400 px-2.5 py-1.5 text-center">${i + 1}</td>
+            <td class="border border-slate-400 px-3 py-1.5 font-medium">${esc(m.nama)}</td>
+            <td class="border border-slate-400 px-2.5 py-1.5 text-center">${fmtDec(naLm)}</td>
+            <td class="border border-slate-400 px-2.5 py-1.5 text-center">${fmtDec(naSas)}</td>
+            <td class="border border-slate-400 px-2.5 py-1.5 text-center font-bold bg-slate-50">${fmtInt(finalScore)}</td>
+          </tr>`;
+        }).join("");
+        paper.innerHTML = `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <div class="text-center">
+              <h2 class="text-base font-bold">BUKU INDUK PESERTA DIDIK</h2>
+              <p class="text-xs text-slate-600">Arsip Nilai Semester ${esc(school.semester)} · Tahun Ajaran ${esc(school.tahunAjaran)}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+              <div><span class="text-slate-500">Nama:</span> <strong>${esc(st.nama)}</strong></div>
+              <div><span class="text-slate-500">Kelas / Fase:</span> ${esc(school.kelas)} / ${esc(school.fase)}</div>
+              <div><span class="text-slate-500">NIS / NISN:</span> ${esc(st.nis)} / ${esc(st.nisn)}</div>
+              <div><span class="text-slate-500">L / P:</span> ${esc(st.lp)} · ${esc(st.agama)}</div>
+              <div><span class="text-slate-500">TTL:</span> ${esc(st.ttl)}</div>
+              <div><span class="text-slate-500">Orang Tua:</span> ${esc(st.ayah)} &amp; ${esc(st.ibu)}</div>
+            </div>
+            <table class="w-full border-collapse text-xs">
+              <thead><tr class="bg-slate-100">
+                <th class="border border-slate-400 px-2.5 py-2 w-10">No</th>
+                <th class="border border-slate-400 px-3 py-2 text-left">Mata Pelajaran</th>
+                <th class="border border-slate-400 px-2.5 py-2 w-24">NA LM</th>
+                <th class="border border-slate-400 px-2.5 py-2 w-24">NA SAS</th>
+                <th class="border border-slate-400 px-2.5 py-2 w-24">Nilai Akhir</th>
+              </tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    function renderAll() {
+      syncHeader();
+      ["dashboard", "sekolah", "master", "tplm", "formatif", "sumatif", "ekskul", "output"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", state.activeNav !== v);
+      });
+      if (state.activeNav === "dashboard") renderDashboard();
+      if (state.activeNav === "sekolah") renderSekolah();
+      if (state.activeNav === "master") renderMaster();
+      if (state.activeNav === "tplm") renderTpLm();
+      if (state.activeNav === "formatif") renderFormatif();
+      if (state.activeNav === "sumatif") renderSumatif();
+      if (state.activeNav === "ekskul") renderEkskul();
+      if (state.activeNav === "output") renderOutput();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- Event Delegation ----------
+    document.body.addEventListener("click", e => {
+      const navBtn = e.target.closest("[data-nav]");
+      if (navBtn) { state.activeNav = navBtn.dataset.nav; renderAll(); return; }
+
+      const gotoBtn = e.target.closest("[data-goto]");
+      if (gotoBtn) { state.activeNav = gotoBtn.dataset.goto; renderAll(); return; }
+
+      const subBtn = e.target.closest(".master-sub-btn");
+      if (subBtn) { state.masterSub = subBtn.dataset.sub; renderMaster(); if (window.lucide) lucide.createIcons(); return; }
+
+      const outBtn = e.target.closest(".out-tab-btn");
+      if (outBtn) { state.outputMode = outBtn.dataset.out; renderOutput(); if (window.lucide) lucide.createIcons(); return; }
+
+      const wBtn = e.target.closest(".weight-btn");
+      if (wBtn) { state.weightMode = wBtn.dataset.weight; renderSumatif(); return; }
+
+      if (e.target.closest("#btn-open-add-student")) {
+        const m = document.getElementById("modal-backdrop");
+        m.classList.remove("hidden"); m.classList.add("flex"); return;
+      }
+      if (e.target.closest("#btn-close-modal") || e.target.closest("#btn-cancel-modal")) {
+        const m = document.getElementById("modal-backdrop");
+        m.classList.add("hidden"); m.classList.remove("flex"); return;
+      }
+
+      const delSt = e.target.closest("[data-del-student]");
+      if (delSt) {
+        if (students.length <= 1) { showToast("Minimal harus ada 1 siswa."); return; }
+        const id = Number(delSt.dataset.delStudent);
+        students = students.filter(s => s.id !== id);
+        if (state.selectedStudentId === id) state.selectedStudentId = students[0].id;
+        renderAll(); showToast("Siswa dihapus dari daftar preview."); return;
+      }
+
+      const delM = e.target.closest("[data-del-mapel]");
+      if (delM) {
+        if (subjects.length <= 1) { showToast("Minimal harus ada 1 mapel."); return; }
+        const id = delM.dataset.delMapel;
+        const idx = subjects.findIndex(s => s.id === id);
+        if (idx > -1) subjects.splice(idx, 1);
+        if (state.activeMapelId === id) state.activeMapelId = subjects[0].id;
+        renderAll(); showToast("Mapel dihapus."); return;
+      }
+
+      const delEp = e.target.closest("[data-del-ekskul-prog]");
+      if (delEp) {
+        ekskulPrograms.splice(Number(delEp.dataset.delEkskulProg), 1);
+        renderMaster(); if (window.lucide) lucide.createIcons(); return;
+      }
+
+      const delTp = e.target.closest("[data-del-tp]");
+      if (delTp) {
+        const m = getMapel();
+        if (m.tps.length <= 1) { showToast("Minimal harus ada 1 TP."); return; }
+        m.tps = m.tps.filter(t => t.id !== Number(delTp.dataset.delTp));
+        renderTpLm(); if (window.lucide) lucide.createIcons(); showToast("TP dihapus."); return;
+      }
+
+      const delLm = e.target.closest("[data-del-lm]");
+      if (delLm) {
+        const m = getMapel();
+        if (m.lms.length <= 1) { showToast("Minimal harus ada 1 LM."); return; }
+        const idx = Number(delLm.dataset.delLm);
+        m.lms.splice(idx, 1);
+        students.forEach(st => { if (m.sumatif[st.id]?.lm) m.sumatif[st.id].lm.splice(idx, 1); });
+        renderTpLm(); if (window.lucide) lucide.createIcons(); showToast("LM dihapus."); return;
+      }
+
+      const kBtn = e.target.closest("[data-toggle-kktp]");
+      if (kBtn) {
+        const [stId, tpId] = kBtn.dataset.toggleKktp.split(":").map(Number);
+        const m = getMapel();
+        if (!m.formatif[stId]) m.formatif[stId] = {};
+        if (!m.formatif[stId][tpId]) m.formatif[stId][tpId] = { kktp: 1, tampil: 1 };
+        m.formatif[stId][tpId].kktp = m.formatif[stId][tpId].kktp === 1 ? 0 : 1;
+        state.selectedStudentId = stId;
+        renderFormatif(); syncHeader(); return;
+      }
+
+      const tBtn = e.target.closest("[data-toggle-tampil]");
+      if (tBtn) {
+        const [stId, tpId] = tBtn.dataset.toggleTampil.split(":").map(Number);
+        const m = getMapel();
+        if (!m.formatif[stId]) m.formatif[stId] = {};
+        if (!m.formatif[stId][tpId]) m.formatif[stId][tpId] = { kktp: 1, tampil: 1 };
+        m.formatif[stId][tpId].tampil = m.formatif[stId][tpId].tampil === 1 ? 0 : 1;
+        state.selectedStudentId = stId;
+        renderFormatif(); syncHeader(); return;
+      }
+
+      if (e.target.closest("#btn-reset-desc")) {
+        const m = getMapel();
+        delete m.customDesc[state.selectedStudentId];
+        renderFormatifDescPreview();
+        showToast("Deskripsi dikembalikan ke otomatis.");
+        return;
+      }
+
+      if (e.target.closest("#btn-save-sekolah")) {
+        document.querySelectorAll("[data-school-key]").forEach(inp => {
+          school[inp.dataset.schoolKey] = inp.value;
+        });
+        syncHeader();
+        showToast("Data sekolah diperbarui & disinkronkan ke Rapor.");
+        return;
+      }
+
+      if (e.target.closest("#btn-export-xlsx")) { showToast("Preview desain: versi final mengunduh Excel (.xlsx) bersih tanpa VBA."); return; }
+      if (e.target.closest("#btn-export-docx")) { showToast("Preview desain: versi final mengunduh Rapor Word (.docx) siap edit."); return; }
+      if (e.target.closest("#btn-print-rapor")) { window.print(); return; }
+    });
+
+    // Changes & Inputs
+    document.getElementById("mapel-select").addEventListener("change", e => {
+      state.activeMapelId = e.target.value; renderAll();
+    });
+    document.getElementById("formatif-preview-student").addEventListener("change", e => {
+      state.selectedStudentId = Number(e.target.value); renderFormatifDescPreview();
+    });
+    document.getElementById("output-student-select").addEventListener("change", e => {
+      state.selectedStudentId = Number(e.target.value); renderOutput(); if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById("kkm-input").addEventListener("input", e => {
+      const v = Number(e.target.value);
+      if (!Number.isNaN(v)) { state.kkm = Math.max(0, Math.min(100, v)); renderSumatif(); }
+    });
+
+    document.body.addEventListener("input", e => {
+      // Manual description edit
+      if (e.target.dataset.descEdit) {
+        const m = getMapel();
+        if (!m.customDesc[state.selectedStudentId]) m.customDesc[state.selectedStudentId] = {};
+        m.customDesc[state.selectedStudentId][e.target.dataset.descEdit] = e.target.value;
+        return;
+      }
+      // Sumatif edits
+      if (e.target.dataset.lmInput || e.target.dataset.sasInput) {
+        const m = getMapel();
+        let stId = null;
+        if (e.target.dataset.lmInput) {
+          const [s, idx] = e.target.dataset.lmInput.split(":").map(Number);
+          stId = s;
+          m.sumatif[stId].lm[idx] = e.target.value === "" ? "" : Math.max(0, Math.min(100, Number(e.target.value)));
+        } else {
+          const [s, k] = e.target.dataset.sasInput.split(":");
+          stId = Number(s);
+          m.sumatif[stId][k] = e.target.value === "" ? "" : Math.max(0, Math.min(100, Number(e.target.value)));
+        }
+        const { naLm, naSas, finalScore } = calcGrades(m, stId);
+        const low = finalScore !== null && Math.round(finalScore) < state.kkm;
+        document.querySelector(`[data-nalm="${stId}"]`).textContent = fmtDec(naLm);
+        document.querySelector(`[data-nasas="${stId}"]`).textContent = fmtDec(naSas);
+        const fin = document.querySelector(`[data-final="${stId}"]`);
+        fin.textContent = fmtInt(finalScore);
+        fin.className = `py-2 px-3 text-center font-bold text-sm ${low ? "text-amber-700 bg-amber-50" : "text-slate-900 bg-slate-100"}`;
+        return;
+      }
+      // Ekskul text & Absensi
+      if (e.target.dataset.ekskulKet) {
+        const st = getStudent(Number(e.target.dataset.ekskulKet));
+        if (!st.ekskul[0]) st.ekskul[0] = { nama: "", ket: "" };
+        st.ekskul[0].ket = e.target.value;
+        return;
+      }
+      if (e.target.dataset.absen) {
+        const [s, field] = e.target.dataset.absen.split(":");
+        const st = getStudent(Number(s));
+        st[field] = Math.max(0, Number(e.target.value) || 0);
+        return;
+      }
+    });
+
+    document.body.addEventListener("change", e => {
+      if (e.target.dataset.ekskulName) {
+        const st = getStudent(Number(e.target.dataset.ekskulName));
+        if (!st.ekskul[0]) st.ekskul[0] = { nama: "", ket: "" };
+        st.ekskul[0].nama = e.target.value;
+        showToast("Pilihan ekskul diperbarui.");
+      }
+    });
+
+    // Forms
+    document.getElementById("add-student-form").addEventListener("submit", e => {
+      e.preventDefault();
+      if (students.length >= 40) { showToast("Maksimal 40 siswa."); return; }
+      const fd = new FormData(e.target);
+      const nextId = students.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+      students.push({
+        id: nextId,
+        nis: fd.get("nis") || String(2400 + nextId),
+        nisn: fd.get("nisn") || "-",
+        nama: fd.get("nama").trim(),
+        lp: fd.get("lp"),
+        ttl: fd.get("ttl") || "-",
+        agama: "Islam",
+        alamat: "-",
+        ayah: fd.get("ayah") || "-",
+        ibu: fd.get("ibu") || "-",
+        sakit: 0, izin: 0, alpha: 0,
+        ekskul: [{ nama: "Pramuka", ket: "" }]
+      });
+      ensureStudentInSubjects(nextId);
+      e.target.reset();
+      const modal = document.getElementById("modal-backdrop");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
+      renderAll();
+      showToast("Siswa baru ditambahkan ke semua mapel.");
+    });
+
+    document.body.addEventListener("submit", e => {
+      if (e.target.id === "add-mapel-form") {
+        e.preventDefault();
+        const name = document.getElementById("new-mapel-name").value.trim();
+        const jenis = document.getElementById("new-mapel-type").value;
+        if (!name || subjects.length >= 15) return;
+        const id = "m_" + Date.now();
+        const newM = { id, nama: name, jenis, tps: [{ id: 1, text: "memahami materi dasar " + name.toLowerCase() }], lms: ["Materi 1"], formatif: {}, customDesc: {}, sumatif: {} };
+        subjects.push(newM);
+        students.forEach(st => ensureStudentInSubjects(st.id));
+        renderMaster(); if (window.lucide) lucide.createIcons(); showToast(`${name} ditambahkan.`);
+      }
+      if (e.target.id === "add-ekskul-prog-form") {
+        e.preventDefault();
+        const val = document.getElementById("new-ekskul-prog").value.trim();
+        if (!val) return;
+        ekskulPrograms.push(val);
+        renderMaster(); if (window.lucide) lucide.createIcons(); showToast(`Ekskul ${val} ditambahkan.`);
+      }
+      if (e.target.id === "add-tp-form") {
+        e.preventDefault();
+        const val = document.getElementById("new-tp-input").value.trim();
+        const m = getMapel();
+        if (!val || m.tps.length >= 25) return;
+        const nextId = m.tps.reduce((mx, t) => Math.max(mx, t.id), 0) + 1;
+        m.tps.push({ id: nextId, text: val });
+        students.forEach(st => { if (!m.formatif[st.id]) m.formatif[st.id] = {}; m.formatif[st.id][nextId] = { kktp: 1, tampil: 1 }; });
+        document.getElementById("new-tp-input").value = "";
+        renderTpLm(); if (window.lucide) lucide.createIcons(); showToast("TP baru ditambahkan.");
+      }
+      if (e.target.id === "add-lm-form") {
+        e.preventDefault();
+        const val = document.getElementById("new-lm-input").value.trim();
+        const m = getMapel();
+        if (!val || m.lms.length >= 10) return;
+        m.lms.push(val);
+        students.forEach(st => { if (!m.sumatif[st.id]) m.sumatif[st.id] = { lm: [], nonTes: "", tes: "" }; m.sumatif[st.id].lm.push(""); });
+        document.getElementById("new-lm-input").value = "";
+        renderTpLm(); if (window.lucide) lucide.createIcons(); showToast("LM baru ditambahkan.");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

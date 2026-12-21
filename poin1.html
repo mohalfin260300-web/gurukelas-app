@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Poin 1 — Administrasi Harian (GuruKelas App)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f3f6f5; color: #0f172a; }
+    .tab-btn.active { background: #0f766e; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22); }
+    .tab-btn.active i, .tab-btn.active svg { color: #ffffff; }
+    .pill-btn.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .status-chip { transition: transform .1s ease, background-color .15s ease, border-color .15s ease; }
+    .status-chip:active { transform: scale(0.95); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Poin 1 — Administrasi Harian</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Simulasi Kelas III A · Semester I · TA 2026/2027 (Data Contoh)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-reset-demo" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-1.5" title="Reset data contoh">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset Demo</span>
+        </button>
+        <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5" title="Unduh data Poin 1">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Unduh Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DESKTOP TAB BAR -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 hidden md:flex items-center gap-2">
+      <button type="button" data-tab="absen" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="user-check" class="w-4 h-4"></i> 1. Absen (Mudah &amp; Komplit)
+      </button>
+      <button type="button" data-tab="kejadian" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="alert-circle" class="w-4 h-4"></i> 2. Jurnal Kejadian
+      </button>
+      <button type="button" data-tab="mingguan" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="calendar-range" class="w-4 h-4"></i> 3. Jurnal Mingguan
+      </button>
+      <button type="button" data-tab="piket" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="sparkles" class="w-4 h-4"></i> 4. Ceklis Piket &amp; Kerapian
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <!-- QUICK SUMMARY STRIP -->
+    <section id="summary-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print"></section>
+
+    <!-- TAB PANELS -->
+    <section id="panel-absen" class="space-y-4"></section>
+    <section id="panel-kejadian" class="hidden space-y-4"></section>
+    <section id="panel-mingguan" class="hidden space-y-4"></section>
+    <section id="panel-piket" class="hidden space-y-4"></section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 md:hidden no-print">
+    <button type="button" data-tab="absen" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="user-check" class="w-4 h-4"></i> Absen
+    </button>
+    <button type="button" data-tab="kejadian" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="alert-circle" class="w-4 h-4"></i> Kejadian
+    </button>
+    <button type="button" data-tab="mingguan" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="calendar-range" class="w-4 h-4"></i> Mingguan
+    </button>
+    <button type="button" data-tab="piket" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="sparkles" class="w-4 h-4"></i> Piket
+    </button>
+  </nav>
+
+  <!-- MODAL CONTAINER (untuk Edit/Konfirmasi tanpa alert/confirm bawaan browser) -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 no-print">
+    <div id="toast-inner" class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & DATA CONTOH (Disimpan di localStorage agar aman saat refresh)
+    // =========================================================================
+    const STORAGE_KEY = 'gurukelas_poin1_sim_v1';
+    const TODAY = '2026-12-21'; // Senin
+
+    const DEFAULT_STUDENTS = [
+      { id: 's1', no: 1, name: 'Aditya Pratama', gender: 'L' },
+      { id: 's2', no: 2, name: 'Aisyah Ramadhani', gender: 'P' },
+      { id: 's3', no: 3, name: 'Bima Saputra', gender: 'L' },
+      { id: 's4', no: 4, name: 'Citra Dewi Lestari', gender: 'P' },
+      { id: 's5', no: 5, name: 'Daffa Alfarezi', gender: 'L' },
+      { id: 's6', no: 6, name: 'Farel Kurniawan', gender: 'L' },
+      { id: 's7', no: 7, name: 'Gita Purnama', gender: 'P' },
+      { id: 's8', no: 8, name: 'Hana Khairunnisa', gender: 'P' },
+      { id: 's9', no: 9, name: 'Ilham Maulana', gender: 'L' },
+      { id: 's10', no: 10, name: 'Keysha Aurelia', gender: 'P' },
+      { id: 's11', no: 11, name: 'Naufal Hakim', gender: 'L' },
+      { id: 's12', no: 12, name: 'Putri Salsabila', gender: 'P' }
+    ];
+
+    const DAYS_LIST = [
+      { key: 1, label: 'Senin' },
+      { key: 2, label: 'Selasa' },
+      { key: 3, label: 'Rabu' },
+      { key: 4, label: 'Kamis' },
+      { key: 5, label: 'Jumat' },
+      { key: 6, label: 'Sabtu' }
+    ];
+
+    function buildDefaultState() {
+      const attendance = {};
+      const sampleDates = [
+        { date: '2026-12-14', overrides: { s3: { status: 'S', note: 'Demam, izin WA ibu' } } },
+        { date: '2026-12-15', overrides: { s3: { status: 'S', note: 'Masih istirahat' }, s6: { status: 'T', note: 'Terlambat 10 menit (ban bocor)' } } },
+        { date: '2026-12-16', overrides: { s9: { status: 'I', note: 'Acara keluarga' } } },
+        { date: '2026-12-17', overrides: {} },
+        { date: '2026-12-18', overrides: { s11: { status: 'A', note: 'Belum ada kabar' } } },
+        { date: '2026-12-21', overrides: { s2: { status: 'S', note: 'Flu ringan' }, s5: { status: 'T', note: 'Datang pukul 07.12' } } }
+      ];
+      sampleDates.forEach(({ date, overrides }) => {
+        attendance[date] = {};
+        DEFAULT_STUDENTS.forEach(st => {
+          attendance[date][st.id] = overrides[st.id]
+            ? { status: overrides[st.id].status, note: overrides[st.id].note }
+            : { status: 'H', note: '' };
+        });
+      });
+
+      const holidays = {
+        '2026-12-25': 'Hari Raya Natal (Contoh Libur)'
+      };
+
+      const incidents = [
+        {
+          id: 'inc1',
+          date: '2026-12-15',
+          scope: 'siswa',
+          studentIds: ['s2', 's4'],
+          type: 'Positif',
+          title: 'Membantu merapikan pojok baca',
+          chronology: 'Saat jam istirahat, kedua siswa berinisiatif merapikan buku yang berantakan tanpa diminta.',
+          followUp: 'Diberi apresiasi di depan kelas dan dicatat sebagai teladan.',
+          status: 'Selesai'
+        },
+        {
+          id: 'inc2',
+          date: '2026-12-18',
+          scope: 'siswa',
+          studentIds: ['s6'],
+          type: 'Perlu Pembinaan',
+          title: 'Bercanda berlebihan saat upacara',
+          chronology: 'Mengobrol dan mendorong teman di barisan belakang saat pembina memberi amanat.',
+          followUp: 'Dinasihati empat mata seusai upacara; berjanji lebih tertib.',
+          status: 'Perlu Pantauan'
+        },
+        {
+          id: 'inc3',
+          date: '2026-12-21',
+          scope: 'siswa',
+          studentIds: ['s9'],
+          type: 'Kesehatan',
+          title: 'Pusing ringan setelah olahraga',
+          chronology: 'Mengeluh pusing usai lari pemanasan di halaman sekolah.',
+          followUp: 'Diistirahatkan di UKS dan diberi air hangat; 15 menit kemudian pulih.',
+          status: 'Selesai'
+        }
+      ];
+
+      const weeklyJournals = [
+        {
+          id: 'wk1',
+          weekLabel: 'Minggu ke-21',
+          startDate: '2026-12-14',
+          endDate: '2026-12-19',
+          summary: 'Menyelesaikan evaluasi Matematika materi pecahan sederhana, latihan membaca nyaring Bahasa Indonesia, dan persiapan bersih kelas menjelang libur semester.',
+          issues: 'Masih ada 2 siswa kurang fokus saat kerja kelompok; 1 siswa belum ada kabar absen hari Jumat.',
+          nextPlan: 'Remedial singkat pecahan, konfirmasi wali murid terkait ketidakhadiran, dan pengumpulan buku tugas akhir semester.'
+        }
+      ];
+
+      const picketSchedule = {
+        1: ['s1', 's2'],
+        2: ['s3', 's4'],
+        3: ['s5', 's6'],
+        4: ['s7', 's8'],
+        5: ['s9', 's10'],
+        6: ['s11', 's12']
+      };
+
+      const picketLogs = {
+        '2026-12-21': {
+          picketDone: { s1: true, s2: false },
+          picketNote: { s2: 'Sedang sakit' },
+          neatness: {
+            s1: { seragam: true, atribut: true, kuku: true, note: '' },
+            s2: { seragam: true, atribut: true, kuku: true, note: '' },
+            s3: { seragam: true, atribut: false, kuku: true, note: 'Lupa dasi' },
+            s4: { seragam: true, atribut: true, kuku: true, note: '' },
+            s5: { seragam: true, atribut: true, kuku: false, note: 'Kuku panjang, diingatkan' },
+            s6: { seragam: true, atribut: true, kuku: true, note: '' },
+            s7: { seragam: true, atribut: true, kuku: true, note: '' },
+            s8: { seragam: true, atribut: true, kuku: true, note: '' },
+            s9: { seragam: true, atribut: true, kuku: true, note: '' },
+            s10: { seragam: true, atribut: true, kuku: true, note: '' },
+            s11: { seragam: true, atribut: true, kuku: true, note: '' },
+            s12: { seragam: true, atribut: true, kuku: true, note: '' }
+          }
+        }
+      };
+
+      return {
+        students: DEFAULT_STUDENTS,
+        attendance,
+        holidays,
+        incidents,
+        weeklyJournals,
+        schoolDays: 6, // 5 (Sen-Jum) atau 6 (Sen-Sab)
+        picketSchedule,
+        picketLogs
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return buildDefaultState();
+    }
+
+    let state = loadState();
+    let ui = {
+      activeTab: 'absen',
+      absenDate: TODAY,
+      absenMode: 'input', // 'input' | 'rekap'
+      rekapPeriod: 'bulan', // 'bulan' | 'semester'
+      absenSearch: '',
+      incidentFilterType: 'Semua',
+      incidentFilterStatus: 'Semua',
+      incidentSearch: '',
+      incidentStudentFilter: 'Semua',
+      editingIncidentId: null,
+      weekStart: '2026-12-21',
+      weekEnd: '2026-12-26',
+      weekLabel: 'Minggu ke-22',
+      piketDate: TODAY,
+      piketView: 'harian' // 'harian' | 'jadwal' | 'rekap'
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getStudentName(id) {
+      const s = state.students.find(x => x.id === id);
+      return s ? s.name : 'Siswa';
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d)) return dateStr;
+      return d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function getDayNumber(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.getDay(); // 0=Min, 1=Sen, ..., 6=Sab
+    }
+
+    function getDayLabel(num) {
+      const f = DAYS_LIST.find(d => d.key === num);
+      return f ? f.label : 'Minggu';
+    }
+
+    function ensureAbsenDate(dateStr) {
+      if (!state.attendance[dateStr]) {
+        state.attendance[dateStr] = {};
+        state.students.forEach(st => {
+          state.attendance[dateStr][st.id] = { status: 'H', note: '' };
+        });
+      }
+      return state.attendance[dateStr];
+    }
+
+    function ensurePiketDate(dateStr) {
+      if (!state.picketLogs[dateStr]) {
+        const dayNum = getDayNumber(dateStr);
+        const crew = state.picketSchedule[dayNum] || [];
+        const picketDone = {};
+        crew.forEach(id => { picketDone[id] = false; });
+        const neatness = {};
+        state.students.forEach(st => {
+          neatness[st.id] = { seragam: true, atribut: true, kuku: true, note: '' };
+        });
+        state.picketLogs[dateStr] = { picketDone, picketNote: {}, neatness };
+      }
+      return state.picketLogs[dateStr];
+    }
+
+    function countAbsenOnDate(dateStr) {
+      const counts = { H: 0, S: 0, I: 0, A: 0, T: 0 };
+      if (state.holidays[dateStr]) return counts;
+      const dayRec = ensureAbsenDate(dateStr);
+      state.students.forEach(st => {
+        const v = (dayRec[st.id]?.status) || 'H';
+        counts[v] = (counts[v] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function calcStudentRekap(studentId, mode) {
+      const prefix = ui.absenDate.slice(0, 7); // YYYY-MM
+      const counts = { H: 0, S: 0, I: 0, A: 0, T: 0, totalDays: 0 };
+      Object.keys(state.attendance).forEach(dt => {
+        if (state.holidays[dt]) return;
+        if (mode === 'bulan' && !dt.startsWith(prefix)) return;
+        const stRec = state.attendance[dt][studentId];
+        if (!stRec) return;
+        const st = stRec.status || 'H';
+        counts[st] = (counts[st] || 0) + 1;
+        counts.totalDays += 1;
+      });
+      const present = counts.H + counts.T;
+      counts.pct = counts.totalDays ? Math.round((present / counts.totalDays) * 100) : 100;
+      return counts;
+    }
+
+    function calcRangeSummary(startStr, endStr) {
+      const counts = { H: 0, S: 0, I: 0, A: 0, T: 0, activeDays: 0, holidayDays: 0 };
+      const absentMap = {};
+      Object.keys(state.attendance).sort().forEach(dt => {
+        if (dt < startStr || dt > endStr) return;
+        if (state.holidays[dt]) { counts.holidayDays++; return; }
+        counts.activeDays++;
+        const dayRec = state.attendance[dt];
+        state.students.forEach(st => {
+          const code = dayRec[st.id]?.status || 'H';
+          counts[code] = (counts[code] || 0) + 1;
+          if (code !== 'H') {
+            if (!absentMap[st.id]) absentMap[st.id] = { name: st.name, S: 0, I: 0, A: 0, T: 0 };
+            absentMap[st.id][code]++;
+          }
+        });
+      });
+      const incidents = state.incidents.filter(inc => inc.date >= startStr && inc.date <= endStr);
+      return { counts, absentList: Object.values(absentMap), incidents };
+    }
+
+    function showToast(msg, iconName = 'check-circle-2') {
+      const t = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      inner.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-teal-400"></i><span>${esc(msg)}</span>`;
+      if (window.lucide) lucide.createIcons();
+      t.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    function copyText(text, successMsg) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(successMsg); }
+        catch (e) { showToast('Gagal menyalin otomatis', 'alert-circle'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function openModal(html) {
+      const ov = document.getElementById('modal-overlay');
+      document.getElementById('modal-box').innerHTML = html;
+      ov.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // RENDER SUMMARY STRIP
+    // =========================================================================
+    function renderSummaryStrip() {
+      const c = countAbsenOnDate(ui.absenDate);
+      const isHoliday = Boolean(state.holidays[ui.absenDate]);
+      const needFollowUp = state.incidents.filter(i => i.status === 'Perlu Pantauan').length;
+      const crewToday = state.picketSchedule[getDayNumber(ui.piketDate)] || [];
+      const pLog = ensurePiketDate(ui.piketDate);
+      const crewDone = crewToday.filter(id => pLog.picketDone[id]).length;
+
+      document.getElementById('summary-strip').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Kehadiran (${ui.absenDate.slice(5)})</span>
+            <i data-lucide="user-check" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${isHoliday ? 'Libur' : `${c.H + c.T}/${state.students.length}`}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${isHoliday ? esc(state.holidays[ui.absenDate]) : `S:${c.S} · I:${c.I} · A:${c.A} · T:${c.T}`}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Jurnal Kejadian</span>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${state.incidents.length} Catatan</p>
+          <p class="text-[11px] ${needFollowUp ? 'text-amber-600 font-semibold' : 'text-slate-500'} mt-0.5">${needFollowUp} perlu pantauan</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Jurnal Mingguan</span>
+            <i data-lucide="calendar-range" class="w-4 h-4 text-sky-600"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${state.weeklyJournals.length} Arsip</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Rekap otomatis dari Absen</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Piket Hari ${getDayLabel(getDayNumber(ui.piketDate))}</span>
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${crewToday.length ? `${crewDone}/${crewToday.length}` : '-'}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${state.schoolDays} hari sekolah/minggu</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: ABSEN (MUDAH & KOMPLIT)
+    // =========================================================================
+    function renderAbsen() {
+      const panel = document.getElementById('panel-absen');
+      const isHoliday = Boolean(state.holidays[ui.absenDate]);
+      const holidayLabel = state.holidays[ui.absenDate] || '';
+      const dayRec = ensureAbsenDate(ui.absenDate);
+      const counts = countAbsenOnDate(ui.absenDate);
+
+      const modeHeader = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">1. Absen Harian — Mudah &amp; Komplit</h2>
+              <p class="text-xs text-slate-500">Default semua siswa otomatis <strong>Hadir (H)</strong>. Tinggal ketuk yang S / I / A / T.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
+              <button type="button" data-amode="input" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.absenMode === 'input' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Input Harian</button>
+              <button type="button" data-amode="rekap" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.absenMode === 'rekap' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Rekap &amp; Rapor</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+              <input id="absen-date-input" type="date" value="${ui.absenDate}" class="bg-transparent text-xs font-semibold text-slate-800 outline-none" />
+            </div>
+            <button type="button" id="btn-toggle-holiday" class="px-3 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 ${isHoliday ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+              <i data-lucide="calendar-off" class="w-3.5 h-3.5"></i>
+              ${isHoliday ? 'Batalkan Libur' : 'Tandai Hari Libur'}
+            </button>
+            ${ui.absenMode === 'input' && !isHoliday ? `
+              <button type="button" id="btn-all-hadir" class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100 flex items-center gap-1.5">
+                <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Semua Hadir
+              </button>
+            ` : ''}
+            <button type="button" id="btn-copy-wa-absen" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-1.5 ml-auto">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Salin Rekap WA
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (ui.absenMode === 'input') {
+        if (isHoliday) {
+          panel.innerHTML = modeHeader + `
+            <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="calendar-off" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-sm font-bold text-rose-900">Tanggal ${formatDateIndo(ui.absenDate)} Ditandai Hari Libur</h3>
+              <p class="text-xs text-rose-700">Keterangan: <strong>${esc(holidayLabel)}</strong>. Tanggal ini tidak akan dihitung sebagai Alpha ataupun mengurangi persentase kehadiran.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const filtered = state.students.filter(st => st.name.toLowerCase().includes(ui.absenSearch.toLowerCase()));
+        const statusStyles = {
+          H: { label: 'H', full: 'Hadir', cls: 'bg-teal-600 text-white border-teal-600' },
+          S: { label: 'S', full: 'Sakit', cls: 'bg-sky-600 text-white border-sky-600' },
+          I: { label: 'I', full: 'Izin', cls: 'bg-amber-500 text-white border-amber-500' },
+          A: { label: 'A', full: 'Alpha', cls: 'bg-rose-600 text-white border-rose-600' },
+          T: { label: 'T', full: 'Telat', cls: 'bg-purple-600 text-white border-purple-600' }
+        };
+
+        panel.innerHTML = modeHeader + `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800">Hadir: ${counts.H}</span>
+                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800">Sakit: ${counts.S}</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800">Izin: ${counts.I}</span>
+                <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800">Alpha: ${counts.A}</span>
+                <span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-800">Terlambat: ${counts.T}</span>
+              </div>
+              <div class="relative sm:w-56">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="absen-search" type="text" value="${esc(ui.absenSearch)}" placeholder="Cari nama siswa..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              ${filtered.map(st => {
+                const rec = dayRec[st.id] || { status: 'H', note: '' };
+                return `
+                  <div class="p-3.5 flex flex-col lg:flex-row lg:items-center gap-3 hover:bg-slate-50/70">
+                    <div class="flex items-center gap-3 lg:w-64 shrink-0">
+                      <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${st.no}</span>
+                      <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-900 truncate">${esc(st.name)}</p>
+                        <p class="text-[10px] text-slate-400">${st.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${['H', 'S', 'I', 'A', 'T'].map(code => {
+                        const active = rec.status === code;
+                        return `<button type="button" data-absen-set="${st.id}:${code}" title="${statusStyles[code].full}" class="status-chip w-9 h-9 rounded-xl border text-xs font-bold ${active ? statusStyles[code].cls : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}">${code}</button>`;
+                      }).join('')}
+                    </div>
+
+                    <input type="text" data-absen-note="${st.id}" value="${esc(rec.note)}" placeholder="Catatan singkat (misal: demam, surat ortu, telat 10 menit)" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-teal-600 outline-none bg-white" />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        // MODE REKAP & RAPOR
+        const rows = state.students.map(st => ({ st, r: calcStudentRekap(st.id, ui.rekapPeriod) }));
+        panel.innerHTML = modeHeader + `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden print-card">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Rekap Kehadiran ${ui.rekapPeriod === 'bulan' ? `Bulan ${ui.absenDate.slice(0, 7)}` : 'Semester I'}</h3>
+                <p class="text-[11px] text-slate-500">Kolom <strong>S / I / A</strong> inilah yang otomatis ditarik ke <strong>Rapor IKM (Poin 3)</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" data-rperiod="bulan" class="pill-btn px-3 py-1.5 rounded-xl border text-xs font-semibold ${ui.rekapPeriod === 'bulan' ? 'active' : 'bg-white text-slate-600 border-slate-200'}">Bulanan</button>
+                <button type="button" data-rperiod="semester" class="pill-btn px-3 py-1.5 rounded-xl border text-xs font-semibold ${ui.rekapPeriod === 'semester' ? 'active' : 'bg-white text-slate-600 border-slate-200'}">Semester</button>
+                <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="text-left px-4 py-2.5 font-semibold">No</th>
+                    <th class="text-left px-4 py-2.5 font-semibold">Nama Siswa</th>
+                    <th class="text-center px-3 py-2.5 font-semibold">Hadir</th>
+                    <th class="text-center px-3 py-2.5 font-semibold text-purple-700">Telat</th>
+                    <th class="text-center px-3 py-2.5 font-semibold bg-sky-50/70 text-sky-800">S (Rapor)</th>
+                    <th class="text-center px-3 py-2.5 font-semibold bg-amber-50/70 text-amber-800">I (Rapor)</th>
+                    <th class="text-center px-3 py-2.5 font-semibold bg-rose-50/70 text-rose-800">A (Rapor)</th>
+                    <th class="text-right px-4 py-2.5 font-semibold">% Hadir</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows.map(({ st, r }) => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-4 py-2.5 text-slate-500">${st.no}</td>
+                      <td class="px-4 py-2.5 font-semibold text-slate-900">${esc(st.name)}</td>
+                      <td class="px-3 py-2.5 text-center">${r.H}</td>
+                      <td class="px-3 py-2.5 text-center text-purple-700 font-medium">${r.T}</td>
+                      <td class="px-3 py-2.5 text-center bg-sky-50/40 font-bold text-sky-800">${r.S}</td>
+                      <td class="px-3 py-2.5 text-center bg-amber-50/40 font-bold text-amber-800">${r.I}</td>
+                      <td class="px-3 py-2.5 text-center bg-rose-50/40 font-bold text-rose-800">${r.A}</td>
+                      <td class="px-4 py-2.5 text-right">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.pct >= 90 ? 'bg-teal-50 text-teal-800' : r.pct >= 75 ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-800'}">${r.pct}%</span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // TAB 2: JURNAL KEJADIAN
+    // =========================================================================
+    function renderKejadian() {
+      const panel = document.getElementById('panel-kejadian');
+      const types = ['Semua', 'Positif', 'Perlu Pembinaan', 'Kesehatan', 'Lainnya'];
+      const filtered = state.incidents
+        .filter(i => ui.incidentFilterType === 'Semua' || i.type === ui.incidentFilterType)
+        .filter(i => ui.incidentFilterStatus === 'Semua' || i.status === ui.incidentFilterStatus)
+        .filter(i => ui.incidentStudentFilter === 'Semua' || (i.scope === 'siswa' && i.studentIds.includes(ui.incidentStudentFilter)))
+        .filter(i => {
+          const q = ui.incidentSearch.toLowerCase();
+          if (!q) return true;
+          return i.title.toLowerCase().includes(q) || i.chronology.toLowerCase().includes(q) || i.followUp.toLowerCase().includes(q);
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const badgeMap = {
+        'Positif': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Perlu Pembinaan': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Kesehatan': 'bg-sky-50 text-sky-800 border-sky-200',
+        'Lainnya': 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">2. Jurnal Kejadian Kelas</h2>
+              <p class="text-xs text-slate-500">Catat kejadian positif, pembinaan, kesehatan, atau kejadian kelas umum beserta tindak lanjutnya.</p>
+            </div>
+            <button type="button" id="btn-add-incident" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i> Catat Kejadian Baru
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${types.map(t => `
+                <button type="button" data-itype="${t}" class="pill-btn px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap ${ui.incidentFilterType === t ? 'active' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${t}</button>
+              `).join('')}
+            </div>
+            <select id="incident-student-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 outline-none">
+              <option value="Semua">Semua Siswa</option>
+              ${state.students.map(st => `<option value="${st.id}" ${ui.incidentStudentFilter === st.id ? 'selected' : ''}>${esc(st.name)}</option>`).join('')}
+            </select>
+            <select id="incident-status-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 outline-none">
+              <option value="Semua" ${ui.incidentFilterStatus === 'Semua' ? 'selected' : ''}>Semua Status</option>
+              <option value="Selesai" ${ui.incidentFilterStatus === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              <option value="Perlu Pantauan" ${ui.incidentFilterStatus === 'Perlu Pantauan' ? 'selected' : ''}>Perlu Pantauan</option>
+            </select>
+            <div class="relative flex-1 min-w-[180px]">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="incident-search" type="text" value="${esc(ui.incidentSearch)}" placeholder="Cari kejadian..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 outline-none focus:border-teal-600" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+              Belum ada catatan kejadian yang cocok dengan filter ini.
+            </div>
+          ` : filtered.map(inc => {
+            const targetText = inc.scope === 'kelas'
+              ? 'Kelas Umum (Seluruh Kelas)'
+              : inc.studentIds.map(getStudentName).join(', ');
+            return `
+              <article class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeMap[inc.type] || badgeMap['Lainnya']}">${esc(inc.type)}</span>
+                      <span class="text-[11px] font-medium text-slate-500">${formatDateIndo(inc.date)}</span>
+                      <button type="button" data-itoggle="${inc.id}" class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${inc.status === 'Selesai' ? 'bg-teal-50 text-teal-800' : 'bg-rose-50 text-rose-700'}">
+                        ${inc.status === 'Selesai' ? '✓ Selesai' : '● Perlu Pantauan'}
+                      </button>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900">${esc(inc.title)}</h3>
+                    <p class="text-[11px] font-semibold text-teal-800 flex items-center gap-1">
+                      <i data-lucide="users" class="w-3.5 h-3.5"></i> ${esc(targetText)}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-iedit="${inc.id}" class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" data-idel="${inc.id}" class="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">${esc(inc.chronology)}</p>
+                <div class="bg-slate-50 rounded-2xl px-3 py-2 text-xs text-slate-700 border border-slate-100">
+                  <span class="font-semibold text-slate-900">Tindak Lanjut:</span> ${esc(inc.followUp || '-')}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openIncidentModal(existing = null) {
+      const data = existing || {
+        id: null,
+        date: TODAY,
+        scope: 'siswa',
+        studentIds: [],
+        type: 'Positif',
+        title: '',
+        chronology: '',
+        followUp: '',
+        status: 'Selesai'
+      };
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">${data.id ? 'Edit Jurnal Kejadian' : 'Catat Kejadian Baru'}</h3>
+          <button type="button" id="modal-close" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <form id="form-incident" class="space-y-3 text-xs">
+          <input type="hidden" name="id" value="${data.id || ''}" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tanggal</label>
+              <input name="date" type="date" required value="${data.date}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Jenis Kejadian</label>
+              <select name="type" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                ${['Positif', 'Perlu Pembinaan', 'Kesehatan', 'Lainnya'].map(t => `<option ${data.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Judul Singkat</label>
+            <input name="title" type="text" required value="${esc(data.title)}" placeholder="Misal: Membantu teman jatuh di halaman" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Pihak Terkait</label>
+            <div class="flex gap-2 mb-2">
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="radio" name="scope" value="siswa" ${data.scope === 'siswa' ? 'checked' : ''} /> Siswa tertentu
+              </label>
+              <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="radio" name="scope" value="kelas" ${data.scope === 'kelas' ? 'checked' : ''} /> Kelas Umum
+              </label>
+            </div>
+            <div id="incident-student-picker" class="${data.scope === 'kelas' ? 'hidden' : ''} max-h-32 overflow-y-auto border border-slate-200 rounded-xl p-2 grid grid-cols-2 gap-1.5 bg-slate-50">
+              ${state.students.map(st => `
+                <label class="flex items-center gap-1.5 text-[11px] bg-white px-2 py-1 rounded-lg border border-slate-200 cursor-pointer">
+                  <input type="checkbox" name="studentIds" value="${st.id}" ${data.studentIds.includes(st.id) ? 'checked' : ''} />
+                  <span class="truncate">${esc(st.name)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Kronologi Singkat</label>
+            <textarea name="chronology" rows="3" required placeholder="Ceritakan singkat apa yang terjadi..." class="w-full px-3 py-2 rounded-xl border border-slate-200">${esc(data.chronology)}</textarea>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Tindak Lanjut</label>
+            <textarea name="followUp" rows="2" placeholder="Misal: sudah dinasihati / diistirahatkan di UKS / perlu WA orang tua" class="w-full px-3 py-2 rounded-xl border border-slate-200">${esc(data.followUp)}</textarea>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Status</label>
+            <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="Selesai" ${data.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+              <option value="Perlu Pantauan" ${data.status === 'Perlu Pantauan' ? 'selected' : ''}>Perlu Pantauan</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-600">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white font-semibold hover:bg-teal-800">Simpan Catatan</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.querySelectorAll('input[name="scope"]').forEach(r => {
+        r.onchange = () => {
+          document.getElementById('incident-student-picker').classList.toggle('hidden', r.value === 'kelas' && r.checked);
+        };
+      });
+      document.getElementById('form-incident').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const id = fd.get('id');
+        const scope = fd.get('scope');
+        const studentIds = scope === 'siswa' ? fd.getAll('studentIds') : [];
+        if (scope === 'siswa' && studentIds.length === 0) {
+          showToast('Pilih minimal 1 siswa atau ganti ke Kelas Umum', 'alert-circle');
+          return;
+        }
+        const entry = {
+          id: id || ('inc_' + Date.now()),
+          date: fd.get('date'),
+          scope,
+          studentIds,
+          type: fd.get('type'),
+          title: fd.get('title').trim(),
+          chronology: fd.get('chronology').trim(),
+          followUp: fd.get('followUp').trim(),
+          status: fd.get('status')
+        };
+        if (id) {
+          const idx = state.incidents.findIndex(x => x.id === id);
+          if (idx >= 0) state.incidents[idx] = entry;
+          showToast('Catatan kejadian diperbarui');
+        } else {
+          state.incidents.unshift(entry);
+          showToast('Catatan kejadian tersimpan');
+        }
+        saveState();
+        closeModal();
+        renderAll();
+      };
+    }
+
+    // =========================================================================
+    // TAB 3: JURNAL MINGGUAN
+    // =========================================================================
+    function renderMingguan() {
+      const panel = document.getElementById('panel-mingguan');
+      const auto = calcRangeSummary(ui.weekStart, ui.weekEnd);
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">3. Jurnal Mingguan (Rekap Otomatis)</h2>
+            <p class="text-xs text-slate-500">Pilih rentang minggu — ringkasan <strong>Absen &amp; Jurnal Kejadian</strong> langsung ditarik otomatis biar tidak perlu rekap ulang.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Label Minggu</label>
+              <input id="wk-label" type="text" value="${esc(ui.weekLabel)}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+              <input id="wk-start" type="date" value="${ui.weekStart}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+              <input id="wk-end" type="date" value="${ui.weekEnd}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+          </div>
+
+          <!-- AUTO REKAP BOX -->
+          <div class="rounded-2xl bg-teal-50/70 border border-teal-200 p-4 space-y-2.5">
+            <p class="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Rekap Otomatis (${ui.weekStart} s.d. ${ui.weekEnd})
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-white rounded-xl p-2.5 border border-teal-100">
+                <span class="text-[10px] text-slate-500 block">Hari Aktif</span>
+                <span class="font-bold text-slate-900">${auto.counts.activeDays} hari</span>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-teal-100">
+                <span class="text-[10px] text-slate-500 block">Total S / I / A</span>
+                <span class="font-bold text-slate-900">${auto.counts.S} / ${auto.counts.I} / ${auto.counts.A}</span>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-teal-100">
+                <span class="text-[10px] text-slate-500 block">Terlambat</span>
+                <span class="font-bold text-purple-700">${auto.counts.T} kali</span>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-teal-100">
+                <span class="text-[10px] text-slate-500 block">Jurnal Kejadian</span>
+                <span class="font-bold text-amber-700">${auto.incidents.length} catatan</span>
+              </div>
+            </div>
+            ${auto.absentList.length ? `
+              <p class="text-[11px] text-teal-900">
+                <strong>Catatan Absen:</strong> ${auto.absentList.map(a => `${esc(a.name)} (${[a.S ? `S:${a.S}` : '', a.I ? `I:${a.I}` : '', a.A ? `A:${a.A}` : '', a.T ? `T:${a.T}` : ''].filter(Boolean).join(', ')})`).join(' · ')}
+              </p>
+            ` : `<p class="text-[11px] text-teal-800">Tidak ada siswa yang absen pada rentang tanggal ini.</p>`}
+          </div>
+
+          <form id="form-weekly" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Ringkasan Materi &amp; Kegiatan Minggu Ini</label>
+              <textarea name="summary" rows="3" required placeholder="Contoh: Menuntaskan tema pengurangan bersusun, praktik membaca nyaring, dan kerja bakti kelas..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Kendala Umum Kelas</label>
+                <textarea name="issues" rows="2" placeholder="Hal yang perlu diperhatikan minggu ini..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Rencana / PR Minggu Depan</label>
+                <textarea name="nextPlan" rows="2" placeholder="Target pembelajaran atau tindak lanjut berikutnya..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold flex items-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4"></i> Simpan Jurnal Mingguan
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Arsip Jurnal Mingguan (${state.weeklyJournals.length})</h3>
+          ${state.weeklyJournals.map(w => {
+            const rs = calcRangeSummary(w.startDate, w.endDate);
+            return `
+              <article class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5 print-card">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">${esc(w.weekLabel)}</h4>
+                    <p class="text-[11px] text-slate-500">${w.startDate} s.d. ${w.endDate} · Absen S:${rs.counts.S} I:${rs.counts.I} A:${rs.counts.A} T:${rs.counts.T} · ${rs.incidents.length} kejadian</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 no-print">
+                    <button type="button" data-wcopy="${w.id}" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                    </button>
+                    <button type="button" data-wdel="${w.id}" class="p-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                  <p><strong class="text-slate-900">Materi/Kegiatan:</strong> ${esc(w.summary)}</p>
+                  <p><strong class="text-slate-900">Kendala:</strong> ${esc(w.issues || '-')}</p>
+                  <p><strong class="text-slate-900">Rencana Depan:</strong> ${esc(w.nextPlan || '-')}</p>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: CEKLIS PIKET & KERAPIAN
+    // =========================================================================
+    function renderPiket() {
+      const panel = document.getElementById('panel-piket');
+      const dayNum = getDayNumber(ui.piketDate);
+      const dayName = getDayLabel(dayNum);
+      const activeDays = DAYS_LIST.slice(0, state.schoolDays);
+      const crewIds = state.picketSchedule[dayNum] || [];
+      const log = ensurePiketDate(ui.piketDate);
+
+      const header = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">4. Ceklis Piket &amp; Kerapian</h2>
+              <p class="text-xs text-slate-500">Atur jadwal piket sekali, lalu tiap hari tinggal centang pelaksanaan piket &amp; kerapian siswa.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
+              <button type="button" data-pview="harian" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.piketView === 'harian' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Ceklis Harian</button>
+              <button type="button" data-pview="jadwal" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.piketView === 'jadwal' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Atur Jadwal</button>
+              <button type="button" data-pview="rekap" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.piketView === 'rekap' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Rekap</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+              <input id="piket-date-input" type="date" value="${ui.piketDate}" class="bg-transparent text-xs font-semibold text-slate-800 outline-none" />
+              <span class="text-xs font-bold text-teal-700">${dayName}</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-medium">Sekolah:</span>
+              <button type="button" data-sdays="5" class="pill-btn px-2.5 py-1 rounded-lg border font-semibold ${state.schoolDays === 5 ? 'active' : 'bg-white text-slate-600 border-slate-200'}">5 Hari</button>
+              <button type="button" data-sdays="6" class="pill-btn px-2.5 py-1 rounded-lg border font-semibold ${state.schoolDays === 6 ? 'active' : 'bg-white text-slate-600 border-slate-200'}">6 Hari</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (ui.piketView === 'harian') {
+        panel.innerHTML = header + `
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Regu Piket Hari ${dayName}</h3>
+            ${crewIds.length === 0 ? `
+              <p class="text-xs text-slate-500">Tidak ada regu piket terjadwal untuk hari ${dayName}. Atur di tab <strong>Atur Jadwal</strong>.</p>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${crewIds.map(sid => {
+                  const done = Boolean(log.picketDone[sid]);
+                  const note = (log.picketNote && log.picketNote[sid]) || '';
+                  return `
+                    <div class="border rounded-2xl p-3 flex flex-col gap-2 ${done ? 'bg-teal-50/70 border-teal-200' : 'bg-slate-50 border-slate-200'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-900">${esc(getStudentName(sid))}</span>
+                        <button type="button" data-pdone="${sid}" class="px-3 py-1 rounded-xl text-[11px] font-bold ${done ? 'bg-teal-600 text-white' : 'bg-white border border-slate-300 text-slate-600'}">
+                          ${done ? '✓ Sudah Piket' : 'Belum'}
+                        </button>
+                      </div>
+                      <input type="text" data-pnote="${sid}" value="${esc(note)}" placeholder="Catatan piket (opsional)" class="px-2.5 py-1.5 text-[11px] rounded-lg border border-slate-200 bg-white outline-none" />
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Cek Kerapian Siswa (${dayName})</h3>
+                <p class="text-[11px] text-slate-500">Default semua rapi. Ketuk tombol jika ada yang perlu diingatkan.</p>
+              </div>
+              <button type="button" id="btn-all-rapi" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">Semua Rapi</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${state.students.map(st => {
+                const n = log.neatness[st.id] || { seragam: true, atribut: true, kuku: true, note: '' };
+                return `
+                  <div class="p-3 flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <span class="text-xs font-semibold text-slate-900 lg:w-56 shrink-0">${st.no}. ${esc(st.name)}</span>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      ${[['seragam', 'Seragam'], ['atribut', 'Atribut'], ['kuku', 'Kuku/Rambut']].map(([k, lbl]) => `
+                        <button type="button" data-neat="${st.id}:${k}" class="px-2.5 py-1 rounded-xl border text-[11px] font-semibold ${n[k] ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-800'}">
+                          ${n[k] ? '✓' : '!'} ${lbl}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <input type="text" data-neatnote="${st.id}" value="${esc(n.note)}" placeholder="Catatan kerapian..." class="flex-1 px-2.5 py-1.5 text-[11px] rounded-xl border border-slate-200 outline-none" />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ui.piketView === 'jadwal') {
+        panel.innerHTML = header + `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${activeDays.map(d => {
+              const assigned = state.picketSchedule[d.key] || [];
+              return `
+                <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-900">${d.label}</h3>
+                    <span class="text-[11px] font-semibold text-teal-700">${assigned.length} siswa</span>
+                  </div>
+                  <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                    ${state.students.map(st => {
+                      const checked = assigned.includes(st.id);
+                      return `
+                        <label class="flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-xl border cursor-pointer ${checked ? 'bg-teal-50 border-teal-200 font-semibold text-teal-900' : 'bg-white border-slate-100 text-slate-600'}">
+                          <input type="checkbox" data-sched="${d.key}:${st.id}" ${checked ? 'checked' : ''} />
+                          <span>${esc(st.name)}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        // REKAP PIKET & KERAPIAN
+        const totalDaysLogged = Object.keys(state.picketLogs).length || 1;
+        const rows = state.students.map(st => {
+          let piketSchedCount = 0, piketDoneCount = 0, neatIssues = 0;
+          Object.keys(state.picketLogs).forEach(dt => {
+            const l = state.picketLogs[dt];
+            const dnum = getDayNumber(dt);
+            if ((state.picketSchedule[dnum] || []).includes(st.id)) {
+              piketSchedCount++;
+              if (l.picketDone?.[st.id]) piketDoneCount++;
+            }
+            const n = l.neatness?.[st.id];
+            if (n && (!n.seragam || !n.atribut || !n.kuku)) neatIssues++;
+          });
+          return { st, piketSchedCount, piketDoneCount, neatIssues };
+        });
+
+        panel.innerHTML = header + `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">Rekap Piket &amp; Kerapian (${totalDaysLogged} hari tercatat)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="text-left px-4 py-2.5 font-semibold">No</th>
+                    <th class="text-left px-4 py-2.5 font-semibold">Nama Siswa</th>
+                    <th class="text-center px-3 py-2.5 font-semibold">Piket Terlaksana</th>
+                    <th class="text-center px-3 py-2.5 font-semibold">Catatan Kerapian</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows.map(r => `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-4 py-2.5 text-slate-500">${r.st.no}</td>
+                      <td class="px-4 py-2.5 font-semibold text-slate-900">${esc(r.st.name)}</td>
+                      <td class="px-3 py-2.5 text-center">${r.piketSchedCount ? `${r.piketDoneCount}/${r.piketSchedCount}` : '-'}</td>
+                      <td class="px-3 py-2.5 text-center ${r.neatIssues ? 'text-amber-700 font-bold' : 'text-emerald-700 font-semibold'}">${r.neatIssues ? `${r.neatIssues} hari perlu diingatkan` : 'Selalu rapi'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // RENDER ALL & BIND EVENTS
+    // =========================================================================
+    function renderAll() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === ui.activeTab);
+      });
+      ['absen', 'kejadian', 'mingguan', 'piket'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', ui.activeTab !== t);
+      });
+      renderSummaryStrip();
+      renderAbsen();
+      renderKejadian();
+      renderMingguan();
+      renderPiket();
+      bindPanelEvents();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bindPanelEvents() {
+      // Tab Absen
+      const aDate = document.getElementById('absen-date-input');
+      if (aDate) aDate.onchange = () => { ui.absenDate = aDate.value || TODAY; ui.piketDate = ui.absenDate; renderAll(); };
+
+      document.querySelectorAll('[data-amode]').forEach(b => {
+        b.onclick = () => { ui.absenMode = b.dataset.amode; renderAll(); };
+      });
+      document.querySelectorAll('[data-rperiod]').forEach(b => {
+        b.onclick = () => { ui.rekapPeriod = b.dataset.rperiod; renderAll(); };
+      });
+      const aSearch = document.getElementById('absen-search');
+      if (aSearch) aSearch.oninput = () => { ui.absenSearch = aSearch.value; renderAbsen(); bindPanelEvents(); document.getElementById('absen-search')?.focus(); };
+
+      document.querySelectorAll('[data-absen-set]').forEach(b => {
+        b.onclick = () => {
+          const [sid, code] = b.dataset.absenSet.split(':');
+          const rec = ensureAbsenDate(ui.absenDate);
+          rec[sid] = { ...(rec[sid] || {}), status: code };
+          saveState();
+          renderAll();
+        };
+      });
+      document.querySelectorAll('[data-absen-note]').forEach(inp => {
+        inp.onchange = () => {
+          const sid = inp.dataset.absenNote;
+          const rec = ensureAbsenDate(ui.absenDate);
+          rec[sid] = { ...(rec[sid] || { status: 'H' }), note: inp.value.trim() };
+          saveState();
+          showToast('Catatan absen tersimpan');
+        };
+      });
+
+      const btnAllH = document.getElementById('btn-all-hadir');
+      if (btnAllH) btnAllH.onclick = () => {
+        const rec = ensureAbsenDate(ui.absenDate);
+        state.students.forEach(st => { rec[st.id] = { status: 'H', note: '' }; });
+        saveState();
+        showToast('Semua siswa diset Hadir');
+        renderAll();
+      };
+
+      const btnHol = document.getElementById('btn-toggle-holiday');
+      if (btnHol) btnHol.onclick = () => {
+        if (state.holidays[ui.absenDate]) {
+          delete state.holidays[ui.absenDate];
+          saveState();
+          showToast('Penanda hari libur dibatalkan');
+          renderAll();
+        } else {
+          openModal(`
+            <h3 class="text-base font-bold text-slate-900">Tandai Hari Libur</h3>
+            <p class="text-xs text-slate-500">Tanggal <strong>${formatDateIndo(ui.absenDate)}</strong> tidak akan dihitung dalam rekap ketidakhadiran.</p>
+            <form id="form-holiday" class="space-y-3 text-xs">
+              <input name="reason" type="text" required placeholder="Misal: Libur Nasional / Tanggal Merah / Rapat Guru" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              <div class="flex justify-end gap-2">
+                <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-600">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Simpan Libur</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('modal-cancel').onclick = closeModal;
+          document.getElementById('form-holiday').onsubmit = (e) => {
+            e.preventDefault();
+            state.holidays[ui.absenDate] = new FormData(e.target).get('reason').trim();
+            saveState();
+            closeModal();
+            showToast('Hari libur ditandai');
+            renderAll();
+          };
+        }
+      };
+
+      const btnWa = document.getElementById('btn-copy-wa-absen');
+      if (btnWa) btnWa.onclick = () => {
+        const dt = ui.absenDate;
+        if (state.holidays[dt]) {
+          copyText(`📅 *Info Kelas III A* (${formatDateIndo(dt)})\nHari ini LIBUR: ${state.holidays[dt]}.`, 'Teks WA libur disalin!');
+          return;
+        }
+        const c = countAbsenOnDate(dt);
+        const rec = ensureAbsenDate(dt);
+        const nonH = state.students.filter(st => (rec[st.id]?.status || 'H') !== 'H')
+          .map(st => `- ${st.name}: *${rec[st.id].status}*${rec[st.id].note ? ` (${rec[st.id].note})` : ''}`);
+        const msg = [
+          `📋 *Rekap Kehadiran Kelas III A*`,
+          `Tanggal: ${formatDateIndo(dt)}`,
+          `Hadir: ${c.H + c.T}/${state.students.length} (Telat: ${c.T})`,
+          `Sakit: ${c.S} | Izin: ${c.I} | Alpha: ${c.A}`,
+          nonH.length ? `\n*Keterangan:*\n${nonH.join('\n')}` : `\nAlhamdulillah hadir semua 🙏`
+        ].join('\n');
+        copyText(msg, 'Rekap WA berhasil disalin!');
+      };
+
+      // Tab Kejadian
+      const btnAddInc = document.getElementById('btn-add-incident');
+      if (btnAddInc) btnAddInc.onclick = () => openIncidentModal(null);
+
+      document.querySelectorAll('[data-itype]').forEach(b => {
+        b.onclick = () => { ui.incidentFilterType = b.dataset.itype; renderAll(); };
+      });
+      const iStF = document.getElementById('incident-student-filter');
+      if (iStF) iStF.onchange = () => { ui.incidentStudentFilter = iStF.value; renderAll(); };
+      const iStatF = document.getElementById('incident-status-filter');
+      if (iStatF) iStatF.onchange = () => { ui.incidentFilterStatus = iStatF.value; renderAll(); };
+      const iSrch = document.getElementById('incident-search');
+      if (iSrch) iSrch.oninput = () => { ui.incidentSearch = iSrch.value; renderKejadian(); bindPanelEvents(); document.getElementById('incident-search')?.focus(); };
+
+      document.querySelectorAll('[data-itoggle]').forEach(b => {
+        b.onclick = () => {
+          const item = state.incidents.find(x => x.id === b.dataset.itoggle);
+          if (item) {
+            item.status = item.status === 'Selesai' ? 'Perlu Pantauan' : 'Selesai';
+            saveState();
+            renderAll();
+          }
+        };
+      });
+      document.querySelectorAll('[data-iedit]').forEach(b => {
+        b.onclick = () => {
+          const item = state.incidents.find(x => x.id === b.dataset.iedit);
+          if (item) openIncidentModal(item);
+        };
+      });
+      document.querySelectorAll('[data-idel]').forEach(b => {
+        b.onclick = () => {
+          const id = b.dataset.idel;
+          openModal(`
+            <h3 class="text-base font-bold text-slate-900">Hapus Catatan Kejadian?</h3>
+            <p class="text-xs text-slate-600">Catatan ini akan dihapus dari daftar simulasi.</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+              <button type="button" id="modal-confirm-del" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Hapus</button>
+            </div>
+          `);
+          document.getElementById('modal-cancel').onclick = closeModal;
+          document.getElementById('modal-confirm-del').onclick = () => {
+            state.incidents = state.incidents.filter(x => x.id !== id);
+            saveState();
+            closeModal();
+            showToast('Catatan kejadian dihapus');
+            renderAll();
+          };
+        };
+      });
+
+      // Tab Mingguan
+      const wkLabel = document.getElementById('wk-label');
+      const wkStart = document.getElementById('wk-start');
+      const wkEnd = document.getElementById('wk-end');
+      if (wkLabel) wkLabel.oninput = () => { ui.weekLabel = wkLabel.value; };
+      if (wkStart) wkStart.onchange = () => { ui.weekStart = wkStart.value; renderAll(); };
+      if (wkEnd) wkEnd.onchange = () => { ui.weekEnd = wkEnd.value; renderAll(); };
+
+      const formWk = document.getElementById('form-weekly');
+      if (formWk) formWk.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.weeklyJournals.unshift({
+          id: 'wk_' + Date.now(),
+          weekLabel: ui.weekLabel.trim() || 'Minggu Baru',
+          startDate: ui.weekStart,
+          endDate: ui.weekEnd,
+          summary: fd.get('summary').trim(),
+          issues: fd.get('issues').trim(),
+          nextPlan: fd.get('nextPlan').trim()
+        });
+        saveState();
+        showToast('Jurnal mingguan tersimpan');
+        renderAll();
+      };
+
+      document.querySelectorAll('[data-wcopy]').forEach(b => {
+        b.onclick = () => {
+          const w = state.weeklyJournals.find(x => x.id === b.dataset.wcopy);
+          if (!w) return;
+          const rs = calcRangeSummary(w.startDate, w.endDate);
+          const txt = [
+            `📘 *Jurnal Mingguan Kelas III A — ${w.weekLabel}*`,
+            `Periode: ${w.startDate} s.d. ${w.endDate}`,
+            `Rekap Absen: S:${rs.counts.S} | I:${rs.counts.I} | A:${rs.counts.A} | Telat:${rs.counts.T}`,
+            `Jurnal Kejadian: ${rs.incidents.length} catatan`,
+            `\nMateri/Kegiatan: ${w.summary}`,
+            `Kendala: ${w.issues || '-'}`,
+            `Rencana Minggu Depan: ${w.nextPlan || '-'}`
+          ].join('\n');
+          copyText(txt, 'Jurnal mingguan disalin!');
+        };
+      });
+      document.querySelectorAll('[data-wdel]').forEach(b => {
+        b.onclick = () => {
+          state.weeklyJournals = state.weeklyJournals.filter(x => x.id !== b.dataset.wdel);
+          saveState();
+          showToast('Arsip mingguan dihapus');
+          renderAll();
+        };
+      });
+
+      // Tab Piket
+      const pDate = document.getElementById('piket-date-input');
+      if (pDate) pDate.onchange = () => { ui.piketDate = pDate.value || TODAY; renderAll(); };
+      document.querySelectorAll('[data-pview]').forEach(b => {
+        b.onclick = () => { ui.piketView = b.dataset.pview; renderAll(); };
+      });
+      document.querySelectorAll('[data-sdays]').forEach(b => {
+        b.onclick = () => { state.schoolDays = Number(b.dataset.sdays); saveState(); renderAll(); };
+      });
+      document.querySelectorAll('[data-pdone]').forEach(b => {
+        b.onclick = () => {
+          const sid = b.dataset.pdone;
+          const l = ensurePiketDate(ui.piketDate);
+          l.picketDone[sid] = !l.picketDone[sid];
+          saveState();
+          renderAll();
+        };
+      });
+      document.querySelectorAll('[data-pnote]').forEach(inp => {
+        inp.onchange = () => {
+          const sid = inp.dataset.pnote;
+          const l = ensurePiketDate(ui.piketDate);
+          l.picketNote[sid] = inp.value.trim();
+          saveState();
+          showToast('Catatan piket tersimpan');
+        };
+      });
+      document.querySelectorAll('[data-neat]').forEach(b => {
+        b.onclick = () => {
+          const [sid, key] = b.dataset.neat.split(':');
+          const l = ensurePiketDate(ui.piketDate);
+          if (!l.neatness[sid]) l.neatness[sid] = { seragam: true, atribut: true, kuku: true, note: '' };
+          l.neatness[sid][key] = !l.neatness[sid][key];
+          saveState();
+          renderAll();
+        };
+      });
+      document.querySelectorAll('[data-neatnote]').forEach(inp => {
+        inp.onchange = () => {
+          const sid = inp.dataset.neatnote;
+          const l = ensurePiketDate(ui.piketDate);
+          if (!l.neatness[sid]) l.neatness[sid] = { seragam: true, atribut: true, kuku: true, note: '' };
+          l.neatness[sid].note = inp.value.trim();
+          saveState();
+          showToast('Catatan kerapian tersimpan');
+        };
+      });
+      const btnAllRapi = document.getElementById('btn-all-rapi');
+      if (btnAllRapi) btnAllRapi.onclick = () => {
+        const l = ensurePiketDate(ui.piketDate);
+        state.students.forEach(st => { l.neatness[st.id] = { seragam: true, atribut: true, kuku: true, note: '' }; });
+        saveState();
+        showToast('Semua siswa ditandai rapi');
+        renderAll();
+      };
+      document.querySelectorAll('[data-sched]').forEach(cb => {
+        cb.onchange = () => {
+          const [dayStr, sid] = cb.dataset.sched.split(':');
+          const d = Number(dayStr);
+          if (!state.picketSchedule[d]) state.picketSchedule[d] = [];
+          if (cb.checked) {
+            if (!state.picketSchedule[d].includes(sid)) state.picketSchedule[d].push(sid);
+          } else {
+            state.picketSchedule[d] = state.picketSchedule[d].filter(x => x !== sid);
+          }
+          saveState();
+          renderAll();
+        };
+      });
+    }
+
+    // GLOBAL CONTROLS
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.activeTab = btn.dataset.tab;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900">Reset Data Contoh?</h3>
+        <p class="text-xs text-slate-600">Semua perubahan simulasi Poin 1 akan dikembalikan ke data awal contoh.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="button" id="modal-confirm-reset" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Ya, Reset</button>
+        </div>
+      `);
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('modal-confirm-reset').onclick = () => {
+        state = buildDefaultState();
+        saveState();
+        closeModal();
+        showToast('Data simulasi dikembalikan ke awal');
+        renderAll();
+      };
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data_poin1_admin_harian.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File data Poin 1 diunduh');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

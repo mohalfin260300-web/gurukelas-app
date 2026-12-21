@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Poin 2 — Keuangan Kelas (GuruKelas App)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f3f6f5; color: #0f172a; }
+    .tab-btn.active { background: #0f766e; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22); }
+    .tab-btn.active i, .tab-btn.active svg { color: #ffffff; }
+    .pill-btn.active { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Poin 2 — Keuangan Kelas</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Simulasi Kelas III A · Tabungan &amp; Kas Dipisah Total (Data Contoh)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-reset-demo" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-1.5" title="Reset data contoh">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset Demo</span>
+        </button>
+        <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5" title="Unduh data Poin 2">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Unduh Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DESKTOP TAB BAR -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 hidden md:flex items-center gap-2">
+      <button type="button" data-tab="tabungan" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="piggy-bank" class="w-4 h-4"></i> 1. Tabungan Siswa
+      </button>
+      <button type="button" data-tab="kas" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="banknote" class="w-4 h-4"></i> 2. Uang Kas Kelas
+      </button>
+      <button type="button" data-tab="tutupbuku" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="calculator" class="w-4 h-4"></i> 3. Tutup Buku Harian
+      </button>
+      <button type="button" data-tab="riwayat" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 flex items-center gap-2 transition">
+        <i data-lucide="history" class="w-4 h-4"></i> 4. Riwayat &amp; Jejak Batal
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+    <!-- QUICK SUMMARY STRIP -->
+    <section id="summary-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print"></section>
+
+    <!-- TAB PANELS -->
+    <section id="panel-tabungan" class="space-y-4"></section>
+    <section id="panel-kas" class="hidden space-y-4"></section>
+    <section id="panel-tutupbuku" class="hidden space-y-4"></section>
+    <section id="panel-riwayat" class="hidden space-y-4"></section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 md:hidden no-print">
+    <button type="button" data-tab="tabungan" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="piggy-bank" class="w-4 h-4"></i> Tabungan
+    </button>
+    <button type="button" data-tab="kas" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="banknote" class="w-4 h-4"></i> Uang Kas
+    </button>
+    <button type="button" data-tab="tutupbuku" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="calculator" class="w-4 h-4"></i> Tutup Buku
+    </button>
+    <button type="button" data-tab="riwayat" class="tab-btn py-2 px-1 rounded-xl text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-1">
+      <i data-lucide="history" class="w-4 h-4"></i> Riwayat
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div id="modal-box" class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 no-print">
+    <div id="toast-inner" class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gurukelas_poin2_sim_v1';
+    const TODAY = '2026-12-21';
+
+    const DEFAULT_STUDENTS = [
+      { id: 's1', no: 1, name: 'Aditya Pratama', gender: 'L' },
+      { id: 's2', no: 2, name: 'Aisyah Ramadhani', gender: 'P' },
+      { id: 's3', no: 3, name: 'Bima Saputra', gender: 'L' },
+      { id: 's4', no: 4, name: 'Citra Dewi Lestari', gender: 'P' },
+      { id: 's5', no: 5, name: 'Daffa Alfarezi', gender: 'L' },
+      { id: 's6', no: 6, name: 'Farel Kurniawan', gender: 'L' },
+      { id: 's7', no: 7, name: 'Gita Purnama', gender: 'P' },
+      { id: 's8', no: 8, name: 'Hana Khairunnisa', gender: 'P' },
+      { id: 's9', no: 9, name: 'Ilham Maulana', gender: 'L' },
+      { id: 's10', no: 10, name: 'Keysha Aurelia', gender: 'P' },
+      { id: 's11', no: 11, name: 'Naufal Hakim', gender: 'L' },
+      { id: 's12', no: 12, name: 'Putri Salsabila', gender: 'P' }
+    ];
+
+    const KAS_CATEGORIES_OUT = ['ATK', 'Kebersihan', 'Fotokopi', 'Acara / Event', 'Lainnya'];
+    const KAS_CATEGORIES_IN = ['Iuran', 'Infak', 'Lainnya'];
+    const QUICK_NOMINALS = [2000, 5000, 10000, 20000, 50000];
+
+    function buildDefaultState() {
+      return {
+        students: DEFAULT_STUDENTS,
+        kasMode: 'tetap', // 'tetap' | 'fleksibel'
+        kasNominalDefault: 5000,
+        kasCurrentPeriod: 'Minggu 3 Des',
+        savings: [
+          { id: 'sv1', date: '2026-12-07', studentId: 's1', type: 'setor', amount: 15000, purpose: '', takenBy: '', note: 'Setoran awal Desember', isCancelled: false, cancelReason: '' },
+          { id: 'sv2', date: '2026-12-07', studentId: 's2', type: 'setor', amount: 25000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv3', date: '2026-12-07', studentId: 's3', type: 'setor', amount: 10000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv4', date: '2026-12-10', studentId: 's4', type: 'setor', amount: 20000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv5', date: '2026-12-10', studentId: 's5', type: 'setor', amount: 10000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv6', date: '2026-12-14', studentId: 's2', type: 'tarik', amount: 5000, purpose: 'Beli buku tulis & sampul', takenBy: 'Siswa', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv7', date: '2026-12-14', studentId: 's6', type: 'setor', amount: 12000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv8', date: '2026-12-14', studentId: 's7', type: 'setor', amount: 18000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv9', date: '2026-12-18', studentId: 's8', type: 'setor', amount: 15000, purpose: '', takenBy: '', note: 'Salah input 15rb seharusnya 5rb', isCancelled: true, cancelReason: 'Salah ketik nominal, sudah diganti transaksi baru' },
+          { id: 'sv10', date: '2026-12-18', studentId: 's8', type: 'setor', amount: 5000, purpose: '', takenBy: '', note: 'Perbaikan setoran', isCancelled: false, cancelReason: '' },
+          { id: 'sv11', date: '2026-12-21', studentId: 's1', type: 'setor', amount: 5000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv12', date: '2026-12-21', studentId: 's4', type: 'setor', amount: 10000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' },
+          { id: 'sv13', date: '2026-12-21', studentId: 's9', type: 'setor', amount: 10000, purpose: '', takenBy: '', note: '', isCancelled: false, cancelReason: '' }
+        ],
+        cash: [
+          { id: 'ks1', date: '2026-12-14', studentId: 's1', type: 'masuk', category: 'Iuran', period: 'Minggu 3 Des', amount: 5000, desc: 'Iuran kas Aditya', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks2', date: '2026-12-14', studentId: 's2', type: 'masuk', category: 'Iuran', period: 'Minggu 3 Des', amount: 5000, desc: 'Iuran kas Aisyah', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks3', date: '2026-12-15', studentId: 's3', type: 'masuk', category: 'Iuran', period: 'Minggu 3 Des', amount: 5000, desc: 'Iuran kas Bima', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks4', date: '2026-12-15', studentId: 's4', type: 'masuk', category: 'Iuran', period: 'Minggu 3 Des', amount: 5000, desc: 'Iuran kas Citra', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks5', date: '2026-12-16', studentId: 's7', type: 'masuk', category: 'Iuran', period: 'Minggu 3 Des', amount: 5000, desc: 'Iuran kas Gita', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks6', date: '2026-12-16', studentId: null, type: 'masuk', category: 'Infak', period: 'Minggu 3 Des', amount: 20000, desc: 'Infak sukarela wali murid', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks7', date: '2026-12-17', studentId: null, type: 'keluar', category: 'ATK', period: 'Minggu 3 Des', amount: 12000, desc: 'Beli spidol whiteboard 2 pcs', receiptRef: 'Nota Toko Sumber', isCancelled: false, cancelReason: '' },
+          { id: 'ks8', date: '2026-12-21', studentId: 's5', type: 'masuk', category: 'Iuran', period: 'Minggu 3 Des', amount: 5000, desc: 'Iuran kas Daffa', receiptRef: '', isCancelled: false, cancelReason: '' },
+          { id: 'ks9', date: '2026-12-21', studentId: null, type: 'keluar', category: 'Kebersihan', period: 'Minggu 3 Des', amount: 8000, desc: 'Tisu & sabun cuci tangan kelas', receiptRef: 'Struk minimarket', isCancelled: false, cancelReason: '' }
+        ],
+        closings: {} // date -> { physSav, physKas, note }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return buildDefaultState();
+    }
+
+    let state = loadState();
+    let ui = {
+      activeTab: 'tabungan',
+      tabunganView: 'satuan', // 'satuan' | 'massal' | 'saldo'
+      svFormType: 'setor',
+      svFormStudent: 's1',
+      svFormAmount: '5000',
+      massalNominal: '5000',
+      massalChecked: { s1: true, s2: true, s3: true, s4: true, s5: true },
+      kasView: 'catat', // 'catat' | 'iuran'
+      kasFormType: 'masuk',
+      closeDate: TODAY,
+      histBook: 'semua', // 'semua' | 'tabungan' | 'kas'
+      histStatus: 'semua', // 'semua' | 'aktif' | 'batal'
+      histSearch: ''
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function rp(n) {
+      const num = Number(n) || 0;
+      const sign = num < 0 ? '-' : '';
+      return sign + 'Rp' + Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function getStudentName(id) {
+      const s = state.students.find(x => x.id === id);
+      return s ? s.name : '-';
+    }
+
+    function studentSavingsStats(studentId) {
+      let masuk = 0, tarik = 0;
+      state.savings.forEach(tx => {
+        if (tx.isCancelled || tx.studentId !== studentId) return;
+        if (tx.type === 'setor') masuk += tx.amount;
+        else tarik += tx.amount;
+      });
+      return { masuk, tarik, saldo: masuk - tarik };
+    }
+
+    function calcTotals() {
+      let savIn = 0, savOut = 0, kasIn = 0, kasOut = 0;
+      let savTodayIn = 0, savTodayOut = 0, kasTodayIn = 0, kasTodayOut = 0;
+      let cancelledCount = 0;
+      state.savings.forEach(tx => {
+        if (tx.isCancelled) { cancelledCount++; return; }
+        if (tx.type === 'setor') { savIn += tx.amount; if (tx.date === ui.closeDate) savTodayIn += tx.amount; }
+        else { savOut += tx.amount; if (tx.date === ui.closeDate) savTodayOut += tx.amount; }
+      });
+      state.cash.forEach(tx => {
+        if (tx.isCancelled) { cancelledCount++; return; }
+        if (tx.type === 'masuk') { kasIn += tx.amount; if (tx.date === ui.closeDate) kasTodayIn += tx.amount; }
+        else { kasOut += tx.amount; if (tx.date === ui.closeDate) kasTodayOut += tx.amount; }
+      });
+      return {
+        savIn, savOut, savSaldo: savIn - savOut,
+        kasIn, kasOut, kasSaldo: kasIn - kasOut,
+        savTodayIn, savTodayOut, savTodayNet: savTodayIn - savTodayOut,
+        kasTodayIn, kasTodayOut, kasTodayNet: kasTodayIn - kasTodayOut,
+        cancelledCount
+      };
+    }
+
+    function showToast(msg, iconName = 'check-circle-2') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-inner').innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-teal-400"></i><span>${esc(msg)}</span>`;
+      if (window.lucide) lucide.createIcons();
+      t.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    function copyText(text, successMsg) {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(successMsg); }
+        catch (e) { showToast('Gagal menyalin otomatis', 'alert-circle'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+      } else fallback();
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // SUMMARY STRIP
+    // =========================================================================
+    function renderSummaryStrip() {
+      const tot = calcTotals();
+      document.getElementById('summary-strip').innerHTML = `
+        <div class="bg-white rounded-2xl border border-teal-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-teal-700">Saldo Tabungan Siswa</span>
+            <i data-lucide="piggy-bank" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${rp(tot.savSaldo)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Uang titipan siswa (terpisah)</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sky-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-sky-700">Saldo Uang Kas Kelas</span>
+            <i data-lucide="banknote" class="w-4 h-4 text-sky-600"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${rp(tot.kasSaldo)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Dana operasional kelas</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Total Uang Fisik</span>
+            <i data-lucide="wallet-cards" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${rp(tot.savSaldo + tot.kasSaldo)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Gabungan Tabungan + Kas</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Jejak Batal</span>
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <p class="text-lg font-extrabold text-slate-900 mt-1">${tot.cancelledCount} Transaksi</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Tidak ada hapus diam-diam</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: TABUNGAN SISWA
+    // =========================================================================
+    function renderTabungan() {
+      const panel = document.getElementById('panel-tabungan');
+      const curStats = studentSavingsStats(ui.svFormStudent);
+
+      const header = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">1. Tabungan Siswa (Buku Terpisah)</h2>
+              <p class="text-xs text-slate-500">Input satuan atau massal pagi hari. Penarikan wajib mencatat alasan &amp; pengambil.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
+              <button type="button" data-tview="satuan" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.tabunganView === 'satuan' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Satuan</button>
+              <button type="button" data-tview="massal" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.tabunganView === 'massal' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Setor Massal</button>
+              <button type="button" data-tview="saldo" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.tabunganView === 'saldo' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-500'}">Saldo &amp; Kartu</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (ui.tabunganView === 'satuan') {
+        panel.innerHTML = header + `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <form id="form-sv-single" class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-svtype="setor" class="py-2.5 rounded-xl font-bold border ${ui.svFormType === 'setor' ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-600 border-slate-200'}">+ Setor Tabungan</button>
+                <button type="button" data-svtype="tarik" class="py-2.5 rounded-xl font-bold border ${ui.svFormType === 'tarik' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'}">- Tarik Tabungan</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Tanggal</label>
+                  <input name="date" type="date" required value="${TODAY}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Pilih Siswa</label>
+                  <select id="sv-student-select" name="studentId" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    ${state.students.map(st => {
+                      const s = studentSavingsStats(st.id);
+                      return `<option value="${st.id}" ${ui.svFormStudent === st.id ? 'selected' : ''}>${st.no}. ${esc(st.name)} (${rp(s.saldo)})</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-semibold text-slate-600">Nominal (Rp)</label>
+                  <span class="text-[11px] text-teal-800 font-semibold">Saldo saat ini: ${rp(curStats.saldo)}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  ${QUICK_NOMINALS.map(n => `
+                    <button type="button" data-qnom="${n}" class="px-3 py-1.5 rounded-xl border text-[11px] font-bold bg-slate-50 border-slate-200 hover:bg-teal-50 hover:border-teal-300 text-slate-700">+${n / 1000}rb</button>
+                  `).join('')}
+                </div>
+                <input id="sv-amount-input" name="amount" type="number" min="500" step="500" required value="${esc(ui.svFormAmount)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-900" />
+              </div>
+
+              ${ui.svFormType === 'tarik' ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-rose-50/70 border border-rose-200">
+                  <div>
+                    <label class="block font-semibold text-rose-900 mb-1">Alasan / Tujuan Penarikan *</label>
+                    <input name="purpose" type="text" required placeholder="Misal: Beli buku LKS / Izin ortu" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-rose-900 mb-1">Diambil Oleh *</label>
+                    <select name="takenBy" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white">
+                      <option value="Siswa">Siswa</option>
+                      <option value="Wali Murid">Wali Murid / Orang Tua</option>
+                    </select>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+                <input name="note" type="text" placeholder="Keterangan singkat..." class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-white font-bold ${ui.svFormType === 'setor' ? 'bg-teal-700 hover:bg-teal-800' : 'bg-rose-600 hover:bg-rose-700'}">
+                ${ui.svFormType === 'setor' ? 'Simpan Setoran Tabungan' : 'Simpan Penarikan Tabungan'}
+              </button>
+            </form>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-3">
+              <h3 class="text-sm font-bold text-slate-900">Transaksi Tabungan Terbaru</h3>
+              <div class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                ${[...state.savings].reverse().slice(0, 8).map(tx => `
+                  <div class="p-2.5 rounded-2xl border ${tx.isCancelled ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-white border-slate-100'} text-xs flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-slate-900 truncate ${tx.isCancelled ? 'line-through' : ''}">${esc(getStudentName(tx.studentId))}</p>
+                      <p class="text-[10px] text-slate-500">${tx.date} · ${tx.type === 'setor' ? 'Setor' : `Tarik (${esc(tx.takenBy)})`}${tx.isCancelled ? ' · BATAL' : ''}</p>
+                    </div>
+                    <span class="font-bold shrink-0 ${tx.isCancelled ? 'line-through text-slate-400' : tx.type === 'setor' ? 'text-teal-700' : 'text-rose-600'}">${tx.type === 'setor' ? '+' : '-'}${rp(tx.amount)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (ui.tabunganView === 'massal') {
+        const checkedCount = state.students.filter(st => ui.massalChecked[st.id]).length;
+        panel.innerHTML = header + `
+          <form id="form-sv-massal" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4 text-xs">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div class="flex flex-wrap items-end gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Tanggal Setor</label>
+                  <input name="date" type="date" required value="${TODAY}" class="px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Nominal Seragam (Rp)</label>
+                  <input id="massal-nom" name="amount" type="number" min="500" step="500" value="${esc(ui.massalNominal)}" class="px-3 py-2 rounded-xl border border-slate-200 w-36 font-bold" />
+                </div>
+                <div class="flex gap-1">
+                  ${[2000, 5000, 10000].map(n => `<button type="button" data-mqnom="${n}" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold text-[11px]">${n/1000}rb</button>`).join('')}
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="btn-massal-all" class="px-3 py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">Pilih Semua</button>
+                <button type="button" id="btn-massal-none" class="px-3 py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">Kosongkan</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${state.students.map(st => {
+                const checked = Boolean(ui.massalChecked[st.id]);
+                const cur = studentSavingsStats(st.id).saldo;
+                return `
+                  <label class="flex items-center justify-between gap-2 p-3 rounded-2xl border cursor-pointer ${checked ? 'bg-teal-50/70 border-teal-300' : 'bg-white border-slate-200'}">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <input type="checkbox" data-mchk="${st.id}" ${checked ? 'checked' : ''} />
+                      <div class="min-w-0">
+                        <p class="font-semibold text-slate-900 truncate">${st.no}. ${esc(st.name)}</p>
+                        <p class="text-[10px] text-slate-500">Saldo: ${rp(cur)}</p>
+                      </div>
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <p class="text-xs text-slate-600">Dipilih: <strong>${checkedCount} siswa</strong> × ${rp(Number(ui.massalNominal) || 0)} = <strong class="text-teal-800">${rp(checkedCount * (Number(ui.massalNominal) || 0))}</strong></p>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold">Simpan Setor Massal</button>
+            </div>
+          </form>
+        `;
+      } else {
+        const tot = calcTotals();
+        panel.innerHTML = header + `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden print-card">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Rekap Saldo &amp; Pencairan Semester</h3>
+                <p class="text-[11px] text-slate-500">Klik nama siswa untuk membuka <strong>Kartu Tabungan</strong> dan salin ke WA wali murid.</p>
+              </div>
+              <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 no-print flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Rekap
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="text-left px-4 py-2.5 font-semibold">No</th>
+                    <th class="text-left px-4 py-2.5 font-semibold">Nama Siswa</th>
+                    <th class="text-right px-3 py-2.5 font-semibold">Total Setor</th>
+                    <th class="text-right px-3 py-2.5 font-semibold">Total Tarik</th>
+                    <th class="text-right px-4 py-2.5 font-semibold">Saldo Bersih</th>
+                    <th class="text-center px-4 py-2.5 font-semibold no-print">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.students.map(st => {
+                    const s = studentSavingsStats(st.id);
+                    return `
+                      <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-2.5 text-slate-500">${st.no}</td>
+                        <td class="px-4 py-2.5 font-semibold text-slate-900">${esc(st.name)}</td>
+                        <td class="px-3 py-2.5 text-right text-teal-700">${rp(s.masuk)}</td>
+                        <td class="px-3 py-2.5 text-right text-rose-600">${rp(s.tarik)}</td>
+                        <td class="px-4 py-2.5 text-right font-extrabold text-slate-900">${rp(s.saldo)}</td>
+                        <td class="px-4 py-2.5 text-center no-print">
+                          <button type="button" data-scard="${st.id}" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-semibold">Lihat Kartu</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+                <tfoot class="bg-teal-50/70 font-bold text-slate-900">
+                  <tr>
+                    <td colspan="2" class="px-4 py-2.5">TOTAL SIAP CAIR</td>
+                    <td class="px-3 py-2.5 text-right text-teal-800">${rp(tot.savIn)}</td>
+                    <td class="px-3 py-2.5 text-right text-rose-700">${rp(tot.savOut)}</td>
+                    <td class="px-4 py-2.5 text-right text-teal-900">${rp(tot.savSaldo)}</td>
+                    <td class="no-print"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function openStudentCardModal(studentId) {
+      const name = getStudentName(studentId);
+      const txs = state.savings.filter(t => t.studentId === studentId);
+      let running = 0;
+      const rows = txs.map(t => {
+        if (!t.isCancelled) running += t.type === 'setor' ? t.amount : -t.amount;
+        return { t, running };
+      });
+      const stats = studentSavingsStats(studentId);
+      openModal(`
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Kartu Tabungan — ${esc(name)}</h3>
+            <p class="text-xs text-slate-500">Saldo aktif: <strong class="text-teal-800">${rp(stats.saldo)}</strong></p>
+          </div>
+          <button type="button" id="modal-close" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left px-3 py-2">Tanggal</th>
+                <th class="text-left px-3 py-2">Keterangan</th>
+                <th class="text-right px-3 py-2">Nominal</th>
+                <th class="text-right px-3 py-2">Saldo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows.length === 0 ? `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Belum ada transaksi.</td></tr>` : rows.map(({ t, running }) => `
+                <tr class="${t.isCancelled ? 'bg-slate-50 line-through text-slate-400' : ''}">
+                  <td class="px-3 py-2 whitespace-nowrap">${t.date}</td>
+                  <td class="px-3 py-2">${t.type === 'setor' ? 'Setor' : `Tarik (${esc(t.purpose)})`}${t.isCancelled ? ' [BATAL]' : ''}</td>
+                  <td class="px-3 py-2 text-right font-semibold ${t.isCancelled ? '' : t.type === 'setor' ? 'text-teal-700' : 'text-rose-600'}">${t.type === 'setor' ? '+' : '-'}${rp(t.amount)}</td>
+                  <td class="px-3 py-2 text-right font-bold">${rp(running)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btn-copy-card" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Salin WA Ortu
+          </button>
+          <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Tutup</button>
+        </div>
+      `);
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('btn-copy-card').onclick = () => {
+        const msg = [
+          `💰 *Kartu Tabungan Kelas III A*`,
+          `Nama: *${name}*`,
+          `Total Setor: ${rp(stats.masuk)}`,
+          `Total Tarik: ${rp(stats.tarik)}`,
+          `Saldo Akhir: *${rp(stats.saldo)}*`,
+          `\nTerima kasih atas kerja samanya 🙏`
+        ].join('\n');
+        copyText(msg, 'Info kartu tabungan disalin!');
+      };
+    }
+
+    // =========================================================================
+    // TAB 2: UANG KAS KELAS
+    // =========================================================================
+    function renderKas() {
+      const panel = document.getElementById('panel-kas');
+      const tot = calcTotals();
+
+      const header = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">2. Uang Kas Kelas (Buku Terpisah)</h2>
+              <p class="text-xs text-slate-500">Iuran/infak masuk, pengeluaran per kategori, dan laporan WA siap kirim ke grup orang tua.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                <button type="button" data-kview="catat" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.kasView === 'catat' ? 'bg-white text-sky-800 shadow-xs' : 'text-slate-500'}">Catat Kas</button>
+                <button type="button" data-kview="iuran" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.kasView === 'iuran' ? 'bg-white text-sky-800 shadow-xs' : 'text-slate-500'}">Pelacak Iuran</button>
+              </div>
+              <button type="button" id="btn-copy-wa-kas" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Laporan WA
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs bg-sky-50/70 border border-sky-200 rounded-2xl p-3">
+            <span class="font-semibold text-sky-900">Mode Kas:</span>
+            <button type="button" data-kmode="tetap" class="pill-btn px-3 py-1 rounded-lg border font-semibold ${state.kasMode === 'tetap' ? 'active' : 'bg-white text-slate-600 border-slate-200'}">Iuran Tetap (${rp(state.kasNominalDefault)})</button>
+            <button type="button" data-kmode="fleksibel" class="pill-btn px-3 py-1 rounded-lg border font-semibold ${state.kasMode === 'fleksibel' ? 'active' : 'bg-white text-slate-600 border-slate-200'}">Fleksibel / Infak</button>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <span class="text-slate-600">Periode aktif:</span>
+              <input id="kas-period-input" type="text" value="${esc(state.kasCurrentPeriod)}" class="px-2.5 py-1 rounded-lg border border-sky-200 bg-white font-semibold text-slate-800 w-36" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (ui.kasView === 'catat') {
+        panel.innerHTML = header + `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <form id="form-kas" class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-ktype="masuk" class="py-2.5 rounded-xl font-bold border ${ui.kasFormType === 'masuk' ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-slate-600 border-slate-200'}">+ Kas Masuk</button>
+                <button type="button" data-ktype="keluar" class="py-2.5 rounded-xl font-bold border ${ui.kasFormType === 'keluar' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-200'}">- Pengeluaran Kas</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Tanggal</label>
+                  <input name="date" type="date" required value="${TODAY}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Kategori</label>
+                  <select name="category" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                    ${(ui.kasFormType === 'masuk' ? KAS_CATEGORIES_IN : KAS_CATEGORIES_OUT).map(c => `<option>${c}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                  <input name="amount" type="number" min="500" step="500" required value="${ui.kasFormType === 'masuk' ? state.kasNominalDefault : 10000}" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+                </div>
+                ${ui.kasFormType === 'masuk' ? `
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Dari Siswa (Opsional)</label>
+                    <select name="studentId" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                      <option value="">-- Umum / Infak --</option>
+                      ${state.students.map(st => `<option value="${st.id}">${st.no}. ${esc(st.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                ` : `
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Referensi Nota (Opsional)</label>
+                    <input name="receiptRef" type="text" placeholder="Misal: Nota Toko ABC / Struk #12" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                  </div>
+                `}
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Keterangan *</label>
+                <input name="desc" type="text" required placeholder="${ui.kasFormType === 'masuk' ? 'Misal: Iuran kas / Infak kelas' : 'Misal: Beli sapu, pel, atau fotokopi soal'}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl text-white font-bold ${ui.kasFormType === 'masuk' ? 'bg-sky-700 hover:bg-sky-800' : 'bg-amber-600 hover:bg-amber-700'}">
+                ${ui.kasFormType === 'masuk' ? 'Simpan Pemasukan Kas' : 'Simpan Pengeluaran Kas'}
+              </button>
+            </form>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-3 text-xs">
+              <h3 class="text-sm font-bold text-slate-900">Ringkasan Kas Kelas</h3>
+              <div class="space-y-2">
+                <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 flex justify-between">
+                  <span class="text-sky-900">Total Masuk</span>
+                  <span class="font-bold text-sky-900">${rp(tot.kasIn)}</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100 flex justify-between">
+                  <span class="text-amber-900">Total Keluar</span>
+                  <span class="font-bold text-amber-900">${rp(tot.kasOut)}</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-900 text-white flex justify-between">
+                  <span>Saldo Kas Aktif</span>
+                  <span class="font-extrabold">${rp(tot.kasSaldo)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // PELACAK IURAN SISWA
+        const paidSet = new Set(
+          state.cash
+            .filter(t => !t.isCancelled && t.type === 'masuk' && t.studentId && t.period === state.kasCurrentPeriod)
+            .map(t => t.studentId)
+        );
+        panel.innerHTML = header + `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Pelacak Iuran — ${esc(state.kasCurrentPeriod)}</h3>
+                <p class="text-[11px] text-slate-500">Sudah bayar: <strong>${paidSet.size}/${state.students.length} siswa</strong>. Klik tombol untuk mencatat pembayaran 1-klik.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 p-4">
+              ${state.students.map(st => {
+                const paid = paidSet.has(st.id);
+                return `
+                  <div class="p-3 rounded-2xl border flex items-center justify-between gap-2 ${paid ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'}">
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-slate-900 truncate">${st.no}. ${esc(st.name)}</p>
+                      <p class="text-[10px] ${paid ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">${paid ? '✓ Sudah bayar' : 'Belum bayar'}</p>
+                    </div>
+                    ${paid ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Lunas</span>` : `
+                      <button type="button" data-paykas="${st.id}" class="px-2.5 py-1 rounded-xl bg-sky-700 text-white text-[11px] font-bold hover:bg-sky-800">+ Catat</button>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: TUTUP BUKU HARIAN
+    // =========================================================================
+    function renderTutupBuku() {
+      const panel = document.getElementById('panel-tutupbuku');
+      const tot = calcTotals();
+      const saved = state.closings[ui.closeDate] || { physSav: '', physKas: '', note: '' };
+      const diffSav = saved.physSav === '' ? null : Number(saved.physSav) - tot.savSaldo;
+      const diffKas = saved.physKas === '' ? null : Number(saved.physKas) - tot.kasSaldo;
+
+      const diffBadge = (d) => {
+        if (d === null) return `<span class="text-xs text-slate-400">Masukkan hitung fisik</span>`;
+        if (d === 0) return `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ COCOK</span>`;
+        if (d > 0) return `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">Lebih ${rp(d)}</span>`;
+        return `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">Kurang ${rp(Math.abs(d))}</span>`;
+      };
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">3. Tutup Buku Harian ("Uang Hari Ini")</h2>
+              <p class="text-xs text-slate-500">Cocokkan catatan aplikasi dengan uang fisik di laci sebelum pulang sekolah.</p>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+              <input id="close-date-input" type="date" value="${ui.closeDate}" class="bg-transparent text-xs font-semibold outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="rounded-2xl border border-teal-200 bg-teal-50/50 p-4 space-y-2.5">
+              <h3 class="text-sm font-bold text-teal-900 flex items-center gap-1.5"><i data-lucide="piggy-bank" class="w-4 h-4"></i> Amplop Tabungan Siswa</h3>
+              <div class="flex justify-between"><span>Setor hari ini:</span><strong class="text-teal-700">+${rp(tot.savTodayIn)}</strong></div>
+              <div class="flex justify-between"><span>Tarik hari ini:</span><strong class="text-rose-600">-${rp(tot.savTodayOut)}</strong></div>
+              <div class="flex justify-between border-t border-teal-200 pt-2"><span>Total menurut aplikasi:</span><strong class="text-base text-slate-900">${rp(tot.savSaldo)}</strong></div>
+              <div>
+                <label class="block font-semibold text-teal-900 mb-1">Uang Fisik Dihitung (Rp)</label>
+                <input id="phys-sav" type="number" step="500" value="${esc(saved.physSav)}" placeholder="Misal: ${tot.savSaldo}" class="w-full px-3 py-2 rounded-xl border border-teal-300 bg-white font-bold" />
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span>Status cocok:</span>
+                ${diffBadge(diffSav)}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 space-y-2.5">
+              <h3 class="text-sm font-bold text-sky-900 flex items-center gap-1.5"><i data-lucide="banknote" class="w-4 h-4"></i> Amplop Uang Kas Kelas</h3>
+              <div class="flex justify-between"><span>Masuk hari ini:</span><strong class="text-sky-700">+${rp(tot.kasTodayIn)}</strong></div>
+              <div class="flex justify-between"><span>Keluar hari ini:</span><strong class="text-amber-700">-${rp(tot.kasTodayOut)}</strong></div>
+              <div class="flex justify-between border-t border-sky-200 pt-2"><span>Total menurut aplikasi:</span><strong class="text-base text-slate-900">${rp(tot.kasSaldo)}</strong></div>
+              <div>
+                <label class="block font-semibold text-sky-900 mb-1">Uang Fisik Dihitung (Rp)</label>
+                <input id="phys-kas" type="number" step="500" value="${esc(saved.physKas)}" placeholder="Misal: ${tot.kasSaldo}" class="w-full px-3 py-2 rounded-xl border border-sky-300 bg-white font-bold" />
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span>Status cocok:</span>
+                ${diffBadge(diffKas)}
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="block font-semibold text-slate-600">Catatan Tutup Buku</label>
+            <input id="close-note" type="text" value="${esc(saved.note)}" placeholder="Contoh: Semua amplop cocok, disimpan di laci guru terkunci" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            <div class="flex justify-end">
+              <button type="button" id="btn-save-closing" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">Simpan Tutup Buku</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: RIWAYAT & JEJAK BATAL
+    // =========================================================================
+    function renderRiwayat() {
+      const panel = document.getElementById('panel-riwayat');
+      const combined = [
+        ...state.savings.map(t => ({
+          book: 'tabungan', id: t.id, date: t.date,
+          label: `${t.type === 'setor' ? 'Setor' : 'Tarik'} · ${getStudentName(t.studentId)}`,
+          sub: t.type === 'tarik' ? `${t.purpose} (${t.takenBy})` : (t.note || 'Tabungan siswa'),
+          isIn: t.type === 'setor', amount: t.amount, isCancelled: t.isCancelled, cancelReason: t.cancelReason
+        })),
+        ...state.cash.map(t => ({
+          book: 'kas', id: t.id, date: t.date,
+          label: `${t.type === 'masuk' ? 'Masuk' : 'Keluar'} · ${t.category}${t.studentId ? ` (${getStudentName(t.studentId)})` : ''}`,
+          sub: `${t.desc}${t.receiptRef ? ` · ${t.receiptRef}` : ''}`,
+          isIn: t.type === 'masuk', amount: t.amount, isCancelled: t.isCancelled, cancelReason: t.cancelReason
+        }))
+      ]
+        .filter(r => ui.histBook === 'semua' || r.book === ui.histBook)
+        .filter(r => ui.histStatus === 'semua' || (ui.histStatus === 'batal' ? r.isCancelled : !r.isCancelled))
+        .filter(r => {
+          const q = ui.histSearch.toLowerCase();
+          if (!q) return true;
+          return r.label.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q) || (r.cancelReason || '').toLowerCase().includes(q);
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">4. Riwayat &amp; Jejak Batal (Audit Trail)</h2>
+            <p class="text-xs text-slate-500">Transaksi yang salah tidak dihapus diam-diam, melainkan ditandai <strong>Dibatalkan</strong> beserta alasannya.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            ${[['semua', 'Semua Buku'], ['tabungan', 'Tabungan'], ['kas', 'Uang Kas']].map(([k, lbl]) => `
+              <button type="button" data-hbook="${k}" class="pill-btn px-3 py-1.5 rounded-xl border font-semibold ${ui.histBook === k ? 'active' : 'bg-white text-slate-600 border-slate-200'}">${lbl}</button>
+            `).join('')}
+            <select id="hist-status" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white">
+              <option value="semua" ${ui.histStatus === 'semua' ? 'selected' : ''}>Semua Status</option>
+              <option value="aktif" ${ui.histStatus === 'aktif' ? 'selected' : ''}>Aktif Saja</option>
+              <option value="batal" ${ui.histStatus === 'batal' ? 'selected' : ''}>Dibatalkan Saja</option>
+            </select>
+            <input id="hist-search" type="text" value="${esc(ui.histSearch)}" placeholder="Cari transaksi..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border border-slate-200 outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="text-left px-4 py-2.5 font-semibold">Tanggal</th>
+                  <th class="text-left px-4 py-2.5 font-semibold">Buku</th>
+                  <th class="text-left px-4 py-2.5 font-semibold">Transaksi</th>
+                  <th class="text-right px-4 py-2.5 font-semibold">Nominal</th>
+                  <th class="text-center px-4 py-2.5 font-semibold">Status / Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${combined.length === 0 ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Tidak ada transaksi cocok.</td></tr>` : combined.map(r => `
+                  <tr class="${r.isCancelled ? 'bg-slate-50/80 text-slate-400' : 'hover:bg-slate-50/60'}">
+                    <td class="px-4 py-2.5 whitespace-nowrap">${r.date}</td>
+                    <td class="px-4 py-2.5">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.book === 'tabungan' ? 'bg-teal-50 text-teal-800' : 'bg-sky-50 text-sky-800'}">${r.book === 'tabungan' ? 'Tabungan' : 'Kas'}</span>
+                    </td>
+                    <td class="px-4 py-2.5">
+                      <p class="font-semibold ${r.isCancelled ? 'line-through' : 'text-slate-900'}">${esc(r.label)}</p>
+                      <p class="text-[11px]">${esc(r.sub)}</p>
+                      ${r.isCancelled ? `<p class="text-[10px] text-rose-600 font-semibold mt-0.5">Alasan batal: ${esc(r.cancelReason)}</p>` : ''}
+                    </td>
+                    <td class="px-4 py-2.5 text-right font-bold ${r.isCancelled ? 'line-through' : r.isIn ? 'text-teal-700' : 'text-rose-600'}">${r.isIn ? '+' : '-'}${rp(r.amount)}</td>
+                    <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                      ${r.isCancelled
+                        ? `<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold border border-rose-200">Dibatalkan</span>`
+                        : `<button type="button" data-cancel-tx="${r.book}:${r.id}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-semibold">Batalkan</button>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCancelTxModal(book, id) {
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900">Batalkan Transaksi?</h3>
+        <p class="text-xs text-slate-600">Transaksi ini tidak akan dihapus, hanya ditandai <strong>Dibatalkan</strong> agar jejak keuangannya tetap aman dan tidak dihitung ke saldo.</p>
+        <form id="form-cancel-tx" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Alasan Pembatalan *</label>
+            <input name="reason" type="text" required placeholder="Misal: Salah ketik nominal / salah pilih siswa" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-600">Kembali</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Ya, Tandai Batal</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('form-cancel-tx').onsubmit = (e) => {
+        e.preventDefault();
+        const reason = new FormData(e.target).get('reason').trim();
+        const list = book === 'tabungan' ? state.savings : state.cash;
+        const item = list.find(x => x.id === id);
+        if (item) {
+          item.isCancelled = true;
+          item.cancelReason = reason;
+          saveState();
+          closeModal();
+          showToast('Transaksi ditandai Dibatalkan');
+          renderAll();
+        }
+      };
+    }
+
+    // =========================================================================
+    // RENDER & EVENTS
+    // =========================================================================
+    function renderAll() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.activeTab));
+      ['tabungan', 'kas', 'tutupbuku', 'riwayat'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', ui.activeTab !== t);
+      });
+      renderSummaryStrip();
+      renderTabungan();
+      renderKas();
+      renderTutupBuku();
+      renderRiwayat();
+      bindEvents();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bindEvents() {
+      // Tabungan
+      document.querySelectorAll('[data-tview]').forEach(b => b.onclick = () => { ui.tabunganView = b.dataset.tview; renderAll(); });
+      document.querySelectorAll('[data-svtype]').forEach(b => b.onclick = () => { ui.svFormType = b.dataset.svtype; renderAll(); });
+      const svSel = document.getElementById('sv-student-select');
+      if (svSel) svSel.onchange = () => { ui.svFormStudent = svSel.value; renderAll(); };
+      document.querySelectorAll('[data-qnom]').forEach(b => b.onclick = () => {
+        ui.svFormAmount = b.dataset.qnom;
+        const inp = document.getElementById('sv-amount-input');
+        if (inp) inp.value = ui.svFormAmount;
+      });
+      const svAmt = document.getElementById('sv-amount-input');
+      if (svAmt) svAmt.oninput = () => { ui.svFormAmount = svAmt.value; };
+
+      const formSv = document.getElementById('form-sv-single');
+      if (formSv) formSv.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const amount = Number(fd.get('amount')) || 0;
+        const studentId = fd.get('studentId');
+        if (ui.svFormType === 'tarik') {
+          const cur = studentSavingsStats(studentId).saldo;
+          if (amount > cur) {
+            showToast(`Saldo tidak cukup! Maksimal tarik ${rp(cur)}`, 'alert-circle');
+            return;
+          }
+        }
+        state.savings.push({
+          id: 'sv_' + Date.now(),
+          date: fd.get('date'),
+          studentId,
+          type: ui.svFormType,
+          amount,
+          purpose: (fd.get('purpose') || '').trim(),
+          takenBy: fd.get('takenBy') || '',
+          note: (fd.get('note') || '').trim(),
+          isCancelled: false,
+          cancelReason: ''
+        });
+        saveState();
+        showToast(ui.svFormType === 'setor' ? 'Setoran tabungan tersimpan' : 'Penarikan tabungan tersimpan');
+        renderAll();
+      };
+
+      // Setor Massal
+      const mNom = document.getElementById('massal-nom');
+      if (mNom) mNom.oninput = () => { ui.massalNominal = mNom.value; renderTabungan(); bindEvents(); document.getElementById('massal-nom')?.focus(); };
+      document.querySelectorAll('[data-mqnom]').forEach(b => b.onclick = () => { ui.massalNominal = b.dataset.mqnom; renderAll(); });
+      document.querySelectorAll('[data-mchk]').forEach(cb => cb.onchange = () => { ui.massalChecked[cb.dataset.mchk] = cb.checked; renderAll(); });
+      const bAll = document.getElementById('btn-massal-all');
+      if (bAll) bAll.onclick = () => { state.students.forEach(st => { ui.massalChecked[st.id] = true; }); renderAll(); };
+      const bNone = document.getElementById('btn-massal-none');
+      if (bNone) bNone.onclick = () => { ui.massalChecked = {}; renderAll(); };
+      const fMassal = document.getElementById('form-sv-massal');
+      if (fMassal) fMassal.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const dt = fd.get('date');
+        const amt = Number(fd.get('amount')) || 0;
+        const picked = state.students.filter(st => ui.massalChecked[st.id]);
+        if (!picked.length || amt <= 0) { showToast('Pilih minimal 1 siswa dan nominal valid', 'alert-circle'); return; }
+        picked.forEach((st, i) => {
+          state.savings.push({
+            id: 'svm_' + Date.now() + '_' + i,
+            date: dt, studentId: st.id, type: 'setor', amount: amt,
+            purpose: '', takenBy: '', note: 'Setor massal', isCancelled: false, cancelReason: ''
+          });
+        });
+        saveState();
+        showToast(`${picked.length} setoran tabungan tersimpan!`);
+        renderAll();
+      };
+
+      document.querySelectorAll('[data-scard]').forEach(b => b.onclick = () => openStudentCardModal(b.dataset.scard));
+
+      // Kas
+      document.querySelectorAll('[data-kview]').forEach(b => b.onclick = () => { ui.kasView = b.dataset.kview; renderAll(); });
+      document.querySelectorAll('[data-ktype]').forEach(b => b.onclick = () => { ui.kasFormType = b.dataset.ktype; renderAll(); });
+      document.querySelectorAll('[data-kmode]').forEach(b => b.onclick = () => { state.kasMode = b.dataset.kmode; saveState(); renderAll(); });
+      const kp = document.getElementById('kas-period-input');
+      if (kp) kp.onchange = () => { state.kasCurrentPeriod = kp.value.trim() || 'Periode Baru'; saveState(); renderAll(); };
+
+      const formKas = document.getElementById('form-kas');
+      if (formKas) formKas.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const amount = Number(fd.get('amount')) || 0;
+        if (ui.kasFormType === 'keluar' && amount > calcTotals().kasSaldo) {
+          showToast('Saldo kas tidak mencukupi!', 'alert-circle');
+          return;
+        }
+        state.cash.push({
+          id: 'ks_' + Date.now(),
+          date: fd.get('date'),
+          studentId: fd.get('studentId') || null,
+          type: ui.kasFormType,
+          category: fd.get('category'),
+          period: state.kasCurrentPeriod,
+          amount,
+          desc: fd.get('desc').trim(),
+          receiptRef: (fd.get('receiptRef') || '').trim(),
+          isCancelled: false, cancelReason: ''
+        });
+        saveState();
+        showToast(ui.kasFormType === 'masuk' ? 'Pemasukan kas tersimpan' : 'Pengeluaran kas tersimpan');
+        renderAll();
+      };
+
+      document.querySelectorAll('[data-paykas]').forEach(b => b.onclick = () => {
+        const sid = b.dataset.paykas;
+        state.cash.push({
+          id: 'ksp_' + Date.now(),
+          date: TODAY, studentId: sid, type: 'masuk', category: state.kasMode === 'tetap' ? 'Iuran' : 'Infak',
+          period: state.kasCurrentPeriod, amount: state.kasNominalDefault,
+          desc: `Iuran kas ${getStudentName(sid)}`, receiptRef: '', isCancelled: false, cancelReason: ''
+        });
+        saveState();
+        showToast(`Iuran ${getStudentName(sid)} tercatat`);
+        renderAll();
+      });
+
+      const waKas = document.getElementById('btn-copy-wa-kas');
+      if (waKas) waKas.onclick = () => {
+        const tot = calcTotals();
+        const msg = [
+          `📊 *Laporan Uang Kas Kelas III A*`,
+          `Periode: ${state.kasCurrentPeriod}`,
+          `Total Masuk: ${rp(tot.kasIn)}`,
+          `Total Keluar: ${rp(tot.kasOut)}`,
+          `Saldo Akhir Kas: *${rp(tot.kasSaldo)}*`,
+          `\n(Terpisah penuh dari Tabungan Siswa) 🙏`
+        ].join('\n');
+        copyText(msg, 'Laporan kas WA disalin!');
+      };
+
+      // Tutup Buku
+      const cDate = document.getElementById('close-date-input');
+      if (cDate) cDate.onchange = () => { ui.closeDate = cDate.value || TODAY; renderAll(); };
+      const bSaveClose = document.getElementById('btn-save-closing');
+      if (bSaveClose) bSaveClose.onclick = () => {
+        state.closings[ui.closeDate] = {
+          physSav: document.getElementById('phys-sav').value,
+          physKas: document.getElementById('phys-kas').value,
+          note: document.getElementById('close-note').value.trim()
+        };
+        saveState();
+        showToast('Tutup buku harian tersimpan');
+        renderAll();
+      };
+
+      // Riwayat
+      document.querySelectorAll('[data-hbook]').forEach(b => b.onclick = () => { ui.histBook = b.dataset.hbook; renderAll(); });
+      const hs = document.getElementById('hist-status');
+      if (hs) hs.onchange = () => { ui.histStatus = hs.value; renderAll(); };
+      const hq = document.getElementById('hist-search');
+      if (hq) hq.oninput = () => { ui.histSearch = hq.value; renderRiwayat(); bindEvents(); document.getElementById('hist-search')?.focus(); };
+      document.querySelectorAll('[data-cancel-tx]').forEach(b => b.onclick = () => {
+        const [book, id] = b.dataset.cancelTx.split(':');
+        openCancelTxModal(book, id);
+      });
+    }
+
+    // GLOBAL CONTROLS
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.activeTab = btn.dataset.tab;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900">Reset Data Contoh?</h3>
+        <p class="text-xs text-slate-600">Semua perubahan simulasi Poin 2 akan dikembalikan ke data awal.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="button" id="modal-confirm-reset" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Ya, Reset</button>
+        </div>
+      `);
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('modal-confirm-reset').onclick = () => {
+        state = buildDefaultState();
+        saveState();
+        closeModal();
+        showToast('Data simulasi dikembalikan ke awal');
+        renderAll();
+      };
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data_poin2_keuangan_kelas.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File data Poin 2 diunduh');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
