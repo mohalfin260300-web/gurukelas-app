@@ -1,0 +1,10 @@
+{
+  "name": "GuruKelas All-in-One",
+  "short_name": "GuruKelas",
+  "description": "Aplikasi Administrasi Harian, Keuangan Kelas, dan Penilaian & Rapor IKM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6f5",
+  "theme_color": "#0f766e",
+  "lang": "id"
+}
