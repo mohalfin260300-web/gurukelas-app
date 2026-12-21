@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Total — All-in-One Guru Kelas SD</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f2f5f4; color: #0f172a; }
+    .nav-btn { transition: all 0.15s ease; }
+    .nav-btn.active { background: #0f766e; color: #fff; box-shadow: 0 2px 10px rgba(15,118,110,0.22); }
+    .nav-btn.active svg { color: #fff !important; }
+    .sub-pill { transition: all 0.15s ease; }
+    .sub-pill.active { background: #0f766e; color: #fff; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .paper-shadow { box-shadow: 0 10px 30px rgba(15,23,42,0.08), 0 1px 3px rgba(15,23,42,0.06); }
+    @media print {
+      aside, #top-header, #mobile-nav, .no-print, #toast, #modal-backdrop { display: none !important; }
+      body { background: #fff !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .paper-shadow { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- LOGIN SCREEN (Simulasi Multi-Guru / RLS) -->
+  <div id="login-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="school" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">GuruKelas All-in-One</h1>
+          <p class="text-xs text-slate-500">Simulasi Login Multi-Guru (Data Terpisah per Akun)</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">Pilih salah satu akun guru simulasi di bawah untuk merasakan cara kerja <strong>Row Level Security (RLS)</strong>—data siswa, tabungan, dan nilai tiap guru tidak saling bercampur.</p>
+
+      <div class="space-y-2.5">
+        <button data-login-acc="guru1" class="w-full text-left p-3.5 rounded-2xl border-2 border-teal-200 hover:border-teal-600 bg-teal-50/50 hover:bg-teal-50 transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-teal-700 text-white font-bold flex items-center justify-center text-sm shrink-0">PB</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-slate-900">Pak Guru — Kelas 3A</div>
+            <div class="text-[11px] text-slate-500 truncate">5 siswa contoh · Fase B · Semester I</div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-teal-700"></i>
+        </button>
+
+        <button data-login-acc="guru2" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-sky-600 bg-slate-50/70 hover:bg-sky-50/50 transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-sky-700 text-white font-bold flex items-center justify-center text-sm shrink-0">BS</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-slate-900">Bu Guru — Kelas 2B</div>
+            <div class="text-[11px] text-slate-500 truncate">3 siswa contoh · Fase A · Terpisah 100%</div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-sky-700"></i>
+        </button>
+      </div>
+
+      <div class="text-center text-[11px] text-slate-400 pt-1">Di versi final: tombol <strong>Login dengan Google</strong> + Supabase Auth</div>
+    </div>
+  </div>
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
+    <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+        <i data-lucide="school" class="w-5 h-5"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-slate-900 truncate">GuruKelas App</div>
+        <div id="side-class-label" class="text-[11px] text-slate-500 truncate">Kelas 3A · Fase B</div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3 space-y-1">
+      <button data-nav="home" class="nav-btn active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="home" class="w-4 h-4 text-slate-500"></i><span>Beranda Hari Ini</span>
+      </button>
+      <button data-nav="master" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="database" class="w-4 h-4 text-slate-500"></i><span>Master Data &amp; Sekolah</span>
+      </button>
+
+      <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">3 Modul Utama</div>
+      <button data-nav="p1" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-500"></i><span>1. Admin Harian</span>
+      </button>
+      <button data-nav="p2" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="wallet" class="w-4 h-4 text-slate-500"></i><span>2. Keuangan Kelas</span>
+      </button>
+      <button data-nav="p3" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-500"></i><span>3. Penilaian &amp; Rapor</span>
+      </button>
+
+      <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Efek 1 Master Data</div>
+      <button data-nav="profil" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">
+        <i data-lucide="id-card" class="w-4 h-4 text-slate-500"></i><span>Profil Lengkap Siswa</span>
+      </button>
+    </div>
+
+    <div class="p-3 border-t border-slate-100 space-y-2">
+      <button id="btn-switch-acc" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-between transition">
+        <span class="truncate" id="active-user-badge">Pak Guru (3A)</span>
+        <i data-lucide="log-out" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+      </button>
+      <button id="btn-reset-demo" class="w-full py-1.5 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-rose-600 flex items-center justify-center gap-1 transition">
+        <i data-lucide="rotate-ccw" class="w-3 h-3"></i><span>Reset Simulasi</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN COLUMN -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header id="top-header" class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="school" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="header-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Beranda Hari Ini</h1>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">Simulasi Total</span>
+            </div>
+            <p id="header-sub" class="text-[11px] text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <button id="btn-mobile-switch" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 shrink-0">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i><span>Ganti Akun</span>
+        </button>
+      </div>
+
+      <!-- Mobile Horizontal Nav -->
+      <nav id="mobile-nav" class="lg:hidden px-4 pb-2.5 overflow-x-auto no-scrollbar">
+        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl min-w-max text-xs">
+          <button data-nav="home" class="nav-btn active px-3 py-1.5 rounded-lg font-semibold text-slate-600">Beranda</button>
+          <button data-nav="master" class="nav-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600">Master</button>
+          <button data-nav="p1" class="nav-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600">1. Harian</button>
+          <button data-nav="p2" class="nav-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600">2. Keuangan</button>
+          <button data-nav="p3" class="nav-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600">3. Rapor</button>
+          <button data-nav="profil" class="nav-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600">Profil</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+      <!-- HOME -->
+      <section id="view-home" class="space-y-5"></section>
+      <!-- MASTER -->
+      <section id="view-master" class="hidden space-y-4"></section>
+      <!-- POIN 1 -->
+      <section id="view-p1" class="hidden space-y-4"></section>
+      <!-- POIN 2 -->
+      <section id="view-p2" class="hidden space-y-4"></section>
+      <!-- POIN 3 -->
+      <section id="view-p3" class="hidden space-y-4"></section>
+      <!-- PROFIL SISWA -->
+      <section id="view-profil" class="hidden space-y-4"></section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH SISWA -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Tambah Peserta Didik</h3>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="form-add-student" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+          <input name="nama" required class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" placeholder="Contoh: Nadia Azzahra" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">NIS</label>
+            <input name="nis" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="2406" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">NISN</label>
+            <input name="nisn" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="0158100006" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">L / P</label>
+            <select name="lp" class="w-full px-3 py-2 rounded-lg border border-slate-200"><option value="L">L</option><option value="P">P</option></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Orang Tua</label>
+            <input name="ortu" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="Nama ayah/ibu" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-modal" class="px-3.5 py-2 rounded-lg border border-slate-200 font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 text-white font-semibold">Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <script>
+    function buildAccounts() {
+      return {
+        guru1: {
+          label: "Pak Guru (3A)",
+          school: {
+            nama: "SD Contoh Nusantara (Preview)", npsn: "20300001", alamat: "Jl. Pendidikan No. 12, Kec. Contoh",
+            kelas: "III A (Tiga A)", fase: "B", semester: "I (Satu)", ta: "2026/2027",
+            kepsek: "[Nama Kepala Sekolah]", nipKepsek: "-", wali: "[Nama Wali Kelas]", nipWali: "-",
+            tanggalRapor: "Salatiga, 20 Desember 2026", kkm: 75, weightMode: "50-50", kasOpening: 120000, kasNominal: 5000
+          },
+          ekskulPrograms: ["Pramuka", "Tahfidz", "Futsal", "Melukis"],
+          students: [
+            { id: 1, nis: "2401", nisn: "0158100001", nama: "Bima Pratama", lp: "L", ortu: "Hendra Pratama", status: "H", note: "", piket: true, baseS: 1, baseI: 0, baseA: 0, saldo: 45000, kasPaid: true, stars: 6, ekskul: "Pramuka", ekskulKet: "Aktif latihan baris-berbaris dan kerja sama tim." },
+            { id: 2, nis: "2402", nisn: "0158100002", nama: "Citra Dewi", lp: "P", ortu: "Budi Santoso", status: "H", note: "", piket: false, baseS: 0, baseI: 1, baseA: 0, saldo: 62000, kasPaid: true, stars: 9, ekskul: "Pramuka", ekskulKet: "Disiplin dan suka membantu teman satu regu." },
+            { id: 3, nis: "2403", nisn: "0158100003", nama: "Daffa Ramadhan", lp: "L", ortu: "Arif Hidayat", status: "S", note: "Izin WA orang tua (demam ringan)", piket: false, baseS: 1, baseI: 1, baseA: 0, saldo: 28000, kasPaid: false, stars: 4, ekskul: "Futsal", ekskulKet: "Antusias berlatih teknik dasar dan sportif." },
+            { id: 4, nis: "2404", nisn: "0158100004", nama: "Kirana Putri", lp: "P", ortu: "Agus Wijaya", status: "H", note: "", piket: true, baseS: 0, baseI: 0, baseA: 0, saldo: 80000, kasPaid: true, stars: 8, ekskul: "Melukis", ekskulKet: "Kreatif memadukan warna dan rapi." },
+            { id: 5, nis: "2405", nisn: "0158100005", nama: "Raka Mahendra", lp: "L", ortu: "Joko Susilo", status: "H", note: "", piket: false, baseS: 1, baseI: 0, baseA: 0, saldo: 15000, kasPaid: false, stars: 3, ekskul: "Pramuka", ekskulKet: "Perlu meningkatkan fokus saat menerima arahan." }
+          ],
+          subjects: [
+            { id: "bind", nama: "Bahasa Indonesia", jenis: "Intrakurikuler",
+              tps: [
+                { id: 1, text: "memahami ide pokok dari teks bacaan sederhana" },
+                { id: 2, text: "menulis kalimat efektif dengan huruf kapital dan tanda titik" },
+                { id: 3, text: "menyampaikan pendapat secara lisan dengan runtut" }
+              ],
+              lms: ["Ide Pokok Paragraf", "Tanda Baca & Ejaan", "Cerita Pengalaman"],
+              f: { 1:{1:{kktp:1,t:1},2:{kktp:1,t:1},3:{kktp:0,t:1}}, 2:{1:{kktp:1,t:1},2:{kktp:1,t:1},3:{kktp:1,t:1}}, 3:{1:{kktp:1,t:1},2:{kktp:0,t:1},3:{kktp:1,t:0}}, 4:{1:{kktp:1,t:1},2:{kktp:1,t:1},3:{kktp:1,t:1}}, 5:{1:{kktp:0,t:1},2:{kktp:0,t:1},3:{kktp:1,t:1}} },
+              custom: {},
+              s: { 1:{lm:[84,88,76],nonTes:80,tes:78}, 2:{lm:[92,95,90],nonTes:92,tes:94}, 3:{lm:[78,70,74],nonTes:75,tes:68}, 4:{lm:[90,86,92],nonTes:90,tes:88}, 5:{lm:[68,72,70],nonTes:72,tes:66} }
+            },
+            { id: "mtk", nama: "Matematika", jenis: "Intrakurikuler",
+              tps: [
+                { id: 1, text: "membaca dan menuliskan bilangan cacah sampai 1.000" },
+                { id: 2, text: "menyelesaikan soal penjumlahan dan pengurangan bersusun" }
+              ],
+              lms: ["Bilangan Cacah", "Penjumlahan & Pengurangan"],
+              f: { 1:{1:{kktp:1,t:1},2:{kktp:1,t:1}}, 2:{1:{kktp:1,t:1},2:{kktp:0,t:1}}, 3:{1:{kktp:1,t:1},2:{kktp:0,t:1}}, 4:{1:{kktp:1,t:1},2:{kktp:1,t:1}}, 5:{1:{kktp:1,t:1},2:{kktp:0,t:1}} },
+              custom: {},
+              s: { 1:{lm:[88,86],nonTes:85,tes:88}, 2:{lm:[84,78],nonTes:82,tes:76}, 3:{lm:[72,68],nonTes:70,tes:65}, 4:{lm:[95,92],nonTes:94,tes:92}, 5:{lm:[74,66],nonTes:68,tes:64} }
+            },
+            { id: "ipas", nama: "IPAS", jenis: "Intrakurikuler",
+              tps: [{ id: 1, text: "menjelaskan tahapan siklus hidup makhluk hidup di sekitar" }],
+              lms: ["Siklus Hidup & Metamorfosis"],
+              f: { 1:{1:{kktp:1,t:1}}, 2:{1:{kktp:1,t:1}}, 3:{1:{kktp:1,t:1}}, 4:{1:{kktp:1,t:1}}, 5:{1:{kktp:1,t:1}} },
+              custom: {},
+              s: { 1:{lm:[86],nonTes:88,tes:82}, 2:{lm:[92],nonTes:90,tes:92}, 3:{lm:[78],nonTes:78,tes:72}, 4:{lm:[90],nonTes:88,tes:86}, 5:{lm:[74],nonTes:74,tes:70} }
+            }
+          ],
+          journals: [
+            { id: 1, mapel: "Bahasa Indonesia", materi: "Mencari ide pokok pada paragraf cerita", status: "tuntas", refleksi: "Sebagian besar aktif menjawab; Raka perlu pendampingan membaca." },
+            { id: 2, mapel: "Matematika", materi: "Penjumlahan bersusun dengan menyimpan", status: "lanjut", refleksi: "Lanjutkan latihan 10 menit besok pagi." }
+          ],
+          assignments: [
+            { id: 1, title: "PR B. Indonesia — Hal. 42 (Ide Pokok)", due: "22 Des 2026", done: { 1: true, 2: true, 3: false, 4: true, 5: false } },
+            { id: 2, title: "Latihan Matematika — 5 Soal Bersusun", due: "23 Des 2026", done: { 1: true, 2: true, 3: true, 4: true, 5: false } }
+          ],
+          anecdotes: [
+            { id: 1, studentId: 2, type: "positif", text: "Membantu teman yang lupa membawa pensil tanpa diminta.", date: "21 Des 2026" },
+            { id: 2, studentId: 5, type: "binaan", text: "Perlu diingatkan agar lebih fokus saat menulis dari papan tulis.", date: "21 Des 2026" }
+          ],
+          txLog: [
+            { id: 1, kind: "tabungan", type: "setor", studentId: 1, amount: 5000, desc: "Setoran harian", takenBy: "", cancelled: false },
+            { id: 2, kind: "tabungan", type: "setor", studentId: 4, amount: 10000, desc: "Setoran harian", takenBy: "", cancelled: false },
+            { id: 3, kind: "kas", type: "masuk", studentId: 2, category: "Iuran", amount: 5000, desc: "Kas Minggu 3", takenBy: "", cancelled: false },
+            { id: 4, kind: "kas", type: "keluar", studentId: null, category: "ATK", amount: 8000, desc: "Beli spidol whiteboard biru", takenBy: "", cancelled: false }
+          ]
+        },
+        guru2: {
+          label: "Bu Guru (2B)",
+          school: {
+            nama: "SD Contoh Nusantara (Preview)", npsn: "20300001", alamat: "Jl. Pendidikan No. 12, Kec. Contoh",
+            kelas: "II B (Dua B)", fase: "A", semester: "I (Satu)", ta: "2026/2027",
+            kepsek: "[Nama Kepala Sekolah]", nipKepsek: "-", wali: "[Nama Wali Kelas 2B]", nipWali: "-",
+            tanggalRapor: "Salatiga, 20 Desember 2026", kkm: 70, weightMode: "50-50", kasOpening: 65000, kasNominal: 3000
+          },
+          ekskulPrograms: ["Pramuka", "Seni Tari"],
+          students: [
+            { id: 101, nis: "2501", nisn: "0169100001", nama: "Alya Nabila", lp: "P", ortu: "Fajar Nugroho", status: "H", note: "", piket: true, baseS: 0, baseI: 0, baseA: 0, saldo: 30000, kasPaid: true, stars: 7, ekskul: "Seni Tari", ekskulKet: "Ceria dan cepat menghafal gerakan." },
+            { id: 102, nis: "2502", nisn: "0169100002", nama: "Bagas Adi", lp: "L", ortu: "Slamet Riyadi", status: "H", note: "", piket: false, baseS: 1, baseI: 0, baseA: 0, saldo: 12000, kasPaid: false, stars: 5, ekskul: "Pramuka", ekskulKet: "Aktif mengikuti permainan kelompok." },
+            { id: 103, nis: "2503", nisn: "0169100003", nama: "Nisa Rahma", lp: "P", ortu: "Taufik Ismail", status: "I", note: "Acara keluarga", piket: false, baseS: 0, baseI: 1, baseA: 0, saldo: 40000, kasPaid: true, stars: 6, ekskul: "Seni Tari", ekskulKet: "Rapi dan percaya diri saat tampil." }
+          ],
+          subjects: [
+            { id: "bind", nama: "Bahasa Indonesia", jenis: "Intrakurikuler",
+              tps: [{ id: 1, text: "membaca nyaring kalimat sederhana dengan lafal yang jelas" }],
+              lms: ["Membaca Nyaring"],
+              f: { 101:{1:{kktp:1,t:1}}, 102:{1:{kktp:1,t:1}}, 103:{1:{kktp:0,t:1}} },
+              custom: {},
+              s: { 101:{lm:[88],nonTes:90,tes:86}, 102:{lm:[78],nonTes:76,tes:74}, 103:{lm:[72],nonTes:74,tes:70} }
+            }
+          ],
+          journals: [{ id: 1, mapel: "Bahasa Indonesia", materi: "Membaca cerita bergambar", status: "tuntas", refleksi: "Anak-anak sangat antusias." }],
+          assignments: [{ id: 1, title: "Membaca buku cerita 1 halaman", due: "22 Des 2026", done: { 101: true, 102: false, 103: true } }],
+          anecdotes: [{ id: 1, studentId: 101, type: "positif", text: "Berani memimpin doa pagi dengan tertib.", date: "21 Des 2026" }],
+          txLog: [{ id: 1, kind: "tabungan", type: "setor", studentId: 101, amount: 5000, desc: "Setoran harian", takenBy: "", cancelled: false }]
+        }
+      };
+    }
+
+    let accounts = buildAccounts();
+    const ui = {
+      accKey: "guru1",
+      nav: "home",
+      masterSub: "sekolah",
+      p1Sub: "presensi",
+      p2Sub: "tabungan",
+      p3Sub: "rapor",
+      p3MapelId: "bind",
+      selectedStudentId: 1,
+      outputMode: "rapor",
+      savingsMode: "satuan"
+    };
+
+    const titles = {
+      home: "Beranda Hari Ini",
+      master: "Master Data & Identitas Sekolah",
+      p1: "1. Administrasi Harian",
+      p2: "2. Keuangan Kelas",
+      p3: "3. Penilaian & Rapor IKM",
+      profil: "Profil Lengkap Siswa"
+    };
+
+    const D = () => accounts[ui.accKey];
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]);
+    const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const avg = arr => {
+      const n = arr.filter(v => v !== "" && v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
+      return n.length ? n.reduce((a, b) => a + b, 0) / n.length : null;
+    };
+    const joinIndo = arr => arr.length === 0 ? "" : arr.length === 1 ? arr[0] : arr.length === 2 ? arr[0] + " dan " + arr[1] : arr.slice(0, -1).join(", ") + ", dan " + arr[arr.length - 1];
+
+    function getMapel(id = ui.p3MapelId) {
+      return D().subjects.find(m => m.id === id) || D().subjects[0];
+    }
+    function getStudent(id = ui.selectedStudentId) {
+      return D().students.find(s => s.id === id) || D().students[0];
+    }
+    function totalSIA(st) {
+      return {
+        S: st.baseS + (st.status === "S" ? 1 : 0),
+        I: st.baseI + (st.status === "I" ? 1 : 0),
+        A: st.baseA + (st.status === "A" ? 1 : 0)
+      };
+    }
+    function calcGrade(m, stId) {
+      const rec = m.s[stId] || { lm: [], nonTes: "", tes: "" };
+      const naLm = avg(rec.lm);
+      const naSas = avg([rec.nonTes, rec.tes]);
+      let fin = null;
+      if (naLm !== null && naSas !== null) fin = D().school.weightMode === "60-40" ? naLm * 0.6 + naSas * 0.4 : (naLm + naSas) / 2;
+      else if (naLm !== null) fin = naLm;
+      else if (naSas !== null) fin = naSas;
+      return { naLm, naSas, fin };
+    }
+    function buildDesc(m, st) {
+      const custom = m.custom?.[st.id];
+      const f = m.f[st.id] || {};
+      const hi = [], lo = [];
+      m.tps.forEach(tp => {
+        const e = f[tp.id] || { kktp: 1, t: 1 };
+        if (e.t === 1) (e.kktp === 1 ? hi : lo).push(tp.text);
+      });
+      const autoH = hi.length ? `${st.nama} menunjukkan pemahaman dalam ${joinIndo(hi)}.` : "";
+      const autoL = lo.length ? `${st.nama} membutuhkan bimbingan dalam ${joinIndo(lo)}.` : "";
+      return {
+        high: custom && custom.high !== undefined ? custom.high : autoH,
+        low: custom && custom.low !== undefined ? custom.low : autoL,
+        isCustom: Boolean(custom && (custom.high !== undefined || custom.low !== undefined))
+      };
+    }
+    function calcFinance() {
+      let tabIn = 0, tabOut = 0, kasIn = 0, kasOut = 0;
+      D().txLog.forEach(t => {
+        if (t.cancelled) return;
+        if (t.kind === "tabungan") { if (t.type === "setor") tabIn += t.amount; else tabOut += t.amount; }
+        else { if (t.type === "masuk") kasIn += t.amount; else kasOut += t.amount; }
+      });
+      const totalTab = D().students.reduce((a, s) => a + s.saldo, 0);
+      return { tabIn, tabOut, tabNet: tabIn - tabOut, kasIn, kasOut, kasNet: kasIn - kasOut, kasBal: D().school.kasOpening + kasIn - kasOut, totalTab };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function ensureStudentInit(stId) {
+      D().subjects.forEach(m => {
+        if (!m.f[stId]) m.f[stId] = {};
+        m.tps.forEach(tp => { if (!m.f[stId][tp.id]) m.f[stId][tp.id] = { kktp: 1, t: 1 }; });
+        if (!m.s[stId]) m.s[stId] = { lm: m.lms.map(() => ""), nonTes: "", tes: "" };
+      });
+    }
+
+    // ---------- VIEWS ----------
+    function renderHome() {
+      const d = D();
+      const hadir = d.students.filter(s => s.status === "H" || s.status === "T").length;
+      const fin = calcFinance();
+      const pendingPr = d.assignments.reduce((sum, a) => sum + d.students.filter(s => !a.done[s.id]).length, 0);
+      let gSum = 0, gCnt = 0;
+      d.subjects.forEach(m => d.students.forEach(s => { const g = calcGrade(m, s.id).fin; if (g !== null) { gSum += g; gCnt++; } }));
+
+      document.getElementById("view-home").innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">Hadir Hari Ini</div>
+            <div class="text-2xl font-bold text-teal-700 mt-1">${hadir}/${d.students.length}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${d.students.length - hadir} siswa absen</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">PR Belum Kumpul</div>
+            <div class="text-2xl font-bold ${pendingPr ? "text-amber-600" : "text-emerald-600"} mt-1">${pendingPr}</div>
+            <div class="text-[11px] text-slate-500 mt-1">dari ${d.assignments.length} tugas aktif</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">Tabungan / Kas Kelas</div>
+            <div class="text-lg font-bold text-slate-900 mt-1">${rp(fin.totalTab)}</div>
+            <div class="text-[11px] text-teal-700 font-semibold mt-1">Kas: ${rp(fin.kasBal)}</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-xs text-slate-500">Rata-rata Nilai Kelas</div>
+            <div class="text-2xl font-bold text-slate-900 mt-1">${gCnt ? (gSum / gCnt).toFixed(1) : "–"}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${d.subjects.length} mapel · KKM ${d.school.kkm}</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Jelajahi Semua Fitur yang Kita Obrolkan</h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">1 Akun Terisolasi (RLS)</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 text-xs">
+            <button data-goto="master" class="text-left bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 transition">
+              <div class="font-bold text-slate-900 mb-1">Master Data &amp; Import CSV</div>
+              <p class="text-slate-600">Identitas sekolah, tambah siswa, mapel, ekskul &amp; simulasi import daftar siswa.</p>
+            </button>
+            <button data-goto="p1" class="text-left bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 transition">
+              <div class="font-bold text-slate-900 mb-1">Poin 1 · Admin Harian</div>
+              <p class="text-slate-600">Presensi 1-klik (sinkron ke Rapor), piket, jurnal mengajar, PR &amp; catatan sikap/bintang.</p>
+            </button>
+            <button data-goto="p2" class="text-left bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 transition">
+              <div class="font-bold text-slate-900 mb-1">Poin 2 · Keuangan Kelas</div>
+              <p class="text-slate-600">Tabungan satuan/massal, kas &amp; iuran, Tutup Buku Harian, laporan WA &amp; koreksi berjejak.</p>
+            </button>
+            <button data-goto="p3" class="text-left bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 transition">
+              <div class="font-bold text-slate-900 mb-1">Poin 3 · Penilaian &amp; Rapor</div>
+              <p class="text-slate-600">TP/LM, Formatif (edit manual deskripsi), Sumatif (bobot), Rapor, Leger, Sampul &amp; Induk.</p>
+            </button>
+            <button data-goto="profil" class="text-left bg-slate-50 hover:bg-white border border-slate-200 hover:border-teal-400 rounded-xl p-3.5 transition">
+              <div class="font-bold text-slate-900 mb-1">Profil Lengkap Siswa</div>
+              <p class="text-slate-600">Klik 1 nama anak → tampil absen, PR, tabungan, bintang sikap, ekskul &amp; nilai rapornya.</p>
+            </button>
+            <button id="btn-home-login" class="text-left bg-amber-50 hover:bg-amber-100/70 border border-amber-200 rounded-xl p-3.5 transition">
+              <div class="font-bold text-amber-900 mb-1">Tes Multi-Guru (Ganti Akun)</div>
+              <p class="text-amber-800">Pindah ke akun Bu Guru (2B) untuk membuktikan data antar kelas terpisah 100%.</p>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMaster() {
+      const d = D();
+      const s = d.school;
+      let body = "";
+      if (ui.masterSub === "sekolah") {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-bold text-slate-900">Identitas Sekolah &amp; Semester</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              ${[
+                ["nama","Nama Sekolah","sm:col-span-2"], ["npsn","NPSN",""],
+                ["alamat","Alamat","sm:col-span-2"], ["kelas","Kelas",""],
+                ["fase","Fase",""], ["semester","Semester",""], ["ta","Tahun Ajaran",""],
+                ["kepsek","Kepala Sekolah",""], ["wali","Wali Kelas",""], ["tanggalRapor","Tempat / Tanggal Rapor",""]
+              ].map(([k, lbl, sp]) => `
+                <div class="${sp}">
+                  <label class="block font-semibold text-slate-600 mb-1">${lbl}</label>
+                  <input data-school="${k}" value="${esc(s[k])}" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>`).join("")}
+            </div>
+            <div class="flex justify-end"><button id="btn-save-school" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold">Simpan &amp; Sinkronkan ke Rapor</button></div>
+          </div>`;
+      } else if (ui.masterSub === "siswa") {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Master Data Siswa (${d.students.length} / 40)</h2>
+                <p class="text-xs text-slate-500">1 data dipakai bersama di Poin 1, 2, dan 3.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btn-sim-import" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Import Excel/CSV</button>
+                <button id="btn-open-modal" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">+ Tambah Siswa</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                  <tr><th class="py-2.5 px-3">No</th><th class="py-2.5 px-3">NIS/NISN</th><th class="py-2.5 px-3">Nama</th><th class="py-2.5 px-2 text-center">L/P</th><th class="py-2.5 px-3">Orang Tua</th><th class="py-2.5 px-3 text-center">Profil</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${d.students.map((st, i) => `
+                    <tr>
+                      <td class="py-2.5 px-3 text-slate-400">${i + 1}</td>
+                      <td class="py-2.5 px-3 font-mono text-[11px]">${esc(st.nis)} / ${esc(st.nisn)}</td>
+                      <td class="py-2.5 px-3 font-semibold">${esc(st.nama)}</td>
+                      <td class="py-2.5 px-2 text-center">${esc(st.lp)}</td>
+                      <td class="py-2.5 px-3 text-slate-600">${esc(st.ortu)}</td>
+                      <td class="py-2.5 px-3 text-center"><button data-open-profil="${st.id}" class="text-teal-700 font-semibold hover:underline">Lihat</button></td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else {
+        body = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Daftar Mapel &amp; Mulok (${d.subjects.length}/15)</h2>
+              <ul class="space-y-1.5 text-xs">
+                ${d.subjects.map((m, i) => `<li class="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg px-3 py-2"><span><strong>${i + 1}.</strong> ${esc(m.nama)}</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800">${esc(m.jenis)}</span></li>`).join("")}
+              </ul>
+              <form id="form-add-mapel" class="flex gap-2 pt-2 border-t border-slate-100">
+                <input name="nama" required placeholder="Tambah mapel (mis. PJOK)..." class="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200" />
+                <button type="submit" class="px-3 py-2 bg-teal-700 text-white text-xs font-semibold rounded-lg">Tambah</button>
+              </form>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Program Ekstrakurikuler</h2>
+              <div class="flex flex-wrap gap-2">${d.ekskulPrograms.map(p => `<span class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">${esc(p)}</span>`).join("")}</div>
+              <form id="form-add-ekskul" class="flex gap-2 pt-2 border-t border-slate-100">
+                <input name="nama" required placeholder="Tambah ekskul..." class="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200" />
+                <button type="submit" class="px-3 py-2 bg-teal-700 text-white text-xs font-semibold rounded-lg">Tambah</button>
+              </form>
+            </div>
+          </div>`;
+      }
+
+      document.getElementById("view-master").innerHTML = `
+        <div class="inline-flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
+          <button data-msub="sekolah" class="sub-pill ${ui.masterSub === "sekolah" ? "active" : "text-slate-600"} px-3.5 py-2 rounded-lg font-semibold">Sekolah</button>
+          <button data-msub="siswa" class="sub-pill ${ui.masterSub === "siswa" ? "active" : "text-slate-600"} px-3.5 py-2 rounded-lg font-semibold">Siswa</button>
+          <button data-msub="mapel" class="sub-pill ${ui.masterSub === "mapel" ? "active" : "text-slate-600"} px-3.5 py-2 rounded-lg font-semibold">Mapel &amp; Ekskul</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderP1() {
+      const d = D();
+      let body = "";
+      if (ui.p1Sub === "presensi") {
+        const sts = ["H", "S", "I", "A", "T"];
+        const cls = { H: "bg-teal-700 text-white", S: "bg-amber-500 text-white", I: "bg-sky-600 text-white", A: "bg-rose-600 text-white", T: "bg-slate-700 text-white" };
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between gap-2 items-center">
+              <div><h2 class="text-sm font-bold text-slate-900">Presensi 1-Klik &amp; Piket Harian</h2><p class="text-xs text-slate-500">Perubahan S/I/A langsung memperbarui tabel Ketidakhadiran di Rapor Poin 3.</p></div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">Live → Rapor</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                  <tr><th class="py-2.5 px-4">Siswa</th><th class="py-2.5 px-3 text-center">Status</th><th class="py-2.5 px-3">Alasan / Kondisi</th><th class="py-2.5 px-3 text-center">Piket</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${d.students.map(st => `
+                    <tr>
+                      <td class="py-2.5 px-4 font-semibold">${esc(st.nama)}</td>
+                      <td class="py-2.5 px-3 text-center"><div class="inline-flex gap-1">${sts.map(s => `<button data-set-st="${st.id}:${s}" class="w-8 h-8 rounded-lg font-bold border text-xs ${st.status === s ? cls[s] + " border-transparent" : "bg-white text-slate-500 border-slate-200"}">${s}</button>`).join("")}</div></td>
+                      <td class="py-2.5 px-3"><input data-st-note="${st.id}" value="${esc(st.note)}" placeholder="Catatan..." class="w-full min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-200" /></td>
+                      <td class="py-2.5 px-3 text-center"><button data-toggle-piket="${st.id}" class="px-2.5 py-1 rounded-lg font-semibold border ${st.piket ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-400 border-slate-200"}">${st.piket ? "✓ Ya" : "–"}</button></td>
+                    </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (ui.p1Sub === "jurnal") {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+            <h2 class="text-sm font-bold text-slate-900">Jurnal Mengajar &amp; Refleksi</h2>
+            <div class="space-y-2">${d.journals.map(j => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs"><div class="flex justify-between gap-2 mb-1"><strong>${esc(j.mapel)} — ${esc(j.materi)}</strong><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${j.status === "tuntas" ? "bg-teal-100 text-teal-800" : "bg-amber-100 text-amber-800"}">${j.status === "tuntas" ? "Tuntas" : "Lanjut"}</span></div><p class="text-slate-600">${esc(j.refleksi)}</p></div>`).join("")}</div>
+            <form id="form-journal" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-xs">
+              <input name="mapel" required placeholder="Mapel..." class="px-3 py-2 rounded-lg border border-slate-200" />
+              <select name="status" class="px-3 py-2 rounded-lg border border-slate-200"><option value="tuntas">Tuntas</option><option value="lanjut">Lanjut Besok</option></select>
+              <input name="materi" required placeholder="Materi hari ini..." class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
+              <input name="refleksi" placeholder="Refleksi singkat..." class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
+              <button type="submit" class="sm:col-span-2 py-2 bg-teal-700 text-white font-semibold rounded-lg">+ Simpan Jurnal</button>
+            </form>
+          </div>`;
+      } else if (ui.p1Sub === "tugas") {
+        body = `
+          <div class="space-y-4">
+            ${d.assignments.map(a => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                <div class="flex justify-between items-center text-xs"><strong class="text-sm text-slate-900">${esc(a.title)}</strong><span class="text-slate-500">Tenggat: ${esc(a.due)}</span></div>
+                <div class="flex flex-wrap gap-2">
+                  ${d.students.map(st => `<button data-toggle-pr="${a.id}:${st.id}" class="px-3 py-1.5 rounded-xl border text-xs font-semibold ${a.done[st.id] ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-rose-50 text-rose-700 border-rose-200"}">${a.done[st.id] ? "✓" : "○"} ${esc(st.nama)}</button>`).join("")}
+                </div>
+              </div>`).join("")}
+          </div>`;
+      } else {
+        body = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Poin Bintang Keaktifan</h2>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${d.students.map(st => `
+                  <div class="py-2 flex items-center justify-between">
+                    <span class="font-semibold">${esc(st.nama)}</span>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-amber-600">★ ${st.stars}</span>
+                      <button data-star="${st.id}:1" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold">+1 ★</button>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Catatan Anekdotal / Sikap</h2>
+              <div class="space-y-2 max-h-48 overflow-y-auto">
+                ${d.anecdotes.map(an => {
+                  const st = d.students.find(s => s.id === an.studentId);
+                  return `<div class="p-2.5 rounded-xl border text-xs ${an.type === "positif" ? "bg-teal-50/60 border-teal-200" : "bg-amber-50/60 border-amber-200"}"><div class="font-bold mb-0.5">${esc(st ? st.nama : "-")} · ${an.type === "positif" ? "Positif" : "Pembinaan"}</div><div class="text-slate-700">${esc(an.text)}</div></div>`;
+                }).join("")}
+              </div>
+              <form id="form-anec" class="space-y-2 pt-2 border-t border-slate-100 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                  <select name="studentId" class="px-2.5 py-2 rounded-lg border border-slate-200">${d.students.map(s => `<option value="${s.id}">${esc(s.nama)}</option>`).join("")}</select>
+                  <select name="type" class="px-2.5 py-2 rounded-lg border border-slate-200"><option value="positif">Positif</option><option value="binaan">Pembinaan</option></select>
+                </div>
+                <input name="text" required placeholder="Tulis kejadian singkat..." class="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                <button type="submit" class="w-full py-2 bg-teal-700 text-white font-semibold rounded-lg">+ Simpan Catatan</button>
+              </form>
+            </div>
+          </div>`;
+      }
+
+      document.getElementById("view-p1").innerHTML = `
+        <div class="inline-flex flex-wrap items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
+          <button data-p1s="presensi" class="sub-pill ${ui.p1Sub === "presensi" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Presensi &amp; Piket</button>
+          <button data-p1s="jurnal" class="sub-pill ${ui.p1Sub === "jurnal" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Jurnal</button>
+          <button data-p1s="tugas" class="sub-pill ${ui.p1Sub === "tugas" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Tugas / PR</button>
+          <button data-p1s="sikap" class="sub-pill ${ui.p1Sub === "sikap" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Sikap &amp; Bintang</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderP2() {
+      const d = D();
+      const f = calcFinance();
+      const daily = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-teal-700 text-white rounded-2xl p-4">
+            <div class="text-[11px] text-teal-100">Uang Tabungan Hari Ini (Cek Fisik)</div>
+            <div class="text-xl font-bold mt-1">${rp(f.tabNet)}</div>
+            <div class="text-[11px] text-teal-100 mt-1">Masuk ${rp(f.tabIn)} · Tarik ${rp(f.tabOut)}</div>
+          </div>
+          <div class="bg-slate-900 text-white rounded-2xl p-4">
+            <div class="text-[11px] text-slate-300">Uang Kas Hari Ini (Cek Fisik)</div>
+            <div class="text-xl font-bold mt-1">${f.kasNet >= 0 ? rp(f.kasNet) : "-" + rp(Math.abs(f.kasNet))}</div>
+            <div class="text-[11px] text-slate-300 mt-1">Masuk ${rp(f.kasIn)} · Keluar ${rp(f.kasOut)}</div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4">
+            <div class="text-[11px] text-slate-500">Total Saldo Terpisah</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">Tabungan: ${rp(f.totalTab)}</div>
+            <div class="text-sm font-bold text-teal-700">Kas Kelas: ${rp(f.kasBal)}</div>
+          </div>
+        </div>`;
+
+      let body = "";
+      if (ui.p2Sub === "tabungan") {
+        if (ui.savingsMode === "satuan") {
+          body = `
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                <div><h2 class="text-sm font-bold text-slate-900">Tabungan Siswa — Mode Satuan</h2><p class="text-xs text-slate-500">Klik nominal cepat atau beralih ke Mode Massal untuk input pagi hari.</p></div>
+                <button data-smode="massal" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Ganti ke Mode Massal</button>
+              </div>
+              <div class="divide-y divide-slate-100">
+                ${d.students.map(st => `
+                  <div class="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div><div class="text-xs font-bold text-slate-900">${esc(st.nama)}</div><div class="text-xs text-teal-700 font-semibold">Saldo: ${rp(st.saldo)}</div></div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button data-tab="${st.id}:setor:2000" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">+2rb</button>
+                      <button data-tab="${st.id}:setor:5000" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">+5rb</button>
+                      <button data-tab="${st.id}:setor:10000" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">+10rb</button>
+                      <button data-tab="${st.id}:tarik:5000" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Tarik 5rb</button>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>`;
+        } else {
+          body = `
+            <form id="form-massal-tab" class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                <div><h2 class="text-sm font-bold text-slate-900">Tabungan Siswa — Mode Input Massal</h2><p class="text-xs text-slate-500">Isi nominal di samping anak yang setor hari ini lalu 1 klik Simpan Semua.</p></div>
+                <button type="button" data-smode="satuan" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">Kembali ke Satuan</button>
+              </div>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${d.students.map(st => `
+                  <div class="p-3 flex items-center justify-between gap-3">
+                    <span class="font-semibold">${esc(st.nama)} <span class="text-slate-400 font-normal">(${rp(st.saldo)})</span></span>
+                    <input type="number" min="0" step="500" name="m_${st.id}" placeholder="Rp 0" class="w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200" />
+                  </div>`).join("")}
+              </div>
+              <div class="p-3.5 bg-slate-50 border-t border-slate-100 flex justify-end"><button type="submit" class="px-4 py-2 bg-teal-700 text-white text-xs font-semibold rounded-lg">Simpan Semua Setoran</button></div>
+            </form>`;
+        }
+      } else if (ui.p2Sub === "kas") {
+        body = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Tracker Iuran Minggu Ini (${rp(d.school.kasNominal)}/anak)</h2>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${d.students.map(st => `
+                  <div class="py-2 flex items-center justify-between">
+                    <span class="font-semibold">${esc(st.nama)}</span>
+                    <button data-toggle-kas="${st.id}" class="px-3 py-1 rounded-lg border font-semibold ${st.kasPaid ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-amber-50 text-amber-800 border-amber-200"}">${st.kasPaid ? "✓ Lunas" : "Belum Bayar"}</button>
+                  </div>`).join("")}
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                <h2 class="text-sm font-bold text-slate-900">Catat Pemasukan / Pengeluaran Kas</h2>
+                <form id="form-kas" class="space-y-2 text-xs">
+                  <div class="grid grid-cols-2 gap-2">
+                    <select name="type" class="px-2.5 py-2 rounded-lg border border-slate-200 font-semibold"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
+                    <select name="category" class="px-2.5 py-2 rounded-lg border border-slate-200"><option>ATK</option><option>Kebersihan</option><option>Fotokopi</option><option>Iuran</option><option>Lainnya</option></select>
+                  </div>
+                  <input name="amount" type="number" min="500" step="500" required placeholder="Nominal (Rp)" class="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                  <input name="desc" required placeholder="Keterangan (mis. beli tisu & spidol)" class="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                  <button type="submit" class="w-full py-2 bg-teal-700 text-white font-semibold rounded-lg">Simpan Transaksi</button>
+                </form>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                <div class="text-xs font-bold text-slate-800">Laporan Ringkas WA Wali Murid</div>
+                <pre class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] font-mono whitespace-pre-wrap">Laporan Kas ${esc(d.school.kelas)}
+Saldo Awal : ${rp(d.school.kasOpening)}
+Pemasukan  : ${rp(f.kasIn)}
+Pengeluaran: ${rp(f.kasOut)}
+Saldo Akhir: ${rp(f.kasBal)}</pre>
+                <button id="btn-copy-wa" class="w-full py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg">Salin Teks WA</button>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-100"><h2 class="text-sm font-bold text-slate-900">Riwayat &amp; Koreksi (Audit Trail)</h2><p class="text-xs text-slate-500">Salah input ditandai <em>Batal</em>—tidak pernah hilang tanpa jejak.</p></div>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${d.txLog.slice().reverse().map(t => {
+                const st = d.students.find(s => s.id === t.studentId);
+                return `<div class="p-3.5 flex items-center justify-between gap-2 ${t.cancelled ? "opacity-50 line-through" : ""}">
+                  <div><div class="font-bold">${t.kind === "tabungan" ? "Tabungan" : "Kas"} · ${esc(t.type.toUpperCase())} ${st ? "— " + esc(st.nama) : ""}</div><div class="text-slate-500">${esc(t.desc)}</div></div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-bold ${t.type === "setor" || t.type === "masuk" ? "text-emerald-700" : "text-rose-600"}">${rp(t.amount)}</span>
+                    ${t.cancelled ? '<span class="text-[10px]">Batal</span>' : `<button data-cancel-tx="${t.id}" class="px-2 py-1 rounded border border-slate-200 text-[10px] font-semibold hover:text-rose-600">Batalkan</button>`}
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }
+
+      document.getElementById("view-p2").innerHTML = `
+        ${daily}
+        <div class="inline-flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
+          <button data-p2s="tabungan" class="sub-pill ${ui.p2Sub === "tabungan" ? "active" : "text-slate-600"} px-3.5 py-2 rounded-lg font-semibold">Tabungan Siswa</button>
+          <button data-p2s="kas" class="sub-pill ${ui.p2Sub === "kas" ? "active" : "text-slate-600"} px-3.5 py-2 rounded-lg font-semibold">Uang Kas Kelas</button>
+          <button data-p2s="riwayat" class="sub-pill ${ui.p2Sub === "riwayat" ? "active" : "text-slate-600"} px-3.5 py-2 rounded-lg font-semibold">Riwayat &amp; Koreksi</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderP3() {
+      const d = D();
+      const m = getMapel();
+      const st = getStudent();
+      let body = "";
+
+      if (ui.p3Sub === "tplm") {
+        body = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <div class="flex justify-between items-center"><h2 class="text-sm font-bold">TP — ${esc(m.nama)}</h2><span class="text-[11px] font-semibold text-teal-700">${m.tps.length}/25</span></div>
+              <ul class="space-y-1.5 text-xs">${m.tps.map((tp, i) => `<li class="bg-slate-50 border border-slate-100 rounded-lg px-3 py-2"><strong>TP ${i + 1}:</strong> ${esc(tp.text)}</li>`).join("")}</ul>
+              <form id="form-tp" class="flex gap-2 pt-2 border-t border-slate-100"><input name="text" required placeholder="Tambah TP baru..." class="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200" /><button type="submit" class="px-3 py-2 bg-teal-700 text-white text-xs font-semibold rounded-lg">Tambah</button></form>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+              <div class="flex justify-between items-center"><h2 class="text-sm font-bold">LM — ${esc(m.nama)}</h2><span class="text-[11px] font-semibold text-slate-600">${m.lms.length}/10</span></div>
+              <ul class="space-y-1.5 text-xs">${m.lms.map((lm, i) => `<li class="bg-slate-50 border border-slate-100 rounded-lg px-3 py-2"><strong>LM ${i + 1}:</strong> ${esc(lm)}</li>`).join("")}</ul>
+              <form id="form-lm" class="flex gap-2 pt-2 border-t border-slate-100"><input name="title" required placeholder="Tambah LM baru..." class="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200" /><button type="submit" class="px-3 py-2 bg-slate-800 text-white text-xs font-semibold rounded-lg">Tambah</button></form>
+            </div>
+          </div>`;
+      } else if (ui.p3Sub === "formatif") {
+        const desc = buildDesc(m, st);
+        body = `
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="p-4 border-b border-slate-100"><h2 class="text-sm font-bold">Asesmen Formatif — ${esc(m.nama)}</h2><p class="text-xs text-slate-500">Saklar KKTP &amp; Tampil otomatis membentuk kalimat deskripsi rapor.</p></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="py-2.5 px-4">Siswa</th>${m.tps.map((tp, i) => `<th class="py-2.5 px-2 text-center min-w-[160px]">TP ${i + 1}</th>`).join("")}</tr></thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${d.students.map(s => `<tr><td class="py-2.5 px-4 font-semibold">${esc(s.nama)}</td>${m.tps.map(tp => {
+                      const e = m.f[s.id]?.[tp.id] || { kktp: 1, t: 1 };
+                      return `<td class="py-2 px-2 text-center"><div class="inline-flex gap-1"><button data-fk="${s.id}:${tp.id}" class="px-2 py-1 rounded border text-[11px] font-semibold ${e.kktp ? "bg-teal-100 text-teal-800 border-teal-200" : "bg-amber-100 text-amber-800 border-amber-200"}">${e.kktp ? "✓ Tercapai" : "! Bimbingan"}</button><button data-ft="${s.id}:${tp.id}" class="px-2 py-1 rounded border text-[11px] font-medium ${e.t ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-400 border-slate-200"}">${e.t ? "Tampil" : "Hide"}</button></div></td>`;
+                    }).join("")}</tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <span class="text-xs font-bold text-slate-900">Deskripsi Otomatis (${esc(st.nama)}) — Bisa Diedit Manual</span>
+                <div class="flex gap-2">
+                  <select id="sel-st-p3" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">${d.students.map(s => `<option value="${s.id}" ${s.id === st.id ? "selected" : ""}>${esc(s.nama)}</option>`).join("")}</select>
+                  <button id="btn-reset-desc" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">Reset</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <textarea data-desc-edit="high" rows="2" class="p-2.5 rounded-xl bg-teal-50/70 border border-teal-200">${esc(desc.high)}</textarea>
+                <textarea data-desc-edit="low" rows="2" class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">${esc(desc.low)}</textarea>
+              </div>
+            </div>
+          </div>`;
+      } else if (ui.p3Sub === "sumatif") {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+              <h2 class="text-sm font-bold">Asesmen Sumatif — ${esc(m.nama)}</h2>
+              <div class="flex items-center gap-2 text-xs">
+                <span>KKM:</span><input id="inp-kkm" type="number" min="0" max="100" value="${d.school.kkm}" class="w-12 text-center py-1 rounded border border-slate-200 font-bold" />
+                <div class="inline-flex bg-slate-100 p-0.5 rounded-lg gap-0.5">
+                  <button data-wt="50-50" class="px-2.5 py-1 rounded-md font-semibold ${d.school.weightMode === "50-50" ? "bg-teal-700 text-white" : "text-slate-600"}">50:50</button>
+                  <button data-wt="60-40" class="px-2.5 py-1 rounded-md font-semibold ${d.school.weightMode === "60-40" ? "bg-teal-700 text-white" : "text-slate-600"}">60:40</button>
+                </div>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th class="py-2.5 px-4">Siswa</th>${m.lms.map((_, i) => `<th class="py-2.5 px-2 text-center">LM ${i + 1}</th>`).join("")}<th class="py-2.5 px-2 text-center bg-teal-50">NA LM</th><th class="py-2.5 px-2 text-center">Non-Tes</th><th class="py-2.5 px-2 text-center">Tes</th><th class="py-2.5 px-2 text-center bg-sky-50">NA SAS</th><th class="py-2.5 px-3 text-center bg-slate-900 text-white">Rapor</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${d.students.map(s => {
+                    const rec = m.s[s.id] || { lm: m.lms.map(() => ""), nonTes: "", tes: "" };
+                    const g = calcGrade(m, s.id);
+                    return `<tr>
+                      <td class="py-2 px-4 font-semibold">${esc(s.nama)}</td>
+                      ${m.lms.map((_, i) => `<td class="py-1.5 px-1 text-center"><input type="number" min="0" max="100" data-lm="${s.id}:${i}" value="${rec.lm[i] ?? ""}" class="w-14 text-center py-1 rounded border border-slate-200" /></td>`).join("")}
+                      <td class="py-1.5 px-2 text-center font-semibold text-teal-800 bg-teal-50/40" data-nalm="${s.id}">${g.naLm !== null ? g.naLm.toFixed(1) : "–"}</td>
+                      <td class="py-1.5 px-1 text-center"><input type="number" min="0" max="100" data-sas="${s.id}:nonTes" value="${rec.nonTes ?? ""}" class="w-14 text-center py-1 rounded border border-slate-200" /></td>
+                      <td class="py-1.5 px-1 text-center"><input type="number" min="0" max="100" data-sas="${s.id}:tes" value="${rec.tes ?? ""}" class="w-14 text-center py-1 rounded border border-slate-200" /></td>
+                      <td class="py-1.5 px-2 text-center font-semibold text-sky-800 bg-sky-50/40" data-nasas="${s.id}">${g.naSas !== null ? g.naSas.toFixed(1) : "–"}</td>
+                      <td class="py-1.5 px-3 text-center font-bold ${g.fin !== null && Math.round(g.fin) < d.school.kkm ? "bg-amber-50 text-amber-700" : "bg-slate-100"}" data-fin="${s.id}">${g.fin !== null ? Math.round(g.fin) : "–"}</td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else {
+        // Output: rapor / leger / sampul / induk
+        let doc = "";
+        const sia = totalSIA(st);
+        if (ui.outputMode === "rapor") {
+          doc = `
+            <div class="max-w-3xl mx-auto space-y-5 text-xs">
+              <div class="text-center"><h2 class="text-base font-bold">LAPORAN HASIL BELAJAR (RAPOR)</h2><div class="text-slate-500">${esc(d.school.nama)}</div></div>
+              <div class="grid grid-cols-2 gap-x-6 gap-y-1">
+                <div>Nama: <strong>${esc(st.nama)}</strong></div><div>Kelas / Fase: <strong>${esc(d.school.kelas)} / ${esc(d.school.fase)}</strong></div>
+                <div>NIS / NISN: ${esc(st.nis)} / ${esc(st.nisn)}</div><div>Semester / TA: ${esc(d.school.semester)} / ${esc(d.school.ta)}</div>
+              </div>
+              <table class="w-full border-collapse">
+                <thead><tr class="bg-slate-100"><th class="border border-slate-400 px-2 py-1.5 w-8">No</th><th class="border border-slate-400 px-2 py-1.5 w-36 text-left">Muatan Pelajaran</th><th class="border border-slate-400 px-2 py-1.5 w-16">Nilai</th><th class="border border-slate-400 px-3 py-1.5 text-left">Capaian Kompetensi</th></tr></thead>
+                <tbody>${d.subjects.map((sub, i) => {
+                  const g = calcGrade(sub, st.id);
+                  const ds = buildDesc(sub, st);
+                  return `<tr><td class="border border-slate-400 px-2 py-2 text-center align-top">${i + 1}</td><td class="border border-slate-400 px-2 py-2 font-medium align-top">${esc(sub.nama)}</td><td class="border border-slate-400 px-2 py-2 text-center font-bold align-top">${g.fin !== null ? Math.round(g.fin) : "–"}</td><td class="border border-slate-400 px-3 py-2 space-y-1">${ds.high ? `<div>${esc(ds.high)}</div>` : ""}${ds.low ? `<div>${esc(ds.low)}</div>` : ""}</td></tr>`;
+                }).join("")}</tbody>
+              </table>
+              <table class="w-full border-collapse">
+                <thead><tr class="bg-slate-100"><th class="border border-slate-400 px-2 py-1.5 w-36 text-left">Ekstrakurikuler</th><th class="border border-slate-400 px-3 py-1.5 text-left">Keterangan</th></tr></thead>
+                <tbody><tr><td class="border border-slate-400 px-2 py-1.5 font-medium">${esc(st.ekskul)}</td><td class="border border-slate-400 px-3 py-1.5">${esc(st.ekskulKet)}</td></tr></tbody>
+              </table>
+              <div class="max-w-xs">
+                <div class="flex justify-between items-center mb-1"><span class="font-bold">Ketidakhadiran</span><span class="no-print text-[10px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Live dari Poin 1</span></div>
+                <table class="w-full border-collapse">
+                  <tr><td class="border border-slate-400 px-2.5 py-1">Sakit</td><td class="border border-slate-400 px-2.5 py-1 text-center font-bold w-20">${sia.S} hari</td></tr>
+                  <tr><td class="border border-slate-400 px-2.5 py-1">Izin</td><td class="border border-slate-400 px-2.5 py-1 text-center font-bold">${sia.I} hari</td></tr>
+                  <tr><td class="border border-slate-400 px-2.5 py-1">Tanpa Keterangan</td><td class="border border-slate-400 px-2.5 py-1 text-center font-bold">${sia.A} hari</td></tr>
+                </table>
+              </div>
+              <div class="grid grid-cols-2 gap-8 pt-2"><div>Orang Tua / Wali,<div class="h-12"></div><div class="border-b border-slate-400 w-40"></div></div><div>${esc(d.school.tanggalRapor)}<br/>Wali Kelas ${esc(d.school.kelas)},<div class="h-10"></div><strong class="underline">${esc(d.school.wali)}</strong></div></div>
+            </div>`;
+        } else if (ui.outputMode === "leger") {
+          doc = `<div class="text-xs"><h2 class="text-base font-bold text-center mb-3">LEGER NILAI AKHIR (NA) — ${esc(d.school.kelas)}</h2><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="border border-slate-400 px-2 py-1.5">Nama</th>${d.subjects.map(sb => `<th class="border border-slate-400 px-2 py-1.5">${esc(sb.nama)}</th>`).join("")}<th class="border border-slate-400 px-2 py-1.5">S/I/A</th></tr></thead><tbody>${d.students.map(s => {
+            const x = totalSIA(s);
+            return `<tr><td class="border border-slate-400 px-2 py-1.5 font-semibold">${esc(s.nama)}</td>${d.subjects.map(sb => { const v = calcGrade(sb, s.id).fin; return `<td class="border border-slate-400 px-2 py-1.5 text-center">${v !== null ? Math.round(v) : "–"}</td>`; }).join("")}<td class="border border-slate-400 px-2 py-1.5 text-center">${x.S}/${x.I}/${x.A}</td></tr>`;
+          }).join("")}</tbody></table></div>`;
+        } else if (ui.outputMode === "sampul") {
+          doc = `<div class="max-w-md mx-auto border-2 border-double border-slate-800 rounded-lg p-8 text-center space-y-5"><div class="text-lg font-bold">RAPOR PESERTA DIDIK<br/>SEKOLAH DASAR</div><div><div class="text-xs text-slate-500 mb-1">Nama Peserta Didik</div><div class="border border-slate-700 py-2 px-4 rounded font-bold">${esc(st.nama)}</div></div><div><div class="text-xs text-slate-500 mb-1">NIS / NISN</div><div class="border border-slate-700 py-1.5 px-4 rounded font-semibold text-sm">${esc(st.nis)} / ${esc(st.nisn)}</div></div><div class="text-xs pt-4"><strong>${esc(d.school.nama)}</strong><br/>${esc(d.school.alamat)}</div></div>`;
+        } else {
+          doc = `<div class="max-w-2xl mx-auto text-xs space-y-3"><h2 class="text-base font-bold text-center">BUKU INDUK — ${esc(st.nama)}</h2><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="border border-slate-400 px-2 py-1.5 text-left">Mapel</th><th class="border border-slate-400 px-2 py-1.5">NA LM</th><th class="border border-slate-400 px-2 py-1.5">NA SAS</th><th class="border border-slate-400 px-2 py-1.5">Nilai Akhir</th></tr></thead><tbody>${d.subjects.map(sb => { const g = calcGrade(sb, st.id); return `<tr><td class="border border-slate-400 px-2 py-1.5">${esc(sb.nama)}</td><td class="border border-slate-400 px-2 py-1.5 text-center">${g.naLm !== null ? g.naLm.toFixed(1) : "–"}</td><td class="border border-slate-400 px-2 py-1.5 text-center">${g.naSas !== null ? g.naSas.toFixed(1) : "–"}</td><td class="border border-slate-400 px-2 py-1.5 text-center font-bold">${g.fin !== null ? Math.round(g.fin) : "–"}</td></tr>`; }).join("")}</tbody></table></div>`;
+        }
+
+        body = `
+          <div class="no-print bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+              ${[["rapor","Rapor"],["leger","Leger NA"],["sampul","Sampul"],["induk","Buku Induk"]].map(([k,l]) => `<button data-out="${k}" class="sub-pill ${ui.outputMode === k ? "active" : "text-slate-600"} px-3 py-1.5 rounded-lg font-semibold">${l}</button>`).join("")}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="sel-st-p3" class="font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">${d.students.map(s => `<option value="${s.id}" ${s.id === st.id ? "selected" : ""}>${esc(s.nama)}</option>`).join("")}</select>
+              <button data-export="xlsx" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Excel</button>
+              <button data-export="docx" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-semibold">Word</button>
+              <button id="btn-print" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-semibold">Cetak PDF</button>
+            </div>
+          </div>
+          <article class="bg-white rounded-xl border border-slate-200 paper-shadow p-5 sm:p-8 overflow-x-auto">${doc}</article>`;
+      }
+
+      document.getElementById("view-p3").innerHTML = `
+        <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="inline-flex flex-wrap items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
+            <button data-p3s="tplm" class="sub-pill ${ui.p3Sub === "tplm" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">TP &amp; LM</button>
+            <button data-p3s="formatif" class="sub-pill ${ui.p3Sub === "formatif" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Formatif</button>
+            <button data-p3s="sumatif" class="sub-pill ${ui.p3Sub === "sumatif" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Sumatif</button>
+            <button data-p3s="rapor" class="sub-pill ${ui.p3Sub === "rapor" ? "active" : "text-slate-600"} px-3 py-2 rounded-lg font-semibold">Cetak &amp; Output</button>
+          </div>
+          ${ui.p3Sub !== "rapor" ? `<select id="sel-mapel-p3" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 self-start">${d.subjects.map(sb => `<option value="${sb.id}" ${sb.id === m.id ? "selected" : ""}>Mapel: ${esc(sb.nama)}</option>`).join("")}</select>` : ""}
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderProfil() {
+      const d = D();
+      const st = getStudent();
+      const sia = totalSIA(st);
+      const prKurang = d.assignments.filter(a => !a.done[st.id]).length;
+      const notes = d.anecdotes.filter(a => a.studentId === st.id);
+      document.getElementById("view-profil").innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2">
+          <div><h2 class="text-sm font-bold text-slate-900">1 Halaman Profil Lengkap (Efek 1 Master Data)</h2><p class="text-xs text-slate-500">Semua data dari Poin 1, 2, dan 3 otomatis berkumpul di sini.</p></div>
+          <select id="sel-st-profil" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">${d.students.map(s => `<option value="${s.id}" ${s.id === st.id ? "selected" : ""}>${esc(s.nama)}</option>`).join("")}</select>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-slate-500">Absensi (S/I/A)</div><div class="text-xl font-bold mt-1">${sia.S} / ${sia.I} / ${sia.A}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-slate-500">Tunggakan PR</div><div class="text-xl font-bold mt-1 ${prKurang ? "text-amber-600" : "text-teal-700"}">${prKurang}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-slate-500">Saldo Tabungan</div><div class="text-lg font-bold text-teal-700 mt-1">${rp(st.saldo)}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-slate-500">Poin Bintang</div><div class="text-xl font-bold text-amber-600 mt-1">★ ${st.stars}</div></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+            <h3 class="text-sm font-bold">Ringkasan Nilai Rapor</h3>
+            ${d.subjects.map(sb => { const g = calcGrade(sb, st.id); return `<div class="flex justify-between py-1.5 border-b border-slate-100"><span>${esc(sb.nama)}</span><strong>${g.fin !== null ? Math.round(g.fin) : "–"}</strong></div>`; }).join("")}
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+            <h3 class="text-sm font-bold">Catatan Sikap &amp; Ekskul</h3>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5"><strong>Ekskul:</strong> ${esc(st.ekskul)} — ${esc(st.ekskulKet)}</div>
+            ${notes.length ? notes.map(n => `<div class="p-2.5 rounded-lg border ${n.type === "positif" ? "bg-teal-50 border-teal-200" : "bg-amber-50 border-amber-200"}">${esc(n.text)}</div>`).join("") : '<p class="text-slate-400 italic">Belum ada catatan anekdotal.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const d = D();
+      document.getElementById("header-title").textContent = titles[ui.nav];
+      document.getElementById("header-sub").textContent = `${d.school.kelas} · Fase ${d.school.fase} · Semester ${d.school.semester} · TA ${d.school.ta}`;
+      document.getElementById("side-class-label").textContent = `${d.school.kelas} · Fase ${d.school.fase}`;
+      document.getElementById("active-user-badge").textContent = d.label;
+      document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === ui.nav));
+      ["home", "master", "p1", "p2", "p3", "profil"].forEach(k => document.getElementById(`view-${k}`).classList.toggle("hidden", ui.nav !== k));
+      if (ui.nav === "home") renderHome();
+      if (ui.nav === "master") renderMaster();
+      if (ui.nav === "p1") renderP1();
+      if (ui.nav === "p2") renderP2();
+      if (ui.nav === "p3") renderP3();
+      if (ui.nav === "profil") renderProfil();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- EVENTS ----------
+    document.body.addEventListener("click", e => {
+      const nav = e.target.closest("[data-nav]");
+      if (nav) { ui.nav = nav.dataset.nav; renderAll(); return; }
+      const go = e.target.closest("[data-goto]");
+      if (go) { ui.nav = go.dataset.goto; renderAll(); return; }
+
+      if (e.target.closest("#btn-switch-acc") || e.target.closest("#btn-mobile-switch") || e.target.closest("#btn-home-login")) {
+        document.getElementById("login-screen").classList.remove("hidden"); return;
+      }
+      const loginAcc = e.target.closest("[data-login-acc]");
+      if (loginAcc) {
+        ui.accKey = loginAcc.dataset.loginAcc;
+        ui.selectedStudentId = D().students[0].id;
+        ui.p3MapelId = D().subjects[0].id;
+        document.getElementById("login-screen").classList.add("hidden");
+        renderAll();
+        showToast(`Masuk sebagai ${D().label} (data terisolasi!).`);
+        return;
+      }
+      if (e.target.closest("#btn-reset-demo")) {
+        accounts = buildAccounts(); ui.selectedStudentId = D().students[0].id; ui.p3MapelId = D().subjects[0].id;
+        renderAll(); showToast("Seluruh data simulasi direset."); return;
+      }
+
+      const ms = e.target.closest("[data-msub]"); if (ms) { ui.masterSub = ms.dataset.msub; renderMaster(); return; }
+      const p1s = e.target.closest("[data-p1s]"); if (p1s) { ui.p1Sub = p1s.dataset.p1s; renderP1(); return; }
+      const p2s = e.target.closest("[data-p2s]"); if (p2s) { ui.p2Sub = p2s.dataset.p2s; renderP2(); return; }
+      const p3s = e.target.closest("[data-p3s]"); if (p3s) { ui.p3Sub = p3s.dataset.p3s; renderP3(); return; }
+      const out = e.target.closest("[data-out]"); if (out) { ui.outputMode = out.dataset.out; renderP3(); return; }
+      const sm = e.target.closest("[data-smode]"); if (sm) { ui.savingsMode = sm.dataset.smode; renderP2(); return; }
+
+      if (e.target.closest("#btn-open-modal")) { const m = document.getElementById("modal-backdrop"); m.classList.remove("hidden"); m.classList.add("flex"); return; }
+      if (e.target.closest("#btn-close-modal") || e.target.closest("#btn-cancel-modal")) { const m = document.getElementById("modal-backdrop"); m.classList.add("hidden"); m.classList.remove("flex"); return; }
+      if (e.target.closest("#btn-sim-import")) { showToast("Simulasi: di versi final fitur ini membaca file Excel/CSV & menambah semua siswa sekaligus."); return; }
+
+      const op = e.target.closest("[data-open-profil]");
+      if (op) { ui.selectedStudentId = Number(op.dataset.openProfil); ui.nav = "profil"; renderAll(); return; }
+
+      if (e.target.closest("#btn-save-school")) {
+        document.querySelectorAll("[data-school]").forEach(inp => D().school[inp.dataset.school] = inp.value);
+        renderAll(); showToast("Data sekolah diperbarui & tersinkron ke Rapor."); return;
+      }
+
+      const stBtn = e.target.closest("[data-set-st]");
+      if (stBtn) {
+        const [id, st] = stBtn.dataset.setSt.split(":");
+        const s = D().students.find(x => x.id === Number(id)); s.status = st;
+        renderP1(); showToast(`${s.nama} → ${st} (sinkron ke Rapor!)`); return;
+      }
+      const pk = e.target.closest("[data-toggle-piket]");
+      if (pk) { const s = D().students.find(x => x.id === Number(pk.dataset.togglePiket)); s.piket = !s.piket; renderP1(); return; }
+      const pr = e.target.closest("[data-toggle-pr]");
+      if (pr) { const [aid, sid] = pr.dataset.togglePr.split(":").map(Number); const a = D().assignments.find(x => x.id === aid); a.done[sid] = !a.done[sid]; renderP1(); return; }
+      const str = e.target.closest("[data-star]");
+      if (str) { const [sid, v] = str.dataset.star.split(":").map(Number); const s = D().students.find(x => x.id === sid); s.stars += v; renderP1(); showToast(`+1 bintang untuk ${s.nama}!`); return; }
+
+      const tb = e.target.closest("[data-tab]");
+      if (tb) {
+        const [id, type, amt] = tb.dataset.tab.split(":");
+        const s = D().students.find(x => x.id === Number(id)); const v = Number(amt);
+        if (type === "tarik" && s.saldo < v) { showToast("Saldo tidak cukup."); return; }
+        s.saldo += type === "setor" ? v : -v;
+        D().txLog.push({ id: Date.now(), kind: "tabungan", type, studentId: s.id, amount: v, desc: type === "setor" ? "Setoran cepat" : "Penarikan cepat", cancelled: false });
+        renderP2(); showToast(`${type === "setor" ? "Setor" : "Tarik"} ${rp(v)} — ${s.nama}`); return;
+      }
+      const tk = e.target.closest("[data-toggle-kas]");
+      if (tk) {
+        const s = D().students.find(x => x.id === Number(tk.dataset.toggleKas));
+        s.kasPaid = !s.kasPaid;
+        if (s.kasPaid) D().txLog.push({ id: Date.now(), kind: "kas", type: "masuk", studentId: s.id, category: "Iuran", amount: D().school.kasNominal, desc: "Iuran kas minggu ini", cancelled: false });
+        renderP2(); showToast(`Status kas ${s.nama} diperbarui.`); return;
+      }
+      const cx = e.target.closest("[data-cancel-tx]");
+      if (cx) {
+        const tx = D().txLog.find(t => t.id === Number(cx.dataset.cancelTx));
+        if (tx && !tx.cancelled) {
+          tx.cancelled = true;
+          if (tx.kind === "tabungan" && tx.studentId) {
+            const s = D().students.find(x => x.id === tx.studentId);
+            if (s) s.saldo += tx.type === "setor" ? -tx.amount : tx.amount;
+          }
+          renderP2(); showToast("Transaksi dibatalkan (audit trail tercatat).");
+        }
+        return;
+      }
+      if (e.target.closest("#btn-copy-wa")) {
+        const f = calcFinance();
+        const txt = `Laporan Kas ${D().school.kelas}\nSaldo Awal : ${rp(D().school.kasOpening)}\nPemasukan  : ${rp(f.kasIn)}\nPengeluaran: ${rp(f.kasOut)}\nSaldo Akhir: ${rp(f.kasBal)}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("Ringkasan kas siap ditempel ke WA."); return;
+      }
+
+      const fk = e.target.closest("[data-fk]");
+      if (fk) { const [sid, tid] = fk.dataset.fk.split(":").map(Number); const m = getMapel(); if (!m.f[sid]) m.f[sid] = {}; if (!m.f[sid][tid]) m.f[sid][tid] = { kktp: 1, t: 1 }; m.f[sid][tid].kktp = m.f[sid][tid].kktp ? 0 : 1; ui.selectedStudentId = sid; renderP3(); return; }
+      const ft = e.target.closest("[data-ft]");
+      if (ft) { const [sid, tid] = ft.dataset.ft.split(":").map(Number); const m = getMapel(); if (!m.f[sid]) m.f[sid] = {}; if (!m.f[sid][tid]) m.f[sid][tid] = { kktp: 1, t: 1 }; m.f[sid][tid].t = m.f[sid][tid].t ? 0 : 1; ui.selectedStudentId = sid; renderP3(); return; }
+      if (e.target.closest("#btn-reset-desc")) { delete getMapel().custom[ui.selectedStudentId]; renderP3(); showToast("Deskripsi kembali otomatis."); return; }
+      const wt = e.target.closest("[data-wt]"); if (wt) { D().school.weightMode = wt.dataset.wt; renderP3(); return; }
+      const exp = e.target.closest("[data-export]"); if (exp) { showToast(`Simulasi: versi final mengunduh file .${exp.dataset.export} rapi tanpa VBA.`); return; }
+      if (e.target.closest("#btn-print")) { window.print(); return; }
+    });
+
+    document.body.addEventListener("change", e => {
+      if (e.target.id === "sel-st-p3") { ui.selectedStudentId = Number(e.target.value); renderP3(); }
+      if (e.target.id === "sel-mapel-p3") { ui.p3MapelId = e.target.value; renderP3(); }
+      if (e.target.id === "sel-st-profil") { ui.selectedStudentId = Number(e.target.value); renderProfil(); }
+    });
+
+    document.body.addEventListener("input", e => {
+      if (e.target.dataset.stNote) { const s = D().students.find(x => x.id === Number(e.target.dataset.stNote)); if (s) s.note = e.target.value; }
+      if (e.target.dataset.descEdit) { const m = getMapel(); if (!m.custom[ui.selectedStudentId]) m.custom[ui.selectedStudentId] = {}; m.custom[ui.selectedStudentId][e.target.dataset.descEdit] = e.target.value; }
+      if (e.target.id === "inp-kkm") { D().school.kkm = Math.max(0, Math.min(100, Number(e.target.value) || 0)); renderP3(); }
+      if (e.target.dataset.lm || e.target.dataset.sas) {
+        const m = getMapel(); let sid;
+        if (e.target.dataset.lm) { const [s, i] = e.target.dataset.lm.split(":").map(Number); sid = s; m.s[sid].lm[i] = e.target.value === "" ? "" : Math.max(0, Math.min(100, Number(e.target.value))); }
+        else { const [s, k] = e.target.dataset.sas.split(":"); sid = Number(s); m.s[sid][k] = e.target.value === "" ? "" : Math.max(0, Math.min(100, Number(e.target.value))); }
+        const g = calcGrade(m, sid);
+        document.querySelector(`[data-nalm="${sid}"]`).textContent = g.naLm !== null ? g.naLm.toFixed(1) : "–";
+        document.querySelector(`[data-nasas="${sid}"]`).textContent = g.naSas !== null ? g.naSas.toFixed(1) : "–";
+        const fEl = document.querySelector(`[data-fin="${sid}"]`);
+        fEl.textContent = g.fin !== null ? Math.round(g.fin) : "–";
+        fEl.className = `py-1.5 px-3 text-center font-bold ${g.fin !== null && Math.round(g.fin) < D().school.kkm ? "bg-amber-50 text-amber-700" : "bg-slate-100"}`;
+      }
+    });
+
+    document.body.addEventListener("submit", e => {
+      if (e.target.id === "form-add-student") {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nid = Date.now();
+        D().students.push({ id: nid, nis: fd.get("nis") || "24xx", nisn: fd.get("nisn") || "-", nama: fd.get("nama").trim(), lp: fd.get("lp"), ortu: fd.get("ortu") || "-", status: "H", note: "", piket: false, baseS: 0, baseI: 0, baseA: 0, saldo: 0, kasPaid: false, stars: 0, ekskul: D().ekskulPrograms[0] || "Pramuka", ekskulKet: "" });
+        ensureStudentInit(nid);
+        e.target.reset();
+        const m = document.getElementById("modal-backdrop"); m.classList.add("hidden"); m.classList.remove("flex");
+        renderAll(); showToast("Siswa baru aktif di Poin 1, 2 & 3!");
+      }
+      if (e.target.id === "form-add-mapel") {
+        e.preventDefault(); const nm = new FormData(e.target).get("nama").trim();
+        const id = "m_" + Date.now();
+        D().subjects.push({ id, nama: nm, jenis: "Intrakurikuler", tps: [{ id: 1, text: "memahami materi dasar " + nm.toLowerCase() }], lms: ["Materi 1"], f: {}, custom: {}, s: {} });
+        D().students.forEach(s => ensureStudentInit(s.id));
+        renderMaster(); showToast(`${nm} ditambahkan.`);
+      }
+      if (e.target.id === "form-add-ekskul") {
+        e.preventDefault(); D().ekskulPrograms.push(new FormData(e.target).get("nama").trim()); renderMaster(); showToast("Ekskul ditambahkan.");
+      }
+      if (e.target.id === "form-journal") {
+        e.preventDefault(); const fd = new FormData(e.target);
+        D().journals.unshift({ id: Date.now(), mapel: fd.get("mapel"), materi: fd.get("materi"), status: fd.get("status"), refleksi: fd.get("refleksi") || "-" });
+        renderP1(); showToast("Jurnal ditambahkan.");
+      }
+      if (e.target.id === "form-anec") {
+        e.preventDefault(); const fd = new FormData(e.target);
+        D().anecdotes.unshift({ id: Date.now(), studentId: Number(fd.get("studentId")), type: fd.get("type"), text: fd.get("text"), date: "21 Des 2026" });
+        renderP1(); showToast("Catatan sikap disimpan ke Profil Siswa.");
+      }
+      if (e.target.id === "form-massal-tab") {
+        e.preventDefault(); const fd = new FormData(e.target); let count = 0;
+        D().students.forEach(s => { const amt = Number(fd.get("m_" + s.id)) || 0; if (amt > 0) { s.saldo += amt; D().txLog.push({ id: Date.now() + s.id, kind: "tabungan", type: "setor", studentId: s.id, amount: amt, desc: "Setoran massal", cancelled: false }); count++; } });
+        ui.savingsMode = "satuan"; renderP2(); showToast(`${count} setoran tabungan tersimpan.`);
+      }
+      if (e.target.id === "form-kas") {
+        e.preventDefault(); const fd = new FormData(e.target); const amt = Number(fd.get("amount")) || 0;
+        if (!amt) return;
+        D().txLog.push({ id: Date.now(), kind: "kas", type: fd.get("type"), studentId: null, category: fd.get("category"), amount: amt, desc: fd.get("desc"), cancelled: false });
+        renderP2(); showToast("Transaksi kas dicatat.");
+      }
+      if (e.target.id === "form-tp") {
+        e.preventDefault(); const m = getMapel(); const tid = m.tps.reduce((x, t) => Math.max(x, t.id), 0) + 1;
+        m.tps.push({ id: tid, text: new FormData(e.target).get("text").trim() });
+        D().students.forEach(s => { if (!m.f[s.id]) m.f[s.id] = {}; m.f[s.id][tid] = { kktp: 1, t: 1 }; });
+        renderP3(); showToast("TP ditambahkan.");
+      }
+      if (e.target.id === "form-lm") {
+        e.preventDefault(); const m = getMapel(); m.lms.push(new FormData(e.target).get("title").trim());
+        D().students.forEach(s => { if (!m.s[s.id]) m.s[s.id] = { lm: [], nonTes: "", tes: "" }; m.s[s.id].lm.push(""); });
+        renderP3(); showToast("LM ditambahkan.");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
