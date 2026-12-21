@@ -2,5 +2,5 @@
 // JANGAN PERNAH memasukkan service_role / secret key di file ini!
 window.APP_CONFIG = {
   SUPABASE_URL: "https://kmwjzkjhztsqoquseipp.supabase.co",
-  SUPABASE_ANON_KEY: "TEMPEL_ANON_OR_PUBLISHABLE_KEY_DISINI"
+  SUPABASE_ANON_KEY: "sb_publishable_X09ecFjiX3vqGnJP2RBLRQ_e2KGONYi"
 };
