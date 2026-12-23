@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pak-brewok-pwa-v1';
+const CACHE_NAME = 'pak-brewok-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

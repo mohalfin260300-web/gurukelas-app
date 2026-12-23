@@ -413,10 +413,11 @@ table.data-table tr:hover td { background: #fafcfd; }
 
 /* Responsive */
 @media (max-width: 959px) {
+  .app-shell { flex-direction: column; }
   .sidebar { display: none; }
-  .mobile-header { display: flex; }
+  .mobile-header { display: flex; width: 100%; flex-shrink: 0; }
   .bottom-nav { display: block; }
-  .main-wrap { margin-left: 0; padding: 14px 12px 86px; }
+  .main-wrap { margin-left: 0; width: 100%; padding: 14px 12px 86px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .shortcut-grid { grid-template-columns: repeat(2, 1fr); }
   .grid-2, .grid-3, .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
