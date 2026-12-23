@@ -1,0 +1,24 @@
+PANDUAN DEPLOY PAK BREWOK TEACHER SUPER APPS (GITHUB + SUPABASE + VERCEL)
+==========================================================================
+
+1. SIAPKAN SUPABASE
+   - Jalankan isi file 'supabase_setup.sql' di menu SQL Editor Supabase.
+   - Buka Authentication -> Providers -> Email (pastikan aktif; untuk simulasi cepat,
+     matikan sementara 'Confirm email' agar akun baru bisa langsung login).
+   - Buka Project Settings -> Data API (salin Project URL) dan API Keys (salin Publishable key).
+
+2. ISI FILE config.js
+   - Buka file 'config.js' dengan Notepad / editor teks.
+   - Tempelkan Project URL dan Publishable key Anda, lalu simpan.
+
+3. UNGGAH KE GITHUB
+   - Buat repository baru di GitHub (misal: pak-brewok-superapp).
+   - Klik 'Add file' -> 'Upload files', masukkan semua file dalam folder ini, lalu Commit.
+
+4. DEPLOY DI VERCEL
+   - Login ke Vercel -> Add New Project -> pilih repository GitHub tadi -> klik Deploy.
+   - Setelah selesai (~30 detik), buka alamat https://....vercel.app di Chrome HP Anda.
+
+5. INSTAL SEBAGAI APLIKASI HP (PWA)
+   - Di Chrome HP, ketuk tombol 'Instal Aplikasi' di banner atas atau menu titik tiga -> Instal aplikasi.
+   - Uji Sign Up dengan 2 email berbeda: data tiap guru tersimpan terpisah & aman di Supabase!

@@ -1,10 +1,25 @@
 {
-  "name": "GuruKelas All-in-One",
-  "short_name": "GuruKelas",
-  "description": "Aplikasi Administrasi Harian, Keuangan Kelas, dan Penilaian & Rapor IKM",
-  "start_url": "/",
+  "name": "Pak Brewok — Teacher Super Apps",
+  "short_name": "Pak Brewok",
+  "description": "Aplikasi Wali Kelas SD Terpadu: Identitas, Administrasi Kelas, Keuangan, dan Raport IKM",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6f5",
-  "theme_color": "#0f766e",
-  "lang": "id"
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#0f4c5c",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
