@@ -7,6 +7,7 @@
 // 3. Ganti teks di dalam tanda kutip di bawah, lalu simpan.
 
 window.APP_CONFIG = {
-  SUPABASE_URL: "MASUKKAN_PROJECT_URL_SUPABASE_ANDA",
-  SUPABASE_PUBLISHABLE_KEY: "MASUKKAN_PUBLISHABLE_KEY_SUPABASE_ANDA"
+  SUPABASE_URL: "https://kmwjzkjhztsqoquseipp.supabase.co/rest/v1/",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_X09ecFjiX3vqGnJP2RBLRQ_e2KGONYi
+"
 };
