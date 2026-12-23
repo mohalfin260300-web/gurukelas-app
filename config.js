@@ -7,7 +7,6 @@
 // 3. Ganti teks di dalam tanda kutip di bawah, lalu simpan.
 
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://kmwjzkjhztsqoquseipp.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_X09ecFjiX3vqGnJP2RBLRQ_e2KGONYi
-"
+  SUPABASE_URL: "https://kmwjzkjhztsqoquseipp.supabase.co/rest/v1/",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_X09ecFjiX3vqGnJP2RBLRQ_e2KGONYi"
 };
