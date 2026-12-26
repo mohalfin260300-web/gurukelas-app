@@ -628,7 +628,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.1</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.2</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -3726,6 +3726,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <button class="tab-btn ${tab === 'pengaturan' ? 'active' : ''}" data-t4="pengaturan">Mapel, Bobot & Kokurikuler</button>
         <button class="tab-btn ${tab === 'impor' ? 'active' : ''}" data-t4="impor">Impor Excel / Word / PDF</button>
         <button class="tab-btn ${tab === 'formatif' ? 'active' : ''}" data-t4="formatif">Formatif (Deskripsi)</button>
+        <button class="tab-btn ${tab === 'harian' ? 'active' : ''}" data-t4="harian">Nilai Harian (Game)</button>
         <button class="tab-btn ${tab === 'sumatif' ? 'active' : ''}" data-t4="sumatif">Sumatif (SLM, STS & SAS)</button>
         <button class="tab-btn ${tab === 'katrol' ? 'active' : ''}" data-t4="katrol">Katrol Nilai</button>
         ${state.raport.kokurikulerEnabled ? `<button class="tab-btn ${tab === 'kokurikuler' ? 'active' : ''}" data-t4="kokurikuler">Kokurikuler</button>` : ''}
@@ -3741,6 +3742,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (tab === 'pengaturan') renderSub4Pengaturan(body);
     else if (tab === 'impor') renderSub4Impor(body);
     else if (tab === 'formatif') renderSub4Formatif(body);
+    else if (tab === 'harian') renderSub4NilaiHarian(body);
     else if (tab === 'sumatif') renderSub4Sumatif(body);
     else if (tab === 'katrol') renderSub4Katrol(body);
     else if (tab === 'kokurikuler' && state.raport.kokurikulerEnabled) renderSub4Kokurikuler(body);
@@ -4173,6 +4175,176 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     }));
   }
 
+  function getStudentDailyGameAvg(mapelObj, stuObj) {
+    if (!stuObj) return { avg: null, count: 0 };
+    const mapelName = mapelObj ? String(mapelObj.nama || '').toLowerCase() : '';
+    const mySc = incomingGameScores.filter(x => {
+      const sameStu = x.student_id === stuObj.id || (stuObj.nisn && x.student_nisn && String(stuObj.nisn) === String(x.student_nisn));
+      if (!sameStu) return false;
+      if (!mapelObj) return true;
+      const gm = (state.mediaItems || []).find(m => m.id === x.game_id);
+      if (gm && gm.targetMapelId) return gm.targetMapelId === mapelObj.id;
+      if (x.target_mapel_id) return x.target_mapel_id === mapelObj.id;
+      const scMapel = String(x.mapel || (gm && gm.mapel) || '').toLowerCase();
+      return scMapel && (scMapel === mapelName || mapelName.includes(scMapel) || scMapel.includes(mapelName));
+    });
+    if (!mySc.length) return { avg: null, count: 0 };
+    const avg = Math.round(mySc.reduce((a, b) => a + (Number(b.score) || 0), 0) / mySc.length);
+    return { avg, count: mySc.length };
+  }
+
+  function renderSub4NilaiHarian(el) {
+    const sts = activeStudents();
+    const selGameId = ui.dashHarianGameId || 'ALL';
+    const filteredScores = incomingGameScores.filter(x => selGameId === 'ALL' || x.game_id === selGameId);
+    const doneCount = sts.filter(s => filteredScores.some(x => x.student_id === s.id || (s.nisn && x.student_nisn && String(s.nisn) === String(x.student_nisn)))).length;
+    const defaultMapelId = (state.raport.subjects.find(m => m.id === ui.selectedMapelId) || state.raport.subjects[0] || {}).id || '';
+
+    el.innerHTML = `
+      <div class="card" style="border-color:#99f6e4;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">📊 Kolom Nilai Harian Siswa (Otomatis dari Game Interaktif)</div>
+            <div class="card-sub">Rekap nilai harian dari Portal Siswa — bisa langsung disalin ke kolom Sumatif (LM / STS / SAS) atau diekspor ke CSV</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select class="input" id="s4HarianGameSel" style="max-width:220px;padding:6px 10px;font-size:12px;">
+              <option value="ALL" ${selGameId === 'ALL' ? 'selected' : ''}>Semua Game (Rata-rata Harian)</option>
+              ${(state.mediaItems || []).map(m => `<option value="${esc(m.id)}" ${selGameId === m.id ? 'selected' : ''}>${esc(m.title)} (${esc(m.mapel)})</option>`).join('')}
+            </select>
+            <div style="display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:2px;">
+              <button type="button" class="btn btn-xs ${ui.dashHarianView === 'siswa' ? 'btn-primary' : 'btn-outline'}" style="border:none;" data-s4dh-view="siswa">Per Siswa</button>
+              <button type="button" class="btn btn-xs ${ui.dashHarianView === 'riwayat' ? 'btn-primary' : 'btn-outline'}" style="border:none;" data-s4dh-view="riwayat">Riwayat (${filteredScores.length})</button>
+            </div>
+            <button type="button" class="btn btn-emerald btn-xs" id="btnS4RefreshHarian">↻ Tarik Nilai</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btnS4ExportHarian">⬇ Ekspor CSV</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#f0fdfa;border:1px solid #ccfbf1;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="badge b-emerald">Sudah: ${doneCount} / ${sts.length} siswa</span>
+            <span class="badge b-slate">Belum: ${Math.max(0, sts.length - doneCount)} siswa</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:11.5px;font-weight:700;color:#0f4c5c;">Salin Nilai Harian ke Sumatif:</span>
+            <select class="input" id="s4CopyMapelSel" style="width:auto;padding:4px 8px;font-size:12px;">
+              ${state.raport.subjects.map(m => `<option value="${m.id}" ${m.id === defaultMapelId ? 'selected' : ''}>${esc(m.nama)}</option>`).join('')}
+            </select>
+            <select class="input" id="s4CopySlotSel" style="width:auto;padding:4px 8px;font-size:12px;">
+              ${(() => {
+                const mo = state.raport.subjects.find(m => m.id === defaultMapelId) || state.raport.subjects[0];
+                const lms = (mo && mo.lms) || [];
+                return lms.map((lm, i) => `<option value="lm:${i}">LM ${i + 1}</option>`).join('') +
+                  '<option value="sts">STS</option><option value="nonTes">SAS Non-Tes</option><option value="tes">SAS Tes</option>';
+              })()}
+            </select>
+            <button type="button" class="btn btn-primary btn-xs" id="btnS4CopyToSumatif">Salin ke Sub 4</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          ${ui.dashHarianView === 'riwayat' ? `
+            <table class="data-table">
+              <thead><tr><th>Waktu</th><th>Nama Siswa</th><th>Mapel & Game</th><th class="center">Nilai Harian</th><th>Detail</th></tr></thead>
+              <tbody>
+                ${filteredScores.length ? filteredScores.slice(0, 50).map(sc => {
+                  const dt = sc.created_at ? new Date(sc.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                  const val = Math.round(Number(sc.score) || 0);
+                  return `<tr>
+                    <td style="white-space:nowrap;font-size:11.5px;color:var(--text-3);">${esc(dt)}</td>
+                    <td><strong>${esc(sc.student_name)}</strong></td>
+                    <td><strong>${esc(sc.game_title)}</strong><div style="font-size:11px;color:var(--text-3);">${esc(sc.mapel || '')}</div></td>
+                    <td class="center"><span class="badge ${val >= 75 ? 'b-emerald' : 'b-amber'}" style="font-size:13px;">${val}</span></td>
+                    <td style="font-size:12px;color:var(--text-2);">${esc(sc.detail || (sc.total_questions ? `${sc.correct_count}/${sc.total_questions} benar` : '-'))}</td>
+                  </tr>`;
+                }).join('') : '<tr><td colspan="5" class="center" style="padding:18px;color:var(--text-3);">Belum ada riwayat nilai game yang masuk.</td></tr>'}
+              </tbody>
+            </table>
+          ` : `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:46px;">No</th>
+                  <th>Nama Siswa</th>
+                  <th>Game Terakhir Dikerjakan</th>
+                  <th class="center" style="background:#0f4c5c;color:#fff;width:125px;">Nilai Harian</th>
+                  <th class="center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sts.length ? sts.map(s => {
+                  const mySc = filteredScores.filter(x => x.student_id === s.id || (s.nisn && x.student_nisn && String(s.nisn) === String(x.student_nisn)));
+                  const latest = mySc[0] || null;
+                  const nilaiHarian = mySc.length ? (selGameId === 'ALL'
+                    ? Math.round(mySc.reduce((a, b) => a + (Number(b.score) || 0), 0) / mySc.length)
+                    : Math.max(...mySc.map(x => Number(x.score) || 0))) : null;
+                  return `<tr>
+                    <td>${esc(s.no)}</td>
+                    <td><strong>${esc(s.nama)}</strong></td>
+                    <td style="font-size:12px;color:var(--text-2);">${latest ? `<strong>${esc(latest.game_title)}</strong> <span style="color:var(--text-3);">(${mySc.length}x main)</span>` : '<span style="color:var(--text-3);">-</span>'}</td>
+                    <td class="center">${nilaiHarian !== null ? `<span class="badge ${nilaiHarian >= 75 ? 'b-emerald' : 'b-amber'}" style="font-size:13.5px;padding:4px 12px;">${nilaiHarian}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>
+                    <td class="center">${nilaiHarian !== null ? '<span class="badge b-teal">✓ Masuk</span>' : '<span class="badge b-slate">Belum</span>'}</td>
+                  </tr>`;
+                }).join('') : '<tr><td colspan="5" class="center" style="padding:18px;color:var(--text-3);">Belum ada siswa aktif di Sub 1.</td></tr>'}
+              </tbody>
+            </table>
+          `}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('s4HarianGameSel').addEventListener('change', (e) => { ui.dashHarianGameId = e.target.value; renderSub4NilaiHarian(el); });
+    el.querySelectorAll('[data-s4dh-view]').forEach(b => b.addEventListener('click', () => { ui.dashHarianView = b.dataset.s4dhView; renderSub4NilaiHarian(el); }));
+    document.getElementById('btnS4RefreshHarian').addEventListener('click', async () => { await fetchIncomingGameScores(false); renderSub4NilaiHarian(el); });
+    document.getElementById('s4CopyMapelSel').addEventListener('change', (e) => {
+      const mo = state.raport.subjects.find(m => m.id === e.target.value);
+      const lms = (mo && mo.lms) || [];
+      document.getElementById('s4CopySlotSel').innerHTML = lms.map((lm, i) => `<option value="lm:${i}">LM ${i + 1}</option>`).join('') +
+        '<option value="sts">STS</option><option value="nonTes">SAS Non-Tes</option><option value="tes">SAS Tes</option>';
+    });
+    document.getElementById('btnS4CopyToSumatif').addEventListener('click', () => {
+      const mapelId = document.getElementById('s4CopyMapelSel').value;
+      const slot = document.getElementById('s4CopySlotSel').value;
+      if (!mapelId || !slot) return;
+      if (!state.raport.sumatif[mapelId]) state.raport.sumatif[mapelId] = {};
+      let copied = 0;
+      sts.forEach(s => {
+        const mySc = filteredScores.filter(x => x.student_id === s.id || (s.nisn && x.student_nisn && String(s.nisn) === String(x.student_nisn)));
+        if (!mySc.length) return;
+        const val = selGameId === 'ALL'
+          ? Math.round(mySc.reduce((a, b) => a + (Number(b.score) || 0), 0) / mySc.length)
+          : Math.max(...mySc.map(x => Number(x.score) || 0));
+        if (!state.raport.sumatif[mapelId][s.id]) state.raport.sumatif[mapelId][s.id] = { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
+        const rec = state.raport.sumatif[mapelId][s.id];
+        if (!Array.isArray(rec.lm)) rec.lm = [];
+        if (slot.startsWith('lm:')) rec.lm[Number(slot.split(':')[1])] = val;
+        else rec[slot] = val;
+        copied++;
+      });
+      if (copied > 0) {
+        saveState();
+        toast(`${copied} Nilai Harian berhasil disalin ke Sumatif Sub 4!`);
+      } else {
+        toast('Belum ada Nilai Harian pada filter ini untuk disalin.', 'err');
+      }
+    });
+    document.getElementById('btnS4ExportHarian').addEventListener('click', () => {
+      const rows = [['No', 'NISN', 'Nama Siswa', 'Filter Game', 'Nilai Harian', 'Jumlah Pengerjaan']];
+      sts.forEach(s => {
+        const mySc = filteredScores.filter(x => x.student_id === s.id || (s.nisn && x.student_nisn && String(s.nisn) === String(x.student_nisn)));
+        const val = mySc.length ? (selGameId === 'ALL'
+          ? Math.round(mySc.reduce((a, b) => a + (Number(b.score) || 0), 0) / mySc.length)
+          : Math.max(...mySc.map(x => Number(x.score) || 0))) : '';
+        const gTitle = selGameId === 'ALL' ? 'Rata-rata Semua Game' : ((state.mediaItems.find(m => m.id === selGameId) || {}).title || selGameId);
+        rows.push([s.no, s.nisn || '', s.nama, gTitle, val, mySc.length]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(`Nilai_Harian_Sub4_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}_${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+      toast('Rekap Nilai Harian Sub 4 berhasil diunduh (.csv)!');
+    });
+  }
+
   function renderSub4Sumatif(el) {
     const mapel = state.raport.subjects.find(m => m.id === ui.selectedMapelId) || state.raport.subjects[0];
     const sts = activeStudents();
@@ -4196,6 +4368,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
               <tr>
                 <th>No</th>
                 <th>Nama Siswa</th>
+                <th class="center" style="background:#ccfbf1;color:#0f4c5c;" title="Otomatis dari Game Interaktif mapel ini">Nilai Harian</th>
                 ${mapel.lms.map((lm, i) => `<th class="center" title="${esc(lm)}">LM ${i + 1}</th>`).join('')}
                 <th class="center" style="background:#e6f4f5;">NA SLM</th>
                 <th class="center" style="background:#fef3c7;">STS</th>
@@ -4213,6 +4386,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                 return `<tr>
                   <td>${esc(s.no)}</td>
                   <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
+                  ${(() => {
+                    const nh = getStudentDailyGameAvg(mapel, s);
+                    return `<td class="center" style="background:#f0fdfa;">${nh.avg !== null ? `<span class="badge ${nh.avg >= 75 ? 'b-emerald' : 'b-amber'}" title="${nh.count}x game">${nh.avg}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>`;
+                  })()}
                   ${mapel.lms.map((_, i) => `<td class="center"><input type="number" min="0" max="100" class="score-input" data-sum-lm="${s.id}:${i}" value="${rec.lm && rec.lm[i] != null ? rec.lm[i] : ''}"></td>`).join('')}
                   <td class="center" style="font-weight:700;background:#f0fdfa;">${calc.naSlm !== null ? calc.naSlm : '-'}</td>
                   <td class="center" style="background:#fffbeb;"><input type="number" min="0" max="100" class="score-input" data-sum-sas="${s.id}:sts" value="${rec.sts !== '' && rec.sts != null ? rec.sts : ''}"></td>
@@ -5617,7 +5794,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4.1').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.2').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;

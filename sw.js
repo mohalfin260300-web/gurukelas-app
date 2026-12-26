@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pak-brewok-pwa-v4-1';
+const CACHE_NAME = 'pak-brewok-pwa-v4-2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './splash.jpg'];
 
 self.addEventListener('install', (event) => {
