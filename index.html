@@ -628,7 +628,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD</h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.1</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -5345,7 +5345,26 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     return STORAGE_KEY;
   }
 
-  async function sbFetch(path, opts = {}) {
+  async function refreshSupabaseToken() {
+    if (!SB_CONFIGURED || !authSession || !authSession.refresh_token) return false;
+    try {
+      const res = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: authSession.refresh_token })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (data && data.access_token) {
+        authSession = data;
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(authSession)); } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function sbFetch(path, opts = {}, _retried = false) {
     const headers = Object.assign({
       'apikey': SB_KEY,
       'Content-Type': 'application/json'
@@ -5354,6 +5373,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       headers['Authorization'] = 'Bearer ' + authSession.access_token;
     }
     const res = await fetch(SB_URL + path, Object.assign({}, opts, { headers }));
+    if (res.status === 401 && !opts.noAuth && !_retried && authSession && authSession.refresh_token) {
+      const refreshed = await refreshSupabaseToken();
+      if (refreshed) return sbFetch(path, opts, true);
+    }
     const txt = await res.text();
     let json = null;
     try { json = txt ? JSON.parse(txt) : null; } catch (e) {}
@@ -5551,7 +5574,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           combined = rows.concat(combined);
         }
       } catch (e) {
-        if (!silent) toast('Gagal menarik nilai game dari Cloud (pastikan supabase_game_nilai.sql sudah dijalankan).', 'err');
+        if (!silent) toast('Gagal tarik nilai Cloud: ' + (e.message || 'Pastikan supabase_game_nilai.sql sudah dijalankan di Supabase.'), 'err');
       }
     }
 
@@ -5594,7 +5617,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.1').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;

@@ -347,6 +347,7 @@
 
         // 2. Submit to Supabase Cloud RPC if connected
         let cloudOk = false;
+        let cloudErr = '';
         if (SB_CONFIGURED && activeCloudCreds) {
           try {
             const res = await fetch(SB_URL + '/rest/v1/rpc/submit_student_game_score', {
@@ -370,21 +371,31 @@
                 p_detail: String(detail || '')
               })
             });
-            if (res.ok) {
-              const j = await res.json();
-              if (j && j.ok) cloudOk = true;
+            const txt = await res.text();
+            let j = null;
+            try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+            if (res.ok && j && j.ok) {
+              cloudOk = true;
+            } else {
+              cloudErr = (j && (j.error || j.message)) || ('HTTP ' + res.status);
             }
-          } catch (e) {}
+          } catch (e) {
+            cloudErr = e.message || 'Gagal koneksi ke server';
+          }
         }
 
         const chip = document.getElementById('playerScoreChip');
         if (chip) {
-          chip.textContent = `Nilai: ${cleanScore}/100 ${cloudOk ? '✓ Terkirim ke Guru' : '✓ Tersimpan'}`;
+          chip.textContent = `Nilai: ${cleanScore}/100 ${cloudOk ? '✓ Terkirim ke Guru' : (cloudErr ? '⚠ Belum ke Cloud' : '✓ Tersimpan Lokal')}`;
           chip.classList.remove('hidden');
         }
-        toast(cloudOk
-          ? `Hebat! Nilai ${cleanScore}/100 otomatis terkirim ke penilaian Wali Kelas!`
-          : `Hebat! Nilai ${cleanScore}/100 berhasil dicatat!`);
+        if (cloudOk) {
+          toast(`Hebat! Nilai ${cleanScore}/100 otomatis terkirim ke Nilai Harian Wali Kelas!`);
+        } else if (cloudErr) {
+          toast(`Nilai ${cleanScore}/100 tersimpan di HP, gagal kirim ke Cloud: ${cloudErr}`, 'err');
+        } else {
+          toast(`Hebat! Nilai ${cleanScore}/100 berhasil dicatat!`);
+        }
         if (activeTab === 'game') renderArenaGame();
       }
 
@@ -1365,7 +1376,7 @@
       // INIT
       window.addEventListener('DOMContentLoaded', async () => {
         if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-          navigator.serviceWorker.register('./sw-siswa.js').catch(() => {});
+          navigator.serviceWorker.register('./sw-siswa.js?v=4.1').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
         }
         if (SB_CONFIGURED) {
           const demoBox = document.getElementById('quickDemoBox');
