@@ -1000,6 +1000,14 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (!st.school) st.school = createInitialState(true).school;
     if (!st.school.kepsekIdType) st.school.kepsekIdType = 'NIP';
     if (!st.school.waliIdType) st.school.waliIdType = 'NIP';
+    if (!st.school.portalPin) st.school.portalPin = '123456';
+    if (typeof st.school.portalUrl !== 'string') st.school.portalUrl = '';
+    if (Array.isArray(st.students)) {
+      st.students.forEach(s => {
+        if (typeof s.portalEnabled !== 'boolean') s.portalEnabled = true;
+        if (typeof s.portalPin !== 'string') s.portalPin = '';
+      });
+    }
     if (!Array.isArray(st.teacherNotes)) st.teacherNotes = [];
     if (!Array.isArray(st.mediaItems)) st.mediaItems = createInitialState(false).mediaItems;
     if (!st.raport) st.raport = createInitialState(true).raport;
@@ -1903,6 +1911,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <button class="tab-btn ${tab === 'sekolah' ? 'active' : ''}" data-t1="sekolah">Identitas Sekolah & Wali Kelas</button>
         <button class="tab-btn ${tab === 'siswa' ? 'active' : ''}" data-t1="siswa">Data Siswa & Orang Tua (${state.students.length})</button>
         <button class="tab-btn ${tab === 'impor' ? 'active' : ''}" data-t1="impor">Impor Cepat Siswa</button>
+        <button class="tab-btn ${tab === 'portal' ? 'active' : ''}" data-t1="portal">Akun Portal Siswa</button>
       </div>
       <div id="sub1Body"></div>
     `;
@@ -1912,6 +1921,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const body = document.getElementById('sub1Body');
     if (tab === 'sekolah') renderSub1Sekolah(body);
     else if (tab === 'siswa') renderSub1Siswa(body);
+    else if (tab === 'portal') renderSub1Portal(body);
     else renderSub1Impor(body);
   }
 
@@ -2250,6 +2260,316 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       } catch (err) {
         log.textContent = 'Gagal membaca file: ' + err.message;
       }
+    });
+  }
+
+  function getResolvedPortalUrl() {
+    const custom = String((state.school && state.school.portalUrl) || '').trim();
+    if (custom) return custom;
+    try {
+      if (window.location && window.location.protocol && window.location.protocol.startsWith('http') && !window.location.hostname.includes('localhost')) {
+        return window.location.origin + '/siswa.html';
+      }
+    } catch (e) {}
+    return 'https://gurukelas-app.vercel.app/siswa.html';
+  }
+
+  function genRandomPin6() {
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function copyPortalText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg || 'Berhasil disalin!')).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast(okMsg || 'Berhasil disalin!'); } catch (e) {}
+        ta.remove();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(okMsg || 'Berhasil disalin!'); } catch (e) {}
+      ta.remove();
+    }
+  }
+
+  function buildStudentPortalWaText(stu) {
+    const url = getResolvedPortalUrl();
+    const uname = String(stu.nisn || stu.nis || '').trim() || '(Belum diisi)';
+    const pin = String(stu.portalPin || state.school.portalPin || '123456').trim();
+    return [
+      `Assalamu'alaikum Bapak/Ibu Orang Tua dari *${stu.nama}* (${state.school.kelas || 'Kelas'}),`,
+      '',
+      `Berikut akses *Portal Siswa & Orang Tua* untuk memantau Nilai, Tahfidz, Tabungan, Absensi, Jadwal, dan Arena Game Belajar:`,
+      `Link Aplikasi: ${url}`,
+      `Username (NISN/NIS): *${uname}*`,
+      `PIN Login: *${pin}*`,
+      '',
+      `Cara instal di HP: buka link di Chrome/Safari lalu pilih *"Instal Aplikasi"* atau *"Tambahkan ke Layar Utama"*.`,
+      `Salam hangat, ${state.school.waliNama || 'Wali Kelas'}.`
+    ].join('\n');
+  }
+
+  function printAllStudentPortalCards() {
+    const url = getResolvedPortalUrl();
+    const classPin = String(state.school.portalPin || '123456').trim();
+    const activeStudents = state.students.filter(s => s.portalEnabled !== false);
+    if (!activeStudents.length) { toast('Belum ada akun siswa yang aktif untuk dicetak.', 'warn'); return; }
+    const cardsHtml = activeStudents.map(s => {
+      const uname = String(s.nisn || s.nis || '-').trim();
+      const pin = String(s.portalPin || classPin).trim();
+      return `
+        <div class="card">
+          <div class="hdr">
+            <div class="sch">${esc(state.school.namaSekolah || 'Sekolah')}</div>
+            <div class="cls">Kartu Akses Portal Siswa · ${esc(state.school.kelas || '')}</div>
+          </div>
+          <div class="nm">${esc(s.nama)}</div>
+          <div class="row"><span>Username (NISN/NIS)</span><strong>${esc(uname)}</strong></div>
+          <div class="row"><span>PIN Login</span><strong class="pin">${esc(pin)}</strong></div>
+          <div class="url">${esc(url)}</div>
+        </div>
+      `;
+    }).join('');
+    const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Kartu Akun Portal Siswa</title><style>
+      body{font-family:system-ui,-apple-system,sans-serif;margin:16px;color:#0f172a;background:#fff}
+      h2{margin:0 0 4px;font-size:16px}p.sub{margin:0 0 14px;font-size:12px;color:#475569}
+      .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+      .card{border:1.5px dashed #0f4c5c;border-radius:12px;padding:12px 14px;page-break-inside:avoid}
+      .hdr{border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px}
+      .sch{font-size:11px;font-weight:800;color:#0f4c5c;text-transform:uppercase}
+      .cls{font-size:10px;color:#64748b}
+      .nm{font-size:14px;font-weight:800;margin-bottom:8px}
+      .row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dotted #e2e8f0}
+      .pin{color:#b45309;font-size:13px;letter-spacing:1px}
+      .url{margin-top:8px;font-size:10px;color:#0d7377;word-break:break-all;font-weight:700}
+      .noprint{margin-bottom:14px;display:flex;gap:8px}
+      .noprint button{padding:8px 14px;border-radius:8px;border:none;background:#0f4c5c;color:#fff;font-weight:700;cursor:pointer}
+      @media print{.noprint{display:none}}
+    </style></head><body>
+      <div class="noprint"><button onclick="window.print()">Cetak / Simpan PDF</button></div>
+      <h2>Kartu Akun Portal Siswa & Orang Tua — ${esc(state.school.kelas || '')}</h2>
+      <p class="sub">${esc(state.school.namaSekolah || '')} · Wali Kelas: ${esc(state.school.waliNama || '')}</p>
+      <div class="grid">${cardsHtml}</div>
+    </body></html>`;
+    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    const w = window.open(blobUrl, '_blank');
+    if (!w) {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `Kartu_Akun_Portal_Siswa_${(state.school.kelas || 'Kelas').replace(/[^a-z0-9]/gi, '_')}.html`;
+      a.click();
+      toast('File Kartu Akun berhasil diunduh! Buka di browser lalu tekan Ctrl+P untuk cetak/PDF.');
+    }
+  }
+
+  function renderSub1Portal(el) {
+    const classPin = String(state.school.portalPin || '123456').trim();
+    const portalUrl = getResolvedPortalUrl();
+    const totalSiswa = state.students.length;
+    const aktifCount = state.students.filter(s => s.portalEnabled !== false).length;
+    const siapLoginCount = state.students.filter(s => s.portalEnabled !== false && String(s.nisn || s.nis || '').trim()).length;
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Integrasi & Pembuatan Akun Portal Siswa</div>
+            <div class="card-sub">Kelola PIN Kelas, aktifkan akun anak dengan 1 klik, lalu bagikan akses ke orang tua via WA atau kartu cetak</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnCopyPortalUrl">Salin Link Portal</button>
+            <button type="button" class="btn btn-primary" id="btnPrintPortalCards">Cetak Kartu Akun (${aktifCount})</button>
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="margin-bottom:14px;">
+          <div class="field">
+            <label>Status Kesiapan Akun</label>
+            <div style="padding:9px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-weight:700;font-size:13px;">
+              ${siapLoginCount} dari ${totalSiswa} siswa siap login
+            </div>
+          </div>
+          <div class="field">
+            <label>PIN Portal Kelas (6 Digit)</label>
+            <div style="display:flex;gap:6px;">
+              <input class="input" id="inputPortalClassPin" value="${esc(classPin)}" maxlength="12" placeholder="123456" style="font-weight:800;letter-spacing:1px;">
+              <button type="button" class="btn btn-outline" id="btnRandomClassPin" title="Acak PIN 6 Digit">Acak</button>
+              <button type="button" class="btn btn-primary" id="btnSavePortalCfg">Simpan</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Alamat Link Portal Siswa</label>
+            <input class="input" id="inputPortalUrl" value="${esc(portalUrl)}" placeholder="https://gurukelas-app.vercel.app/siswa.html">
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+          <button type="button" class="btn btn-outline" id="btnPortalEnableAll">Aktifkan Semua Akun</button>
+          <button type="button" class="btn btn-outline" id="btnPortalGenUniquePins">Buat PIN Unik per Siswa</button>
+          <button type="button" class="btn btn-outline" id="btnPortalResetToClassPin">Samakan Semua ke PIN Kelas</button>
+          <a href="${esc(portalUrl)}" target="_blank" rel="noopener" class="btn btn-outline" style="text-decoration:none;">Buka Portal Siswa ↗</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Daftar Akun Login Siswa (${totalSiswa})</div>
+            <div class="card-sub">Siswa login menggunakan NISN (atau NIS) + PIN. Kosongkan PIN Khusus jika ingin otomatis mengikuti PIN Kelas (${esc(classPin)}).</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:42px;">No</th>
+                <th>Nama Siswa</th>
+                <th style="min-width:170px;">Username (NISN / NIS)</th>
+                <th style="min-width:155px;">PIN Khusus (Opsional)</th>
+                <th style="width:110px;">Status</th>
+                <th style="width:170px;">Bagikan Akun</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.students.length ? state.students.map((s, i) => {
+                const uname = String(s.nisn || s.nis || '').trim();
+                const enabled = s.portalEnabled !== false;
+                return `
+                  <tr>
+                    <td>${i + 1}</td>
+                    <td>
+                      <strong>${esc(s.nama)}</strong>
+                      <div style="font-size:11px;color:#64748b;">${esc(s.waOrtu ? 'WA: ' + s.waOrtu : 'No. WA Ortu belum diisi')}</div>
+                    </td>
+                    <td>
+                      ${uname
+                        ? `<code style="background:#f1f5f9;padding:4px 8px;border-radius:6px;font-weight:700;color:#0f4c5c;">${esc(uname)}</code>`
+                        : `<input class="input" data-portal-nisn="${esc(s.id)}" placeholder="Isi NISN/NIS..." style="padding:6px 8px;font-size:12px;border-color:#fca5a5;background:#fef2f2;">`
+                      }
+                    </td>
+                    <td>
+                      <input class="input" data-portal-pin="${esc(s.id)}" value="${esc(s.portalPin || '')}" maxlength="12" placeholder="Ikut Kelas (${esc(classPin)})" style="padding:6px 8px;font-size:12px;font-weight:700;">
+                    </td>
+                    <td>
+                      <button type="button" class="btn ${enabled ? 'btn-primary' : 'btn-outline'}" data-portal-toggle="${esc(s.id)}" style="padding:5px 10px;font-size:11px;${enabled ? 'background:#059669;border-color:#059669;' : 'color:#dc2626;border-color:#fca5a5;'}">
+                        ${enabled ? 'Aktif' : 'Nonaktif'}
+                      </button>
+                    </td>
+                    <td>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" data-portal-wa="${esc(s.id)}" style="padding:5px 10px;font-size:11px;background:#16a34a;border-color:#16a34a;">Kirim WA</button>
+                        <button type="button" class="btn btn-outline" data-portal-copy="${esc(s.id)}" style="padding:5px 10px;font-size:11px;">Salin</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('') : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">Belum ada data siswa. Tambahkan siswa di tab "Data Siswa & Orang Tua" terlebih dahulu.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    el.querySelector('#btnRandomClassPin').addEventListener('click', () => {
+      el.querySelector('#inputPortalClassPin').value = genRandomPin6();
+    });
+
+    el.querySelector('#btnSavePortalCfg').addEventListener('click', () => {
+      const newPin = el.querySelector('#inputPortalClassPin').value.trim();
+      const newUrl = el.querySelector('#inputPortalUrl').value.trim();
+      if (newPin.length < 4) { toast('PIN Kelas minimal 4 karakter.', 'warn'); return; }
+      state.school.portalPin = newPin;
+      state.school.portalUrl = newUrl;
+      saveState();
+      toast('PIN Portal Kelas (' + newPin + ') & link berhasil disimpan dan disinkronkan!');
+      render();
+    });
+
+    el.querySelector('#btnCopyPortalUrl').addEventListener('click', () => {
+      copyPortalText(getResolvedPortalUrl(), 'Link Portal Siswa berhasil disalin!');
+    });
+
+    el.querySelector('#btnPrintPortalCards').addEventListener('click', printAllStudentPortalCards);
+
+    el.querySelector('#btnPortalEnableAll').addEventListener('click', () => {
+      state.students.forEach(s => { s.portalEnabled = true; });
+      saveState();
+      toast('Semua akun Portal Siswa telah diaktifkan!');
+      render();
+    });
+
+    el.querySelector('#btnPortalGenUniquePins').addEventListener('click', () => {
+      state.students.forEach(s => { s.portalPin = genRandomPin6(); s.portalEnabled = true; });
+      saveState();
+      toast('PIN unik 6 digit berhasil dibuat untuk seluruh siswa!');
+      render();
+    });
+
+    el.querySelector('#btnPortalResetToClassPin').addEventListener('click', () => {
+      state.students.forEach(s => { s.portalPin = ''; });
+      saveState();
+      toast('Seluruh siswa sekarang mengikuti PIN Kelas (' + (state.school.portalPin || '123456') + ').');
+      render();
+    });
+
+    el.querySelectorAll('[data-portal-nisn]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const stu = state.students.find(x => x.id === inp.dataset.portalNisn);
+        if (!stu) return;
+        stu.nisn = inp.value.trim();
+        saveState();
+        toast('NISN ' + stu.nama + ' berhasil disimpan!');
+        render();
+      });
+    });
+
+    el.querySelectorAll('[data-portal-pin]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const stu = state.students.find(x => x.id === inp.dataset.portalPin);
+        if (!stu) return;
+        stu.portalPin = inp.value.trim();
+        saveState();
+        toast(stu.portalPin ? ('PIN khusus ' + stu.nama + ' disimpan.') : (stu.nama + ' sekarang ikut PIN Kelas.'));
+      });
+    });
+
+    el.querySelectorAll('[data-portal-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stu = state.students.find(x => x.id === btn.dataset.portalToggle);
+        if (!stu) return;
+        stu.portalEnabled = (stu.portalEnabled === false);
+        saveState();
+        toast('Akun ' + stu.nama + (stu.portalEnabled ? ' diaktifkan.' : ' dinonaktifkan.'));
+        render();
+      });
+    });
+
+    el.querySelectorAll('[data-portal-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stu = state.students.find(x => x.id === btn.dataset.portalCopy);
+        if (!stu) return;
+        copyPortalText(buildStudentPortalWaText(stu), 'Info login ' + stu.nama + ' disalin ke clipboard!');
+      });
+    });
+
+    el.querySelectorAll('[data-portal-wa]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stu = state.students.find(x => x.id === btn.dataset.portalWa);
+        if (!stu) return;
+        const text = buildStudentPortalWaText(stu);
+        let phone = String(stu.waOrtu || '').replace(/[^0-9]/g, '');
+        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+        if (phone.length >= 9) {
+          window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank');
+        } else {
+          copyPortalText(text, 'Nomor WA Ortu kosong — pesan akun ' + stu.nama + ' disalin, silakan tempel di WhatsApp!');
+        }
+      });
     });
   }
 
