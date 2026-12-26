@@ -1105,13 +1105,15 @@
         }
 
         // Mode Demo / Lokal (saat Supabase belum dikonfigurasi)
-        if (pin !== CLASS_DEMO_PIN) { toast('PIN Kelas salah (gunakan 123456 untuk demo).', 'err'); return; }
         const found = (teacherData.students || []).find(s =>
           String(s.nisn || '').toLowerCase() === code ||
           String(s.nis || '').toLowerCase() === code ||
           String(s.nama || '').toLowerCase().includes(code)
         );
         if (!found) { toast('NISN / NIS siswa tidak ditemukan di daftar kelas.', 'err'); return; }
+        if (found.portalEnabled === false) { toast('Akses Portal untuk siswa ini sedang dinonaktifkan oleh Wali Kelas.', 'err'); return; }
+        const expectedPin = String(found.portalPin || (teacherData.school && teacherData.school.portalPin) || CLASS_DEMO_PIN).trim();
+        if (pin !== expectedPin) { toast('PIN Login salah (PIN kelas saat ini: ' + expectedPin + ').', 'err'); return; }
         loginAsStudent(found);
       });
 
