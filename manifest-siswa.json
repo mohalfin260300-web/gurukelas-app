@@ -1,0 +1,25 @@
+{
+  "name": "Portal Siswa & Orang Tua — Pak Brewok",
+  "short_name": "Portal Siswa",
+  "description": "Aplikasi Portal Siswa & Wali Murid terintegrasi Pak Brewok Teacher Super Apps: Nilai, Tahfidz, Tabungan, Absensi, Jadwal, dan Arena Game.",
+  "start_url": "./siswa.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f0f7f8",
+  "theme_color": "#0f4c5c",
+  "icons": [
+    {
+      "src": "./icon-siswa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-siswa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
