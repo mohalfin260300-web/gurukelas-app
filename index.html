@@ -127,11 +127,11 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   box-shadow: 0 -4px 16px rgba(15,23,42,0.06);
 }
-.bottom-nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.bottom-nav-inner { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
 .bnav-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; padding: 6px 2px; border-radius: 10px;
-  color: var(--text-3); font-size: 11px; font-weight: 600; min-height: 48px;
+  color: var(--text-3); font-size: 10px; font-weight: 600; min-height: 48px;
 }
 .bnav-btn.active { color: var(--primary); background: var(--primary-soft); }
 
@@ -214,7 +214,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.shortcut-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.shortcut-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .shortcut-btn {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
   padding: 15px 12px; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -515,6 +515,40 @@ table.data-table tr:hover td { background: #fafcfd; }
 .install-pwa-bar.show { display: flex; }
 @media print { #authOverlay, .install-pwa-bar { display: none !important; } }
 
+
+/* v2 Additions: Teacher Quick Notes, Katrol, Media Gallery, Game Player, Student Mode & Batch Print */
+.note-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.note-card { border-radius: 12px; padding: 12px 13px; border: 1.5px solid var(--border); position: relative; display: flex; flex-direction: column; gap: 6px; }
+.note-yellow { background: #fef9c3; border-color: #fde047; }
+.note-blue { background: #e0f2fe; border-color: #7dd3fc; }
+.note-pink { background: #ffe4e6; border-color: #fda4af; }
+.note-green { background: #dcfce7; border-color: #86efac; }
+.note-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; display: inline-block; }
+.note-dot.active { border-color: #0f172a; transform: scale(1.1); }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+.media-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); transition: transform 0.15s, box-shadow 0.15s; }
+.media-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.media-card-head { padding: 14px 15px; background: linear-gradient(135deg, #0b3945 0%, #0d7377 100%); color: #fff; }
+.media-card-head.link-type { background: linear-gradient(135deg, #312e81 0%, #0369a1 100%); }
+.media-card-body { padding: 13px 15px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.chip-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); cursor: pointer; }
+.chip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.player-overlay { position: fixed; inset: 0; z-index: 9500; background: #0f172a; display: none; flex-direction: column; }
+.player-overlay.open { display: flex; }
+.player-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: #0b3945; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.player-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.student-mode-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: linear-gradient(135deg, #0b3945 0%, #0d7377 100%); color: #fff; }
+body.student-mode .student-mode-banner { display: flex; }
+body.student-mode .sidebar, body.student-mode .mobile-header, body.student-mode .bottom-nav, body.student-mode .teacher-only { display: none !important; }
+body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !important; padding-bottom: 24px !important; }
+.doc-page-break { page-break-after: always; break-after: page; margin-bottom: 24px; }
+.doc-page-break:last-child { page-break-after: auto; break-after: auto; margin-bottom: 0; }
+@media print {
+  .player-overlay, .student-mode-banner { display: none !important; }
+  .doc-preview { border: none !important; box-shadow: none !important; padding: 0 !important; }
+}
+
 </style>
 </head>
 <body>
@@ -559,6 +593,31 @@ table.data-table tr:hover td { background: #fafcfd; }
       <button type="button" class="btn btn-outline btn-sm" id="btnDemoOffline" style="width:100%;">Coba Mode Offline Lokal (Tanpa Login)</button>
     </div>
   </div>
+</div>
+
+
+<!-- Student Mode Banner (Sub 5 Media Only) -->
+<div class="student-mode-banner no-print" id="studentModeBanner">
+  <div>
+    <div style="font-weight:800;font-size:15px;">Zona Media Pembelajaran Interaktif — Mode Siswa</div>
+    <div id="studentModeSub" style="font-size:12px;opacity:0.85;">Pilih mata pelajaran dan mulai bermain</div>
+  </div>
+  <button class="sidebar-mini-btn" id="btnExitStudentMode" style="padding:7px 13px;background:rgba(245,158,11,0.28);color:#fde68a;">Kembali ke Mode Guru</button>
+</div>
+
+<!-- Fullscreen HTML Game Player Overlay -->
+<div class="player-overlay no-print" id="gamePlayerOverlay" role="dialog" aria-modal="true">
+  <div class="player-topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+      <span class="badge b-amber" id="playerMapelTag">Mapel</span>
+      <strong id="playerGameTitle" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Game Interaktif</strong>
+    </div>
+    <div style="display:flex;gap:8px;flex-shrink:0;">
+      <button class="btn btn-emerald btn-sm" id="btnPlayerFullscreen">Layar Penuh IFP</button>
+      <button class="btn btn-rose btn-sm" id="btnPlayerClose">Keluar</button>
+    </div>
+  </div>
+  <iframe id="gamePlayerIframe" class="player-frame" title="Pemutar Game Interaktif" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
 </div>
 
 <div class="app-shell">
@@ -651,7 +710,8 @@ table.data-table tr:hover td { background: #fafcfd; }
     copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     print: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
     upload: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
-    download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+    download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    media: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg>'
   };
 
   /* ==================== DEFAULT SAMPLE DATA ==================== */
@@ -677,9 +737,11 @@ table.data-table tr:hover td { background: #fafcfd; }
       website: empty ? '' : 'www.sdnharapanbangsa01.sch.id',
       email: empty ? '' : 'sdnharapan01@gmail.com',
       kepsekNama: empty ? '' : 'Drs. Bambang Sutrisno, M.Pd.',
+      kepsekIdType: 'NIP',
       kepsekNip: empty ? '' : '19690512 199403 1 004',
       waliNama: empty ? '' : 'Alfin, S.Pd.',
-      waliNip: empty ? '' : '19950814 202221 1 003',
+      waliIdType: 'NIY',
+      waliNip: empty ? '' : '20220714 003',
       kelas: empty ? 'III-A' : 'III (Tiga) - A',
       fase: 'B',
       semester: 'I (Satu)',
@@ -746,12 +808,20 @@ table.data-table tr:hover td { background: #fafcfd; }
         lms: ['Siklus Hidup Makhluk', 'Wujud Zat & Perubahannya', 'Denah & Lingkungan']
       },
       {
-        id: 'm6', nama: 'Bahasa Jawa (Muatan Lokal)', isMulok: true,
+        id: 'm6', nama: 'Bahasa Jawa (Muatan Lokal)', isMulok: true, isTahfidz: false, kktp: 75,
         tps: [
           'memahami cerita rakyat berbahasa Jawa sederhana',
           'menggunakan unggah-ungguh basa ngoko dan krama dengan sopan'
         ],
         lms: ['Crita Rakyat', 'Unggah-Ungguh Basa']
+      },
+      {
+        id: 'm7', nama: 'Tahfidz Al-Qur\'an (Juz 30)', isMulok: false, isTahfidz: true, kktp: 80,
+        tps: [
+          'menghafal surah-surah pendek Juz 30 dengan lancar dan tartil',
+          'menerapkan makharijul huruf dan hukum tajwid dasar dalam muraja\'ah'
+        ],
+        lms: ['Setoran Hafalan', 'Muraja\'ah & Tajwid']
       }
     ];
 
@@ -795,7 +865,8 @@ table.data-table tr:hover td { background: #fafcfd; }
       sumatif['m3'] = { s1: { lm: [88,90,92], nonTes: 90, tes: 88 }, s2: { lm: [94,92,95], nonTes: 94, tes: 92 }, s3: { lm: [78,74,80], nonTes: 78, tes: 76 }, s4: { lm: [86,88,82], nonTes: 86, tes: 84 }, s5: { lm: [82,76,84], nonTes: 80, tes: 82 }, s6: { lm: [90,92,91], nonTes: 92, tes: 90 } };
       sumatif['m4'] = { s1: { lm: [85,88,78], nonTes: 84, tes: 86 }, s2: { lm: [92,95,90], nonTes: 94, tes: 92 }, s3: { lm: [76,72,74], nonTes: 75, tes: 73 }, s4: { lm: [88,86,84], nonTes: 86, tes: 88 }, s5: { lm: [84,82,80], nonTes: 82, tes: 84 }, s6: { lm: [90,88,92], nonTes: 90, tes: 88 } };
       sumatif['m5'] = { s1: { lm: [86,88,90], nonTes: 88, tes: 86 }, s2: { lm: [91,93,92], nonTes: 92, tes: 94 }, s3: { lm: [80,78,82], nonTes: 80, tes: 78 }, s4: { lm: [87,89,85], nonTes: 88, tes: 86 }, s5: { lm: [83,85,84], nonTes: 84, tes: 82 }, s6: { lm: [88,90,91], nonTes: 90, tes: 89 } };
-      sumatif['m6'] = { s1: { lm: [84,86], nonTes: 86, tes: 84 }, s2: { lm: [90,92], nonTes: 90, tes: 92 }, s3: { lm: [78,80], nonTes: 78, tes: 80 }, s4: { lm: [88,86], nonTes: 88, tes: 86 }, s5: { lm: [82,80], nonTes: 82, tes: 80 }, s6: { lm: [88,90], nonTes: 88, tes: 90 } };
+      sumatif['m6'] = { s1: { lm: [84,86], sts: 85, nonTes: 86, tes: 84 }, s2: { lm: [90,92], sts: 91, nonTes: 90, tes: 92 }, s3: { lm: [78,80], sts: 78, nonTes: 78, tes: 80 }, s4: { lm: [88,86], sts: 87, nonTes: 88, tes: 86 }, s5: { lm: [82,80], sts: 80, nonTes: 82, tes: 80 }, s6: { lm: [88,90], sts: 89, nonTes: 88, tes: 90 } };
+      sumatif['m7'] = { s1: { lm: [88,90], sts: 88, nonTes: 90, tes: 90 }, s2: { lm: [94,95], sts: 94, nonTes: 96, tes: 95 }, s3: { lm: [82,84], sts: 80, nonTes: 84, tes: 82 }, s4: { lm: [90,88], sts: 89, nonTes: 90, tes: 88 }, s5: { lm: [85,84], sts: 84, nonTes: 86, tes: 85 }, s6: { lm: [92,93], sts: 92, nonTes: 94, tes: 93 } };
     }
 
     return {
@@ -868,8 +939,27 @@ table.data-table tr:hover td { background: #fafcfd; }
         },
         kenaikan: {},
         absensiOverride: {},
-        importedDocs: []
-      }
+        importedDocs: [],
+        weights: { slm: 50, sts: 25, sas: 25 },
+        kokurikulerEnabled: true,
+        kokurikulerStyle: 'p5',
+        kokuTema: 'Gaya Hidup Berkelanjutan — Kebun Mini Kelas',
+        kokuDimensi: 'Gotong Royong, Mandiri, dan Bernalar Kritis',
+        kokurikuler: empty ? {} : {
+          s1: { skala: 'BSH', desc: 'Aktif bekerja sama merawat tanaman kelas dan bertanggung jawab pada tugas kelompok.' },
+          s2: { skala: 'SAB', desc: 'Menunjukkan inisiatif tinggi dalam menyusun jadwal piket kebun dan membantu teman.' },
+          s3: { skala: 'MB', desc: 'Mulai terbiasa bekerja sama dan antusias saat praktik menanam di kebun kelas.' }
+        }
+      },
+      teacherNotes: empty ? [] : [
+        { id: 'tn1', title: 'Persiapan Mengajar Besok', body: 'Bawa kertas karton untuk proyek IPAS\nCek layar IFP sebelum jam pertama\nKumpulkan buku tabungan siswa', color: 'yellow', isChecklist: true, checked: [true, false, false], pinned: true, archived: false, tanggal: today },
+        { id: 'tn2', title: 'Titipan Orang Tua', body: 'Wali dari Aisyah mengabari besok dijemput pukul 14.00.', color: 'pink', isChecklist: false, checked: [], pinned: false, archived: false, tanggal: today }
+      ],
+      mediaItems: [
+        { id: 'med_math', title: 'Misi Detektif Perkalian Cepat', mapel: 'Matematika', type: 'html', topik: 'Bab 2 · Perkalian Bilangan Cacah', desc: 'Game kuis 10 soal perkalian cepat siap dimainkan di layar IFP.', favorite: true, builtinKey: 'math', tanggal: today },
+        { id: 'med_tahfidz', title: 'Tebak Surah Juz 30 Interaktif', mapel: 'Tahfidz Al-Qur\'an (Juz 30)', type: 'html', topik: 'Muraja\'ah Surah Pendek', desc: 'Latihan cepat menebak nama surah dari potongan ayat Juz 30.', favorite: true, builtinKey: 'tahfidz', tanggal: today },
+        { id: 'med_ipas', title: 'Detektif Metamorfosis Hewan', mapel: 'IPAS (Ilmu Pengetahuan Alam & Sosial)', type: 'html', topik: 'Siklus Hidup Makhluk Hidup', desc: 'Tebak metamorfosis sempurna atau tidak sempurna untuk siswa SD.', favorite: false, builtinKey: 'ipas', tanggal: today }
+      ]
     };
   }
 
@@ -889,15 +979,106 @@ table.data-table tr:hover td { background: #fafcfd; }
     selectedDocType: 'rapor',
     selectedStudentPrintId: state.students[0] ? state.students[0].id : '',
     importPreview: null,
-    selectedSavingsStudentId: ''
+    selectedSavingsStudentId: '',
+    legerGroup: 'umum',
+    legerShowDetail: false,
+    katrolMethod: 'linear',
+    batchPrintIds: [],
+    noteColor: 'yellow',
+    noteShowArchive: false,
+    noteSearch: '',
+    noteColorFilter: 'all',
+    mediaSubject: 'ALL',
+    mediaTypeFilter: 'all',
+    mediaFavOnly: false,
+    mediaSearch: '',
+    mediaFormOpen: false
   };
+
+  function ensureStateDefaults(st) {
+    if (!st) return createInitialState(false);
+    if (!st.school) st.school = createInitialState(true).school;
+    if (!st.school.kepsekIdType) st.school.kepsekIdType = 'NIP';
+    if (!st.school.waliIdType) st.school.waliIdType = 'NIP';
+    if (!Array.isArray(st.teacherNotes)) st.teacherNotes = [];
+    if (!Array.isArray(st.mediaItems)) st.mediaItems = createInitialState(false).mediaItems;
+    if (!st.raport) st.raport = createInitialState(true).raport;
+    if (!st.raport.weights) st.raport.weights = { slm: 50, sts: 25, sas: 25 };
+    if (typeof st.raport.kokurikulerEnabled !== 'boolean') st.raport.kokurikulerEnabled = false;
+    if (!st.raport.kokurikulerStyle) st.raport.kokurikulerStyle = 'p5';
+    if (!st.raport.kokurikuler) st.raport.kokurikuler = {};
+    if (Array.isArray(st.raport.subjects)) {
+      st.raport.subjects.forEach(m => {
+        if (typeof m.isTahfidz !== 'boolean') {
+          m.isTahfidz = /tahfidz|tahsin|tartil|qur/i.test(m.nama || '');
+        }
+        if (!m.kktp) m.kktp = m.isTahfidz ? 80 : 75;
+      });
+    }
+    return st;
+  }
+
+  function formatIdPrefix(type, num) {
+    if (type === 'NONE') return '';
+    const lbl = type || 'NIP';
+    const val = String(num || '').trim();
+    return `${lbl}. ${val || '-'}`;
+  }
+
+  // Built-in Sample HTML Games & IndexedDB storage for Sub 5
+  const BUILTIN_GAMES = {
+    math: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Misi Detektif Perkalian</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b3945,#0d7377);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.q{font-size:46px;font-weight:800;margin:18px 0;color:#0f4c5c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}button{padding:16px;font-size:22px;font-weight:800;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#475569}.msg{min-height:26px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><div class="hud"><span>Skor: <b id="sc">0</b></span><span>Soal: <b id="no">1</b>/10</span></div><h2 style="margin:10px 0 0;color:#0d7377">Misi Detektif Perkalian</h2><div class="q" id="q">3 × 4 = ?</div><div class="grid" id="opts"></div><div class="msg" id="msg"></div></div><script>let sc=0,no=1,ans=0;function next(){if(no>10){document.getElementById('q').textContent='Selesai! Skor: '+sc;document.getElementById('opts').innerHTML='<button style="grid-column:span 2;background:#0d7377;color:#fff" onclick="sc=0;no=1;next()">Main Lagi</button>';return;}const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;ans=a*b;document.getElementById('q').textContent=a+' × '+b+' = ?';document.getElementById('no').textContent=no;document.getElementById('sc').textContent=sc;let s=new Set([ans]);while(s.size<4){s.add(ans+Math.floor(Math.random()*11)-5);}let arr=[...s].filter(x=>x>0);while(arr.length<4)arr.push(ans+arr.length+2);arr.sort(()=>Math.random()-0.5);document.getElementById('opts').innerHTML=arr.map(v=>'<button onclick="pick('+v+')">'+v+'</button>').join('');}function pick(v){const m=document.getElementById('msg');if(v===ans){sc+=10;m.style.color='#059669';m.textContent='Hebat! Jawaban Benar +10';}else{m.style.color='#dc2626';m.textContent='Ups! Yang benar '+ans;}no++;setTimeout(()=>{m.textContent='';next();},650);}next();<\/script></body></html>`,
+    tahfidz: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tebak Surah Juz 30</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#064e3b,#0b3945);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.ayat{font-size:22px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:18px;border-radius:14px;margin:16px 0;color:#065f46}.opts{display:grid;gap:10px}button{padding:13px;font-size:16px;font-weight:700;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.msg{min-height:24px;margin-top:12px;font-weight:700}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569"><span>Tahfidz Juz 30</span><span>Skor: <b id="s">0</b></span></div><h2 style="margin:8px 0 0;color:#065f46">Tebak Nama Surah</h2><div class="ayat" id="ay"></div><div class="opts" id="op"></div><div class="msg" id="m"></div></div><script>const bank=[{a:'Qul huwallahu ahad...',c:'Al-Ikhlas',o:['Al-Ikhlas','Al-Falaq','An-Nas']},{a:'Idzaa jaa-a nashrullaahi wal fath...',c:'An-Nasr',o:['Al-Kafirun','An-Nasr','Al-Lahab']},{a:'Innaa a’thainaakal kautsar...',c:'Al-Kautsar',o:['Al-Ma’un','Al-Kautsar','Al-Quraisy']},{a:'Wal ‘ashri, innal insaana lafii khusr...',c:'Al-‘Asr',o:['At-Takasur','Al-‘Asr','Al-Fil']}];let i=0,s=0;function show(){if(i>=bank.length){document.getElementById('ay').textContent='MasyaAllah! Selesai dengan skor '+s;document.getElementById('op').innerHTML='<button onclick="i=0;s=0;show()">Ulangi</button>';return;}const b=bank[i];document.getElementById('s').textContent=s;document.getElementById('ay').textContent='"'+b.a+'"';document.getElementById('op').innerHTML=b.o.map(x=>'<button onclick="cek(\''+x+'\')">'+x+'</button>').join('');}function cek(x){const m=document.getElementById('m');if(x===bank[i].c){s+=25;m.style.color='#059669';m.textContent='Benar! Barakallahu fiik';}else{m.style.color='#dc2626';m.textContent='Jawaban yang tepat: '+bank[i].c;}i++;setTimeout(()=>{m.textContent='';show();},800);}show();<\/script></body></html>`,
+    ipas: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Detektif Metamorfosis</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#0d9488);padding:16px}.card{background:#fff;border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}.animal{font-size:32px;font-weight:800;margin:18px 0;color:#0f172a}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{padding:15px;border-radius:14px;border:2px solid #cbd5e1;font-weight:700;font-size:15px;cursor:pointer;background:#f8fafc}button:hover{background:#dcfce7;border-color:#10b981}.msg{min-height:24px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><span class="badge">IPAS · Skor: <b id="sc">0</b></span><h2 style="margin:10px 0 0">Metamorfosis Sempurna atau Tidak?</h2><div class="animal" id="an">Kupu-kupu</div><div class="row"><button onclick="ans(true)">Sempurna (Ada Pupa)</button><button onclick="ans(false)">Tidak Sempurna</button></div><div class="msg" id="msg"></div></div><script>const items=[{n:'Kupu-kupu',s:true},{n:'Belalang',s:false},{n:'Nyamuk',s:true},{n:'Kecoak',s:false},{n:'Katak',s:true}];let idx=0,sc=0;function load(){if(idx>=items.length){document.getElementById('an').textContent='Misi Selesai! Skor: '+sc;return;}document.getElementById('sc').textContent=sc;document.getElementById('an').textContent=items[idx].n;}function ans(v){if(idx>=items.length){idx=0;sc=0;load();return;}const m=document.getElementById('msg');if(v===items[idx].s){sc+=20;m.style.color='#059669';m.textContent='Tepat sekali! +20';}else{m.style.color='#dc2626';m.textContent='Kurang tepat, coba ingat tahap pupa!';}idx++;setTimeout(()=>{m.textContent='';load();},750);}load();<\/script></body></html>`
+  };
+  const memGameCache = {};
+  function openMediaIdb() {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!window.indexedDB) { reject(new Error('No IDB')); return; }
+        const req = indexedDB.open('PakBrewokMediaDB_v2', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('games')) db.createObjectStore('games', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (e) { reject(e); }
+    });
+  }
+  async function storeMediaHtml(id, htmlText) {
+    memGameCache[id] = htmlText;
+    try {
+      const db = await openMediaIdb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction('games', 'readwrite');
+        tx.objectStore('games').put({ id, html: htmlText });
+        tx.oncomplete = res;
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) {}
+  }
+  async function loadMediaHtml(item) {
+    if (item.builtinKey && BUILTIN_GAMES[item.builtinKey]) return BUILTIN_GAMES[item.builtinKey];
+    if (memGameCache[item.id]) return memGameCache[item.id];
+    if (item.inlineHtml) return item.inlineHtml;
+    try {
+      const db = await openMediaIdb();
+      return await new Promise((res) => {
+        const tx = db.transaction('games', 'readonly');
+        const r = tx.objectStore('games').get(item.id);
+        r.onsuccess = () => res(r.result ? r.result.html : null);
+        r.onerror = () => res(null);
+      });
+    } catch (e) { return null; }
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.school && parsed.raport) return parsed;
+        if (parsed && parsed.school && parsed.raport) return ensureStateDefaults(parsed);
       }
     } catch (e) {}
     return createInitialState(false);
@@ -1045,20 +1226,61 @@ table.data-table tr:hover td { background: #fafcfd; }
   }
 
   function calcSumatifScores(mapelId, studentId) {
-    const rec = (state.raport.sumatif[mapelId] && state.raport.sumatif[mapelId][studentId]) || { lm: [], nonTes: '', tes: '' };
+    const rec = (state.raport.sumatif[mapelId] && state.raport.sumatif[mapelId][studentId]) || { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
     const lmNums = (rec.lm || []).filter(v => v !== '' && v != null && !isNaN(Number(v))).map(Number);
     const naSlm = lmNums.length ? lmNums.reduce((a, b) => a + b, 0) / lmNums.length : null;
+    const hasSts = rec.sts !== '' && rec.sts != null && !isNaN(Number(rec.sts));
+    const naSts = hasSts ? Number(rec.sts) : null;
     const sasNums = [rec.nonTes, rec.tes].filter(v => v !== '' && v != null && !isNaN(Number(v))).map(Number);
     const naSas = sasNums.length ? sasNums.reduce((a, b) => a + b, 0) / sasNums.length : null;
-    let naRapor = null;
-    if (naSlm !== null && naSas !== null) naRapor = (naSlm + naSas) / 2; // 50:50 exactly like Excel AVERAGE(O,R)
-    else if (naSlm !== null) naRapor = naSlm; // 100% SLM if SAS blank
-    else if (naSas !== null) naRapor = naSas;
+    const w = state.raport.weights || { slm: 50, sts: 25, sas: 25 };
+    let wSum = 0, wTot = 0;
+    if (naSlm !== null && Number(w.slm) > 0) { wSum += naSlm * Number(w.slm); wTot += Number(w.slm); }
+    if (naSts !== null && Number(w.sts) > 0) { wSum += naSts * Number(w.sts); wTot += Number(w.sts); }
+    if (naSas !== null && Number(w.sas) > 0) { wSum += naSas * Number(w.sas); wTot += Number(w.sas); }
+    const naMurni = wTot > 0 ? Math.round(wSum / wTot) : null;
+    const hasKatrol = rec.katrol !== '' && rec.katrol != null && !isNaN(Number(rec.katrol));
+    const naRapor = hasKatrol ? Math.round(Number(rec.katrol)) : naMurni;
     return {
       naSlm: naSlm !== null ? Math.round(naSlm) : null,
+      naSts: naSts !== null ? Math.round(naSts) : null,
       naSas: naSas !== null ? Math.round(naSas) : null,
-      naRapor: naRapor !== null ? Math.round(naRapor) : null
+      naMurni,
+      naRapor,
+      isKatroled: hasKatrol
     };
+  }
+
+  function computeKatrolPreview(mapelId, method, params) {
+    const sts = activeStudents();
+    const mapel = state.raport.subjects.find(m => m.id === mapelId);
+    const kktp = mapel ? (Number(mapel.kktp) || 75) : 75;
+    const raws = sts.map(s => ({ id: s.id, raw: calcSumatifScores(mapelId, s.id).naMurni }));
+    const valid = raws.filter(r => r.raw !== null).map(r => r.raw);
+    const minRaw = valid.length ? Math.min(...valid) : 0;
+    const maxRaw = valid.length ? Math.max(...valid) : 100;
+    const out = {};
+    raws.forEach(({ id, raw }) => {
+      if (raw === null) { out[id] = null; return; }
+      let v = raw;
+      if (method === 'linear') {
+        const tMin = Number(params.minTarget) || kktp;
+        const tMax = Number(params.maxTarget) || 96;
+        v = maxRaw === minRaw ? tMin : tMin + ((raw - minRaw) / (maxRaw - minRaw)) * (tMax - tMin);
+      } else if (method === 'kktp') {
+        const floorVal = Number(params.kktpTarget) || kktp;
+        v = raw < floorVal ? floorVal : raw;
+      } else if (method === 'plus') {
+        const bonus = Number(params.bonus) || 5;
+        v = Math.min(100, raw + bonus);
+      } else if (method === 'curve') {
+        const strength = Number(params.strength) || 0.45;
+        const exp = Math.max(0.25, 1 - strength * 0.55);
+        v = 100 * Math.pow(raw / 100, exp);
+      }
+      out[id] = Math.min(100, Math.max(0, Math.round(v)));
+    });
+    return out;
   }
 
   function joinIndoList(items) {
@@ -1261,7 +1483,8 @@ table.data-table tr:hover td { background: #fafcfd; }
     { id: 'sub1', label: '1. Identitas & Siswa', mobLabel: 'Identitas', icon: ICONS.id },
     { id: 'sub2', label: '2. Administrasi', mobLabel: 'Admin', icon: ICONS.admin },
     { id: 'sub3', label: '3. Keuangan Kelas', mobLabel: 'Keuangan', icon: ICONS.finance },
-    { id: 'sub4', label: '4. Raport IKM', mobLabel: 'Raport', icon: ICONS.raport }
+    { id: 'sub4', label: '4. Raport IKM', mobLabel: 'Raport', icon: ICONS.raport },
+    { id: 'sub5', label: '5. Media Interaktif', mobLabel: 'Media', icon: ICONS.media }
   ];
 
   function renderNav() {
@@ -1384,8 +1607,8 @@ table.data-table tr:hover td { background: #fafcfd; }
       <section class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Pintasan Cepat 4 Sub Terpadu</div>
-            <div class="card-sub">Seluruh data identitas siswa di Sub 1 otomatis terintegrasi ke Sub 2, Sub 3, dan Sub 4</div>
+            <div class="card-title">Pintasan Cepat 5 Sub Terpadu</div>
+            <div class="card-sub">Data identitas & mapel otomatis terintegrasi dari Sub 1 hingga Sub 5 Media Pembelajaran</div>
           </div>
         </div>
         <div class="shortcut-grid">
@@ -1409,7 +1632,49 @@ table.data-table tr:hover td { background: #fafcfd; }
             <strong>Cetak Rapor IKM</strong>
             <span>PDF, Word, Excel</span>
           </button>
+          <button class="shortcut-btn" data-jump="sub5:media">
+            <div class="shortcut-icon" style="background:#fef3c7;color:#b45309;">${ICONS.media}</div>
+            <strong>Media Interaktif</strong>
+            <span>${(state.mediaItems || []).length} game & link</span>
+          </button>
         </div>
+      </section>
+
+      <section class="card" id="teacherNotesSection">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Catatan Bebas Guru (Dashboard Luar)</div>
+            <div class="card-sub">Papan catatan cepat di luar 5 sub untuk ide mengajar, titipan orang tua, & pengingat harian</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="text" class="input" id="tnSearch" value="${esc(ui.noteSearch)}" placeholder="Cari catatan..." style="max-width:160px;padding:6px 10px;font-size:12px;">
+            <select class="input" id="tnColorFilter" style="max-width:130px;padding:6px 8px;font-size:12px;">
+              <option value="all" ${ui.noteColorFilter === 'all' ? 'selected' : ''}>Semua Warna</option>
+              <option value="yellow" ${ui.noteColorFilter === 'yellow' ? 'selected' : ''}>Kuning (Ide)</option>
+              <option value="blue" ${ui.noteColorFilter === 'blue' ? 'selected' : ''}>Biru (Kelas)</option>
+              <option value="pink" ${ui.noteColorFilter === 'pink' ? 'selected' : ''}>Merah (Penting)</option>
+              <option value="green" ${ui.noteColorFilter === 'green' ? 'selected' : ''}>Hijau (Belanja)</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-xs" id="btnTnToggleArchive">${ui.noteShowArchive ? 'Lihat Aktif' : 'Lihat Arsip'}</button>
+          </div>
+        </div>
+        <form id="teacherNoteForm" style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+          <input type="text" class="input" id="tnTitle" placeholder="Judul singkat (opsional)..." style="padding:7px 10px;font-size:12.5px;">
+          <textarea class="input" id="tnBody" rows="2" placeholder="Tulis catatan random di sini... (jika mode Checklist, pisahkan tiap item dengan Enter)" style="min-height:54px;padding:7px 10px;font-size:12.5px;"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="note-dot ${ui.noteColor === 'yellow' ? 'active' : ''}" data-tn-col="yellow" style="background:#fef08a;" title="Ide / Random"></button>
+              <button type="button" class="note-dot ${ui.noteColor === 'blue' ? 'active' : ''}" data-tn-col="blue" style="background:#bae6fd;" title="Urusan Kelas"></button>
+              <button type="button" class="note-dot ${ui.noteColor === 'pink' ? 'active' : ''}" data-tn-col="pink" style="background:#fecdd3;" title="Penting"></button>
+              <button type="button" class="note-dot ${ui.noteColor === 'green' ? 'active' : ''}" data-tn-col="green" style="background:#bbf7d0;" title="Kebutuhan / Belanja"></button>
+              <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;margin-left:6px;cursor:pointer;">
+                <input type="checkbox" id="tnIsCheck"> Mode Checklist
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">+ Simpan Catatan</button>
+          </div>
+        </form>
+        <div class="note-grid" id="teacherNotesGrid"></div>
       </section>
 
       <section class="grid-2">
@@ -1458,6 +1723,30 @@ table.data-table tr:hover td { background: #fafcfd; }
       </section>
     `;
 
+    renderTeacherNotesGrid();
+    document.getElementById('teacherNoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('tnTitle').value.trim();
+      const body = document.getElementById('tnBody').value.trim();
+      if (!title && !body) { toast('Tulis isi catatan terlebih dahulu.', 'err'); return; }
+      state.teacherNotes.unshift({
+        id: uid('tn'), title, body, color: ui.noteColor || 'yellow',
+        isChecklist: document.getElementById('tnIsCheck').checked,
+        checked: [], pinned: false, archived: false, tanggal: todayISO()
+      });
+      document.getElementById('tnTitle').value = '';
+      document.getElementById('tnBody').value = '';
+      document.getElementById('tnIsCheck').checked = false;
+      saveState(); renderTeacherNotesGrid(); toast('Catatan bebas guru tersimpan!');
+    });
+    root.querySelectorAll('[data-tn-col]').forEach(b => b.addEventListener('click', () => {
+      ui.noteColor = b.dataset.tnCol;
+      root.querySelectorAll('[data-tn-col]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.getElementById('tnSearch').addEventListener('input', (e) => { ui.noteSearch = e.target.value; renderTeacherNotesGrid(); });
+    document.getElementById('tnColorFilter').addEventListener('change', (e) => { ui.noteColorFilter = e.target.value; renderTeacherNotesGrid(); });
+    document.getElementById('btnTnToggleArchive').addEventListener('click', () => { ui.noteShowArchive = !ui.noteShowArchive; render(); });
+
     document.getElementById('dashGoEditSchool').addEventListener('click', () => {
       ui.page = 'sub1'; ui.subTab.sub1 = 'sekolah'; render();
     });
@@ -1490,7 +1779,10 @@ table.data-table tr:hover td { background: #fafcfd; }
         { label: 'Impor Excel / Word / PDF', jump: 'sub4:impor', tag: 'Sub 4' },
         { label: 'Asesmen Formatif (Deskripsi)', jump: 'sub4:formatif', tag: 'Sub 4' },
         { label: 'Asesmen Sumatif (Nilai Angka)', jump: 'sub4:sumatif', tag: 'Sub 4' },
-        { label: 'Leger & Cetak Rapor / Sampul / Induk', jump: 'sub4:cetak', tag: 'Sub 4' }
+        { label: 'Katrol Nilai Rapor', jump: 'sub4:katrol', tag: 'Sub 4' },
+        { label: 'Kokurikuler (P5 / Program Sekolah)', jump: 'sub4:kokurikuler', tag: 'Sub 4' },
+        { label: 'Leger (Umum & Tahfidz) & Cetak Rapor', jump: 'sub4:cetak', tag: 'Sub 4' },
+        { label: 'Media Pembelajaran Interaktif & Game HTML', jump: 'sub5:media', tag: 'Sub 5' }
       ].filter(m => m.label.toLowerCase().includes(q));
       const studentHits = state.students.filter(s =>
         s.nama.toLowerCase().includes(q) || (s.nisn || '').includes(q) || (s.nis || '').includes(q)
@@ -1514,6 +1806,63 @@ table.data-table tr:hover td { background: #fafcfd; }
         gd.classList.remove('open');
       }));
     });
+  }
+
+  function renderTeacherNotesGrid() {
+    const grid = document.getElementById('teacherNotesGrid');
+    if (!grid) return;
+    const q = (ui.noteSearch || '').toLowerCase();
+    let list = (state.teacherNotes || []).filter(n => Boolean(n.archived) === Boolean(ui.noteShowArchive));
+    if (ui.noteColorFilter && ui.noteColorFilter !== 'all') list = list.filter(n => n.color === ui.noteColorFilter);
+    if (q) list = list.filter(n => ((n.title || '') + ' ' + (n.body || '')).toLowerCase().includes(q));
+    list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;font-size:12.5px;color:var(--text-3);">${ui.noteShowArchive ? 'Belum ada catatan yang diarsipkan.' : 'Belum ada catatan aktif. Tulis catatan cepat di atas!'}</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(n => {
+      let content = '';
+      if (n.isChecklist) {
+        const lines = (n.body || '').split('\n').filter(l => l.trim());
+        content = lines.map((l, idx) => {
+          const ck = n.checked && n.checked[idx];
+          return `<label style="display:flex;align-items:flex-start;gap:6px;font-size:12px;cursor:pointer;${ck ? 'text-decoration:line-through;opacity:0.6;' : ''}"><input type="checkbox" data-tn-ck="${n.id}:${idx}" ${ck ? 'checked' : ''} style="margin-top:2px;"> <span>${esc(l)}</span></label>`;
+        }).join('');
+      } else {
+        content = `<div style="font-size:12.5px;white-space:pre-line;color:#1e293b;">${esc(n.body)}</div>`;
+      }
+      return `
+        <div class="note-card note-${n.color || 'yellow'}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+            <strong style="font-size:12.5px;color:#0f172a;">${n.pinned ? '📌 ' : ''}${esc(n.title || 'Catatan')}</strong>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px;background:rgba(255,255,255,0.7);" data-tn-pin="${n.id}" title="Pin">${n.pinned ? 'Lepas' : 'Pin'}</button>
+              <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px;background:rgba(255,255,255,0.7);" data-tn-arch="${n.id}" title="Arsip">${n.archived ? 'Pulih' : 'Arsip'}</button>
+              <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px;color:var(--rose);background:rgba(255,255,255,0.7);" data-tn-del="${n.id}" title="Hapus">×</button>
+            </div>
+          </div>
+          ${content}
+          <div style="font-size:10.5px;color:#475569;margin-top:auto;">${esc(n.tanggal || '')}</div>
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('[data-tn-pin]').forEach(b => b.addEventListener('click', () => {
+      const n = state.teacherNotes.find(x => x.id === b.dataset.tnPin);
+      if (n) { n.pinned = !n.pinned; saveState(); renderTeacherNotesGrid(); }
+    }));
+    grid.querySelectorAll('[data-tn-arch]').forEach(b => b.addEventListener('click', () => {
+      const n = state.teacherNotes.find(x => x.id === b.dataset.tnArch);
+      if (n) { n.archived = !n.archived; saveState(); renderTeacherNotesGrid(); toast(n.archived ? 'Catatan diarsipkan.' : 'Catatan dipulihkan.'); }
+    }));
+    grid.querySelectorAll('[data-tn-del]').forEach(b => b.addEventListener('click', () => {
+      state.teacherNotes = state.teacherNotes.filter(x => x.id !== b.dataset.tnDel);
+      saveState(); renderTeacherNotesGrid(); toast('Catatan dihapus.');
+    }));
+    grid.querySelectorAll('[data-tn-ck]').forEach(ck => ck.addEventListener('change', () => {
+      const [id, idx] = ck.dataset.tnCk.split(':');
+      const n = state.teacherNotes.find(x => x.id === id);
+      if (n) { if (!Array.isArray(n.checked)) n.checked = []; n.checked[Number(idx)] = ck.checked; saveState(); renderTeacherNotesGrid(); }
+    }));
   }
 
   function openResetModal() {
@@ -1609,9 +1958,25 @@ table.data-table tr:hover td { background: #fafcfd; }
         <div style="height:14px;"></div>
         <div class="form-grid">
           <div class="field"><label>Nama Kepala Sekolah</label><input class="input" name="kepsekNama" value="${esc(s.kepsekNama)}"></div>
-          <div class="field"><label>NIP / NIY Kepala Sekolah</label><input class="input" name="kepsekNip" value="${esc(s.kepsekNip)}"></div>
+          <div class="field">
+            <label>Nomor Pegawai Kepala Sekolah (Opsi NIP / NIY)</label>
+            <div style="display:grid;grid-template-columns:110px 1fr;gap:6px;">
+              <select class="input" name="kepsekIdType">
+                ${['NIP','NIY','NUPTK','NONE'].map(t => `<option value="${t}" ${(s.kepsekIdType || 'NIP') === t ? 'selected' : ''}>${t === 'NONE' ? 'Tanpa No.' : t}</option>`).join('')}
+              </select>
+              <input class="input" name="kepsekNip" value="${esc(s.kepsekNip)}" placeholder="Nomor NIP / NIY...">
+            </div>
+          </div>
           <div class="field"><label>Nama Wali Kelas</label><input class="input" name="waliNama" value="${esc(s.waliNama)}"></div>
-          <div class="field"><label>NIP / NIY Wali Kelas</label><input class="input" name="waliNip" value="${esc(s.waliNip)}"></div>
+          <div class="field">
+            <label>Nomor Pegawai Wali Kelas (Opsi NIP / NIY)</label>
+            <div style="display:grid;grid-template-columns:110px 1fr;gap:6px;">
+              <select class="input" name="waliIdType">
+                ${['NIY','NIP','NUPTK','NONE'].map(t => `<option value="${t}" ${(s.waliIdType || 'NIP') === t ? 'selected' : ''}>${t === 'NONE' ? 'Tanpa No.' : t}</option>`).join('')}
+              </select>
+              <input class="input" name="waliNip" value="${esc(s.waliNip)}" placeholder="Nomor NIP / NIY...">
+            </div>
+          </div>
         </div>
         <div style="height:16px;"></div>
         <div class="form-grid-3">
@@ -2777,12 +3142,14 @@ table.data-table tr:hover td { background: #fafcfd; }
         </div>
       </div>
       <div class="tabs-bar">
-        <button class="tab-btn ${tab === 'pengaturan' ? 'active' : ''}" data-t4="pengaturan">Mapel, TP, LM & Ekskul</button>
+        <button class="tab-btn ${tab === 'pengaturan' ? 'active' : ''}" data-t4="pengaturan">Mapel, Bobot & Kokurikuler</button>
         <button class="tab-btn ${tab === 'impor' ? 'active' : ''}" data-t4="impor">Impor Excel / Word / PDF</button>
-        <button class="tab-btn ${tab === 'formatif' ? 'active' : ''}" data-t4="formatif">Asesmen Formatif (Deskripsi)</button>
-        <button class="tab-btn ${tab === 'sumatif' ? 'active' : ''}" data-t4="sumatif">Asesmen Sumatif (Nilai)</button>
+        <button class="tab-btn ${tab === 'formatif' ? 'active' : ''}" data-t4="formatif">Formatif (Deskripsi)</button>
+        <button class="tab-btn ${tab === 'sumatif' ? 'active' : ''}" data-t4="sumatif">Sumatif (SLM, STS & SAS)</button>
+        <button class="tab-btn ${tab === 'katrol' ? 'active' : ''}" data-t4="katrol">Katrol Nilai</button>
+        ${state.raport.kokurikulerEnabled ? `<button class="tab-btn ${tab === 'kokurikuler' ? 'active' : ''}" data-t4="kokurikuler">Kokurikuler</button>` : ''}
         <button class="tab-btn ${tab === 'ekskul' ? 'active' : ''}" data-t4="ekskul">Ekskul, Catatan & Absensi</button>
-        <button class="tab-btn ${tab === 'cetak' ? 'active' : ''}" data-t4="cetak">Leger & Cetak Dokumen</button>
+        <button class="tab-btn ${tab === 'cetak' ? 'active' : ''}" data-t4="cetak">Leger & Cetak Rapor</button>
       </div>
       <div id="sub4Body"></div>
     `;
@@ -2794,6 +3161,8 @@ table.data-table tr:hover td { background: #fafcfd; }
     else if (tab === 'impor') renderSub4Impor(body);
     else if (tab === 'formatif') renderSub4Formatif(body);
     else if (tab === 'sumatif') renderSub4Sumatif(body);
+    else if (tab === 'katrol') renderSub4Katrol(body);
+    else if (tab === 'kokurikuler' && state.raport.kokurikulerEnabled) renderSub4Kokurikuler(body);
     else if (tab === 'ekskul') renderSub4Ekskul(body);
     else renderSub4Cetak(body);
   }
@@ -2812,8 +3181,9 @@ table.data-table tr:hover td { background: #fafcfd; }
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;border:1.5px solid ${selMapel && selMapel.id === m.id ? 'var(--primary-2)' : 'var(--border)'};background:${selMapel && selMapel.id === m.id ? 'var(--primary-soft)' : '#fff'};">
                 <button style="text-align:left;flex:1;" data-pick-mapel="${m.id}">
                   <strong>${i + 1}. ${esc(m.nama)}</strong>
-                  <div style="font-size:11.5px;color:var(--text-3);">${m.tps.length} TP · ${m.lms.length} Lingkup Materi ${m.isMulok ? '· Muatan Lokal' : ''}</div>
+                  <div style="font-size:11.5px;color:var(--text-3);">${m.tps.length} TP · ${m.lms.length} LM · KKTP ${m.kktp || 75} ${m.isMulok ? '· Mulok' : ''}</div>
                 </button>
+                <button type="button" class="badge ${m.isTahfidz ? 'b-emerald' : 'b-teal'}" style="cursor:pointer;border:none;" data-toggle-tahfidz="${m.id}" title="Klik untuk ganti kategori Leger">${m.isTahfidz ? 'Tahfidz ⇄' : 'Umum ⇄'}</button>
                 <button class="btn btn-outline btn-xs" style="color:var(--rose);" data-del-mapel="${m.id}">Hapus</button>
               </div>
             `).join('')}
@@ -2862,6 +3232,44 @@ table.data-table tr:hover td { background: #fafcfd; }
         </div>
       </div>
 
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Bobot Penilaian Sumatif (SLM, STS & SAS)</div>
+              <div class="card-sub">Total bobot harus 100%. Komponen yang kosong otomatis diabaikan secara proporsional.</div>
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Bobot SLM (%)</label><input type="number" class="input" id="wSlmInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.slm != null) ? state.raport.weights.slm : 50}"></div>
+            <div class="field"><label>Bobot STS (%)</label><input type="number" class="input" id="wStsInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.sts != null) ? state.raport.weights.sts : 25}"></div>
+            <div class="field"><label>Bobot SAS (%)</label><input type="number" class="input" id="wSasInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.sas != null) ? state.raport.weights.sas : 25}"></div>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveWeights">Simpan Bobot</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Kokurikuler Opsional (P5 / Program Sekolah)</div>
+              <div class="card-sub">Nyalakan jika rapor menyertakan bagian Kokurikuler; matikan jika tidak digunakan</div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="chkKokuEnabled" ${state.raport.kokurikulerEnabled ? 'checked' : ''} style="width:18px;height:18px;"> Aktif
+            </label>
+          </div>
+          <div class="field">
+            <label>Gaya Input Kokurikuler</label>
+            <select class="input" id="selKokuStyle">
+              <option value="p5" ${(state.raport.kokurikulerStyle || 'p5') === 'p5' ? 'selected' : ''}>Mode P5 (Tema + Skala BB / MB / BSH / SAB)</option>
+              <option value="naratif" ${state.raport.kokurikulerStyle === 'naratif' ? 'selected' : ''}>Mode Naratif Ringkas (Tema + Deskripsi Capaian)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <div class="card-title">Daftar Program Ekstrakurikuler Sekolah</div>
@@ -2882,14 +3290,36 @@ table.data-table tr:hover td { background: #fafcfd; }
     `;
 
     el.querySelectorAll('[data-pick-mapel]').forEach(b => b.addEventListener('click', () => { ui.selectedMapelId = b.dataset.pickMapel; renderSub4Pengaturan(el); }));
+    el.querySelectorAll('[data-toggle-tahfidz]').forEach(b => b.addEventListener('click', () => {
+      const m = state.raport.subjects.find(x => x.id === b.dataset.toggleTahfidz);
+      if (m) { m.isTahfidz = !m.isTahfidz; saveState(); renderSub4Pengaturan(el); toast(`${m.nama} dipindah ke Leger ${m.isTahfidz ? 'Tahfidz' : 'Mapel Umum'}.`); }
+    }));
     el.querySelectorAll('[data-del-mapel]').forEach(b => b.addEventListener('click', () => {
       state.raport.subjects = state.raport.subjects.filter(x => x.id !== b.dataset.delMapel);
       saveState(); renderSub4Pengaturan(el); toast('Mata pelajaran dihapus.');
     }));
+    document.getElementById('btnSaveWeights').addEventListener('click', () => {
+      const slm = Number(document.getElementById('wSlmInp').value) || 0;
+      const sts = Number(document.getElementById('wStsInp').value) || 0;
+      const sas = Number(document.getElementById('wSasInp').value) || 0;
+      if (slm + sts + sas !== 100) { toast(`Total bobot ${slm + sts + sas}%, harus tepat 100%!`, 'err'); return; }
+      state.raport.weights = { slm, sts, sas };
+      saveState(); toast('Rumus bobot SLM/STS/SAS tersimpan!');
+    });
+    document.getElementById('chkKokuEnabled').addEventListener('change', (e) => {
+      state.raport.kokurikulerEnabled = e.target.checked;
+      saveState(); render(); toast(e.target.checked ? 'Fitur Kokurikuler diaktifkan.' : 'Fitur Kokurikuler dinonaktifkan.');
+    });
+    document.getElementById('selKokuStyle').addEventListener('change', (e) => {
+      state.raport.kokurikulerStyle = e.target.value;
+      saveState(); toast('Gaya input Kokurikuler diperbarui.');
+    });
     document.getElementById('btnAddMapel').addEventListener('click', () => {
       openModal('Tambah Mata Pelajaran', `
         <form id="mapelForm" class="form-grid">
           <div class="field full"><label>Nama Mata Pelajaran</label><input class="input" name="nama" required placeholder="Contoh: Seni Rupa / Bahasa Inggris / Tahfidz"></div>
+          <div class="field"><label>Kategori Leger</label><select class="input" name="isTahfidz"><option value="0">Mapel Umum / Akademik</option><option value="1">Tahfidz / Program Al-Qur'an</option></select></div>
+          <div class="field"><label>KKTP Minimal</label><input type="number" class="input" name="kktp" value="75" min="50" max="100"></div>
           <div class="field full"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" name="isMulok"> Termasuk Muatan Lokal</label></div>
         </form>
       `, '<button class="btn btn-outline" id="mCloseDef">Batal</button><button class="btn btn-primary" id="saveMapelBtn">Simpan</button>');
@@ -2897,7 +3327,7 @@ table.data-table tr:hover td { background: #fafcfd; }
         const f = document.getElementById('mapelForm');
         if (!f.reportValidity()) return;
         const fd = new FormData(f);
-        const nm = { id: uid('m'), nama: String(fd.get('nama')).trim(), isMulok: Boolean(fd.get('isMulok')), tps: ['memahami materi dasar sesuai tujuan pembelajaran'], lms: ['Lingkup Materi 1'] };
+        const nm = { id: uid('m'), nama: String(fd.get('nama')).trim(), isMulok: Boolean(fd.get('isMulok')), isTahfidz: fd.get('isTahfidz') === '1', kktp: Number(fd.get('kktp')) || 75, tps: ['memahami materi dasar sesuai tujuan pembelajaran'], lms: ['Lingkup Materi 1'] };
         state.raport.subjects.push(nm);
         ui.selectedMapelId = nm.id;
         saveState(); closeModal(); renderSub4Pengaturan(el); toast('Mata pelajaran ditambahkan!');
@@ -3177,7 +3607,7 @@ table.data-table tr:hover td { background: #fafcfd; }
               ${state.raport.subjects.map(m => `<option value="${m.id}" ${m.id === mapel.id ? 'selected' : ''}>${esc(m.nama)}</option>`).join('')}
             </select>
           </div>
-          <span class="badge b-indigo">Rumus IKM: 50% SLM : 50% SAS (atau 100% SLM jika SAS kosong)</span>
+          <span class="badge b-indigo">Bobot: ${(state.raport.weights || {}).slm ?? 50}% SLM · ${(state.raport.weights || {}).sts ?? 25}% STS · ${(state.raport.weights || {}).sas ?? 25}% SAS</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -3187,27 +3617,31 @@ table.data-table tr:hover td { background: #fafcfd; }
                 <th>Nama Siswa</th>
                 ${mapel.lms.map((lm, i) => `<th class="center" title="${esc(lm)}">LM ${i + 1}</th>`).join('')}
                 <th class="center" style="background:#e6f4f5;">NA SLM</th>
+                <th class="center" style="background:#fef3c7;">STS</th>
                 <th class="center">SAS Non-Tes</th>
                 <th class="center">SAS Tes</th>
                 <th class="center" style="background:#e0e7ff;">NA SAS</th>
+                <th class="center">Nilai Murni</th>
                 <th class="center" style="background:#0f4c5c;color:#fff;">Nilai Rapor</th>
               </tr>
             </thead>
             <tbody>
               ${sts.length ? sts.map(s => {
-                const rec = state.raport.sumatif[mapel.id][s.id] || { lm: [], nonTes: '', tes: '' };
+                const rec = state.raport.sumatif[mapel.id][s.id] || { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
                 const calc = calcSumatifScores(mapel.id, s.id);
                 return `<tr>
                   <td>${esc(s.no)}</td>
                   <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
                   ${mapel.lms.map((_, i) => `<td class="center"><input type="number" min="0" max="100" class="score-input" data-sum-lm="${s.id}:${i}" value="${rec.lm && rec.lm[i] != null ? rec.lm[i] : ''}"></td>`).join('')}
                   <td class="center" style="font-weight:700;background:#f0fdfa;">${calc.naSlm !== null ? calc.naSlm : '-'}</td>
+                  <td class="center" style="background:#fffbeb;"><input type="number" min="0" max="100" class="score-input" data-sum-sas="${s.id}:sts" value="${rec.sts !== '' && rec.sts != null ? rec.sts : ''}"></td>
                   <td class="center"><input type="number" min="0" max="100" class="score-input" data-sum-sas="${s.id}:nonTes" value="${rec.nonTes !== '' && rec.nonTes != null ? rec.nonTes : ''}"></td>
                   <td class="center"><input type="number" min="0" max="100" class="score-input" data-sum-sas="${s.id}:tes" value="${rec.tes !== '' && rec.tes != null ? rec.tes : ''}"></td>
                   <td class="center" style="font-weight:700;background:#eef2ff;">${calc.naSas !== null ? calc.naSas : '-'}</td>
-                  <td class="center" style="font-weight:800;font-size:14px;color:var(--primary);">${calc.naRapor !== null ? calc.naRapor : '-'}</td>
+                  <td class="center" style="font-weight:700;color:var(--text-2);">${calc.naMurni !== null ? calc.naMurni : '-'}</td>
+                  <td class="center" style="font-weight:800;font-size:14px;color:var(--primary);">${calc.naRapor !== null ? calc.naRapor : '-'}${calc.isKatroled ? ' <span title="Hasil Katrol" style="color:#d97706;font-size:11px;">★</span>' : ''}</td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="8" class="center">Belum ada siswa aktif di Sub 1.</td></tr>'}
+              }).join('') : '<tr><td colspan="10" class="center">Belum ada siswa aktif di Sub 1.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -3227,6 +3661,192 @@ table.data-table tr:hover td { background: #fafcfd; }
       state.raport.sumatif[mapel.id][sid][key] = inp.value === '' ? '' : Math.min(100, Math.max(0, Number(inp.value)));
       saveState(); renderSub4Sumatif(el);
     }));
+  }
+
+
+  function renderSub4Katrol(el) {
+    const mapel = state.raport.subjects.find(m => m.id === ui.selectedMapelId) || state.raport.subjects[0];
+    const sts = activeStudents();
+    if (!mapel) { el.innerHTML = '<div class="card">Tambahkan mapel terlebih dahulu di tab Pengaturan.</div>'; return; }
+    const kktp = Number(mapel.kktp) || 75;
+    const method = ui.katrolMethod || 'linear';
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Katrol Nilai Aman (Nilai Asli Tetap Tersimpan)</div>
+            <div class="card-sub">Simulasikan hasil katrol sebelum diterapkan. Nilai murni tidak akan hilang dan bisa di-reset kapan saja.</div>
+          </div>
+          <select class="input" id="katMapelSel" style="max-width:270px;">
+            ${state.raport.subjects.map(m => `<option value="${m.id}" ${m.id === mapel.id ? 'selected' : ''}>[${m.isTahfidz ? 'Tahfidz' : 'Umum'}] ${esc(m.nama)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Pilih Metode Katrol</label>
+            <select class="input" id="katMethodSel">
+              <option value="linear" ${method === 'linear' ? 'selected' : ''}>1. Katrol Linear Proporsional (Min–Max)</option>
+              <option value="kktp" ${method === 'kktp' ? 'selected' : ''}>2. Katrol Batas KKTP (Safety Net)</option>
+              <option value="plus" ${method === 'plus' ? 'selected' : ''}>3. Tambah Poin Tetap (+Bonus, Maks 100)</option>
+              <option value="curve" ${method === 'curve' ? 'selected' : ''}>4. Katrol Kurva Halus (Akar / Berjenjang)</option>
+            </select>
+          </div>
+          ${method === 'linear' ? `
+            <div class="field"><label>Target Minimal</label><input type="number" class="input kat-inp" id="kpMin" value="${kktp}" min="50" max="95"></div>
+            <div class="field"><label>Target Maksimal</label><input type="number" class="input kat-inp" id="kpMax" value="97" min="70" max="100"></div>
+          ` : method === 'kktp' ? `
+            <div class="field"><label>Batas Minimal KKTP</label><input type="number" class="input kat-inp" id="kpKktp" value="${kktp}" min="50" max="95"></div>
+            <div class="field"></div>
+          ` : method === 'plus' ? `
+            <div class="field"><label>Tambah Poin (+)</label><input type="number" class="input kat-inp" id="kpBonus" value="5" min="1" max="30"></div>
+            <div class="field"></div>
+          ` : `
+            <div class="field"><label>Kekuatan Kurva (0.2 Halus – 0.8 Kuat)</label><input type="number" class="input kat-inp" id="kpCurve" value="0.45" min="0.1" max="0.9" step="0.05"></div>
+            <div class="field"></div>
+          `}
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnApplyKatOne">Terapkan ke Mapel Ini</button>
+          <button type="button" class="btn btn-indigo btn-sm" id="btnApplyKatAll">Terapkan ke Semua Mapel</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnResetKatOne" style="color:var(--rose);">Kembalikan Nilai Asli Mapel Ini</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th><th>Nama Siswa</th>
+                <th class="center">Nilai Murni (Asli)</th>
+                <th class="center">Nilai Rapor Aktif</th>
+                <th class="center" style="background:#fef3c7;">Simulasi Katrol</th>
+                <th class="center">Selisih</th>
+              </tr>
+            </thead>
+            <tbody id="katPrevTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    function readParams() {
+      return {
+        minTarget: document.getElementById('kpMin') ? document.getElementById('kpMin').value : kktp,
+        maxTarget: document.getElementById('kpMax') ? document.getElementById('kpMax').value : 97,
+        kktpTarget: document.getElementById('kpKktp') ? document.getElementById('kpKktp').value : kktp,
+        bonus: document.getElementById('kpBonus') ? document.getElementById('kpBonus').value : 5,
+        strength: document.getElementById('kpCurve') ? document.getElementById('kpCurve').value : 0.45
+      };
+    }
+
+    function refreshPreview() {
+      const sim = computeKatrolPreview(mapel.id, ui.katrolMethod || 'linear', readParams());
+      const tb = document.getElementById('katPrevTbody');
+      tb.innerHTML = sts.map(s => {
+        const c = calcSumatifScores(mapel.id, s.id);
+        const sv = sim[s.id];
+        const diff = (sv !== null && c.naMurni !== null) ? (sv - c.naMurni) : 0;
+        return `<tr>
+          <td>${esc(s.no)}</td>
+          <td><strong>${esc(s.nama)}</strong></td>
+          <td class="center">${c.naMurni !== null ? c.naMurni : '-'}</td>
+          <td class="center" style="font-weight:700;color:var(--primary);">${c.naRapor !== null ? c.naRapor : '-'}${c.isKatroled ? ' ★' : ''}</td>
+          <td class="center" style="font-weight:800;background:#fffbeb;color:#b45309;">${sv !== null ? sv : '-'}</td>
+          <td class="center" style="font-weight:700;color:${diff > 0 ? '#059669' : diff < 0 ? '#e11d48' : '#64748b'};">${diff > 0 ? '+' + diff : diff}</td>
+        </tr>`;
+      }).join('');
+    }
+    refreshPreview();
+
+    document.getElementById('katMapelSel').addEventListener('change', (e) => { ui.selectedMapelId = e.target.value; renderSub4Katrol(el); });
+    document.getElementById('katMethodSel').addEventListener('change', (e) => { ui.katrolMethod = e.target.value; renderSub4Katrol(el); });
+    el.querySelectorAll('.kat-inp').forEach(i => i.addEventListener('input', refreshPreview));
+    document.getElementById('btnApplyKatOne').addEventListener('click', () => {
+      const sim = computeKatrolPreview(mapel.id, ui.katrolMethod || 'linear', readParams());
+      if (!state.raport.sumatif[mapel.id]) state.raport.sumatif[mapel.id] = {};
+      Object.keys(sim).forEach(sid => {
+        if (sim[sid] === null) return;
+        if (!state.raport.sumatif[mapel.id][sid]) state.raport.sumatif[mapel.id][sid] = { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
+        state.raport.sumatif[mapel.id][sid].katrol = sim[sid];
+      });
+      saveState(); refreshPreview(); toast(`Katrol diterapkan ke ${mapel.nama}! Nilai asli tetap aman.`);
+    });
+    document.getElementById('btnApplyKatAll').addEventListener('click', () => {
+      const params = readParams();
+      state.raport.subjects.forEach(m => {
+        const sim = computeKatrolPreview(m.id, ui.katrolMethod || 'linear', params);
+        if (!state.raport.sumatif[m.id]) state.raport.sumatif[m.id] = {};
+        Object.keys(sim).forEach(sid => {
+          if (sim[sid] === null) return;
+          if (!state.raport.sumatif[m.id][sid]) state.raport.sumatif[m.id][sid] = { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
+          state.raport.sumatif[m.id][sid].katrol = sim[sid];
+        });
+      });
+      saveState(); refreshPreview(); toast('Katrol diterapkan ke seluruh mata pelajaran!');
+    });
+    document.getElementById('btnResetKatOne').addEventListener('click', () => {
+      if (state.raport.sumatif[mapel.id]) {
+        Object.values(state.raport.sumatif[mapel.id]).forEach(r => { r.katrol = null; });
+      }
+      saveState(); refreshPreview(); toast('Nilai dikembalikan ke Nilai Murni (Asli).');
+    });
+  }
+
+  function renderSub4Kokurikuler(el) {
+    const sts = activeStudents();
+    const style = state.raport.kokurikulerStyle || 'p5';
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Penilaian Kokurikuler (${style === 'p5' ? 'Mode P5 · BB / MB / BSH / SAB' : 'Mode Naratif Ringkas'})</div>
+            <div class="card-sub">Bagian ini otomatis masuk ke cetakan Rapor IKM selama Kokurikuler aktif di Pengaturan</div>
+          </div>
+          <button type="button" class="btn btn-indigo btn-sm" id="btnFillKokuTemplate">Isi Template ke Siswa Kosong</button>
+        </div>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="field"><label>Tema / Nama Projek Kokurikuler</label><input class="input" id="kokuTemaInp" value="${esc(state.raport.kokuTema || '')}" placeholder="Contoh: Gaya Hidup Berkelanjutan"></div>
+          <div class="field"><label>Dimensi / Fokus Penguatan</label><input class="input" id="kokuDimInp" value="${esc(state.raport.kokuDimensi || '')}" placeholder="Contoh: Gotong Royong, Mandiri"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${sts.map(s => {
+            const k = (state.raport.kokurikuler && state.raport.kokurikuler[s.id]) || { skala: 'BSH', desc: '' };
+            return `
+              <div style="display:grid;grid-template-columns:${style === 'p5' ? '190px 100px 1fr' : '190px 1fr'};gap:8px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);">
+                <strong>${esc(s.no)}. ${esc(s.nama)}</strong>
+                ${style === 'p5' ? `
+                  <select class="input" data-koku-skala="${s.id}" style="padding:6px 8px;font-weight:700;">
+                    ${['BB','MB','BSH','SAB'].map(opt => `<option value="${opt}" ${k.skala === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                  </select>
+                ` : ''}
+                <input class="input" data-koku-desc="${s.id}" value="${esc(k.desc)}" placeholder="Deskripsi perkembangan kokurikuler..." style="padding:6px 10px;font-size:12.5px;">
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('kokuTemaInp').addEventListener('input', (e) => { state.raport.kokuTema = e.target.value; saveState(); });
+    document.getElementById('kokuDimInp').addEventListener('input', (e) => { state.raport.kokuDimensi = e.target.value; saveState(); });
+    el.querySelectorAll('[data-koku-skala]').forEach(sel => sel.addEventListener('change', () => {
+      if (!state.raport.kokurikuler[sel.dataset.kokuSkala]) state.raport.kokurikuler[sel.dataset.kokuSkala] = { skala: 'BSH', desc: '' };
+      state.raport.kokurikuler[sel.dataset.kokuSkala].skala = sel.value; saveState();
+    }));
+    el.querySelectorAll('[data-koku-desc]').forEach(inp => inp.addEventListener('input', () => {
+      if (!state.raport.kokurikuler[inp.dataset.kokuDesc]) state.raport.kokurikuler[inp.dataset.kokuDesc] = { skala: 'BSH', desc: '' };
+      state.raport.kokurikuler[inp.dataset.kokuDesc].desc = inp.value; saveState();
+    }));
+    document.getElementById('btnFillKokuTemplate').addEventListener('click', () => {
+      const tema = state.raport.kokuTema || 'kegiatan kokurikuler sekolah';
+      sts.forEach(s => {
+        if (!state.raport.kokurikuler[s.id] || !state.raport.kokurikuler[s.id].desc) {
+          state.raport.kokurikuler[s.id] = { skala: 'BSH', desc: `${s.panggilan || s.nama} berpartisipasi aktif dan menunjukkan kerja sama yang baik dalam ${tema}.` };
+        }
+      });
+      saveState(); renderSub4Kokurikuler(el); toast('Template kokurikuler diisi ke siswa kosong!');
+    });
   }
 
   function renderSub4Ekskul(el) {
@@ -3330,45 +3950,86 @@ table.data-table tr:hover td { background: #fafcfd; }
     const sts = activeStudents();
     if (!sts.find(s => s.id === ui.selectedStudentPrintId) && sts.length) ui.selectedStudentPrintId = sts[0].id;
     const st = getStudentById(ui.selectedStudentPrintId) || sts[0];
+    if (!Array.isArray(ui.batchPrintIds) || ui.batchPrintIds.length === 0) {
+      ui.batchPrintIds = sts.map(s => s.id);
+    }
+
+    const lg = ui.legerGroup || 'umum';
+    const legerSubs = lg === 'gabungan'
+      ? state.raport.subjects
+      : state.raport.subjects.filter(m => lg === 'tahfidz' ? Boolean(m.isTahfidz) : !m.isTahfidz);
 
     el.innerHTML = `
       <div class="card no-print">
         <div class="card-head">
           <div>
-            <div class="card-title">Leger Nilai Akhir (NA)</div>
-            <div class="card-sub">Rekap otomatis seluruh mata pelajaran — siap ekspor Excel</div>
+            <div class="card-title">Leger Nilai Akhir (Terpisah Mapel Umum & Tahfidz)</div>
+            <div class="card-sub">Rekap otomatis SLM, STS & SAS — pilih tab Mapel Umum atau Tahfidz</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-emerald btn-sm" id="btnExpLegerXls">${ICONS.download} Ekspor Leger Excel (.xls)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="chkLegerDetail" ${ui.legerShowDetail ? 'checked' : ''}> Detail STS/SAS
+            </label>
+            <button class="btn btn-emerald btn-sm" id="btnExpLegerXls">${ICONS.download} Ekspor Excel (.xls)</button>
             <button class="btn btn-outline btn-sm" id="btnExpLegerCsv">${ICONS.download} CSV</button>
           </div>
         </div>
+        <div class="chip-bar" style="margin-bottom:12px;">
+          <button type="button" class="chip-btn ${lg === 'umum' ? 'active' : ''}" data-lg="umum">Leger Mapel Umum</button>
+          <button type="button" class="chip-btn ${lg === 'tahfidz' ? 'active' : ''}" data-lg="tahfidz">Leger Tahfidz</button>
+          <button type="button" class="chip-btn ${lg === 'gabungan' ? 'active' : ''}" data-lg="gabungan">Leger Gabungan</button>
+        </div>
         <div class="table-wrap">
+          ${legerSubs.length ? `
           <table class="data-table">
             <thead>
               <tr>
                 <th>No</th><th>Nama Siswa</th>
-                ${state.raport.subjects.map((m, i) => `<th class="center" title="${esc(m.nama)}">M${i + 1}</th>`).join('')}
+                ${legerSubs.map(m => `<th class="center" style="background:${m.isTahfidz ? '#d1fae5' : '#e6f4f5'};" title="${esc(m.nama)}">${esc(m.nama.slice(0, 14))}</th>`).join('')}
+                <th class="center">Jumlah</th>
                 <th class="center">Rata-rata</th>
                 <th class="center">S/I/A</th>
               </tr>
             </thead>
             <tbody>
               ${sts.map(s => {
-                const vals = state.raport.subjects.map(m => calcSumatifScores(m.id, s.id).naRapor);
-                const valid = vals.filter(v => v !== null);
-                const avg = valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : '-';
+                const calcs = legerSubs.map(m => calcSumatifScores(m.id, s.id));
+                const valid = calcs.map(c => c.naRapor).filter(v => v !== null);
+                const sum = valid.reduce((a, b) => a + b, 0);
+                const avg = valid.length ? (sum / valid.length).toFixed(1) : '-';
                 const att = getStudentAttendanceSummary(s.id);
                 return `<tr>
                   <td>${esc(s.no)}</td>
                   <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
-                  ${vals.map(v => `<td class="center">${v !== null ? v : '-'}</td>`).join('')}
+                  ${calcs.map(c => `<td class="center"><strong>${c.naRapor !== null ? c.naRapor : '-'}</strong>${ui.legerShowDetail ? `<div style="font-size:10px;color:var(--text-3);">STS:${c.naSts ?? '-'} SAS:${c.naSas ?? '-'}</div>` : ''}</td>`).join('')}
+                  <td class="center">${valid.length ? sum : '-'}</td>
                   <td class="center"><strong>${avg}</strong></td>
                   <td class="center">${att.S}/${att.I}/${att.A}</td>
                 </tr>`;
               }).join('')}
             </tbody>
-          </table>
+          </table>` : '<div style="padding:18px;text-align:center;color:var(--text-3);font-size:13px;">Belum ada mapel pada kategori ini. Atur kategori Mapel Umum / Tahfidz di tab Pengaturan.</div>'}
+        </div>
+      </div>
+
+      <div class="card no-print" style="border-color:#fde68a;background:#fffbeb;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Download Rapor Akumulasi (Massal Sekaligus)</div>
+            <div class="card-sub">Centang siswa yang ingin digabung menjadi 1 dokumen siap cetak (otomatis pindah halaman per siswa)</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-xs" id="btnToggleAllBatch">Pilih / Batal Semua</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPrintBatch">${ICONS.print} Cetak / PDF Akumulasi</button>
+            <button type="button" class="btn btn-indigo btn-sm" id="btnWordBatch">${ICONS.download} Word Akumulasi (.doc)</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${sts.map(s => `
+            <label style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" data-batch-st="${s.id}" ${ui.batchPrintIds.includes(s.id) ? 'checked' : ''}> ${esc(s.no)}. ${esc(s.nama)}
+            </label>
+          `).join('')}
         </div>
       </div>
 
@@ -3386,8 +4047,8 @@ table.data-table tr:hover td { background: #fafcfd; }
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btnPrintDoc">${ICONS.print} Cetak / Simpan PDF</button>
-            <button class="btn btn-indigo btn-sm" id="btnExportWord">${ICONS.download} Ekspor Word (.doc)</button>
+            <button class="btn btn-primary btn-sm" id="btnPrintDoc">${ICONS.print} Cetak / PDF Satuan</button>
+            <button class="btn btn-indigo btn-sm" id="btnExportWord">${ICONS.download} Word Satuan (.doc)</button>
           </div>
         </div>
         <div id="printableDocArea">
@@ -3396,39 +4057,79 @@ table.data-table tr:hover td { background: #fafcfd; }
       </div>
     `;
 
+    el.querySelectorAll('[data-lg]').forEach(b => b.addEventListener('click', () => { ui.legerGroup = b.dataset.lg; renderSub4Cetak(el); }));
+    document.getElementById('chkLegerDetail').addEventListener('change', (e) => { ui.legerShowDetail = e.target.checked; renderSub4Cetak(el); });
     document.getElementById('btnExpLegerXls').addEventListener('click', () => exportLeger('xls'));
     document.getElementById('btnExpLegerCsv').addEventListener('click', () => exportLeger('csv'));
+
+    el.querySelectorAll('[data-batch-st]').forEach(ck => ck.addEventListener('change', () => {
+      const id = ck.dataset.batchSt;
+      if (ck.checked) { if (!ui.batchPrintIds.includes(id)) ui.batchPrintIds.push(id); }
+      else { ui.batchPrintIds = ui.batchPrintIds.filter(x => x !== id); }
+    }));
+    document.getElementById('btnToggleAllBatch').addEventListener('click', () => {
+      ui.batchPrintIds = ui.batchPrintIds.length === sts.length ? [] : sts.map(s => s.id);
+      renderSub4Cetak(el);
+    });
+    document.getElementById('btnPrintBatch').addEventListener('click', () => {
+      const picked = sts.filter(s => ui.batchPrintIds.includes(s.id));
+      if (!picked.length) { toast('Centang minimal 1 siswa untuk cetak akumulasi.', 'err'); return; }
+      const area = document.getElementById('printableDocArea');
+      const prevHtml = area.innerHTML;
+      area.innerHTML = picked.map(s => `<div class="doc-page-break">${buildPrintableDocumentHtml(s, ui.selectedDocType)}</div>`).join('');
+      window.print();
+      setTimeout(() => { area.innerHTML = prevHtml; }, 500);
+    });
+    document.getElementById('btnWordBatch').addEventListener('click', () => {
+      const picked = sts.filter(s => ui.batchPrintIds.includes(s.id));
+      if (!picked.length) { toast('Centang minimal 1 siswa untuk unduh Word akumulasi.', 'err'); return; }
+      const bodyHtml = picked.map((s, idx) => (idx > 0 ? '<br clear="all" style="page-break-before:always" />' : '') + buildPrintableDocumentHtml(s, ui.selectedDocType)).join('');
+      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;}h2,h3{text-align:center;}</style></head><body>${bodyHtml}</body></html>`;
+      downloadFile(`${ui.selectedDocType}_AKUMULASI_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}.doc`, docContent, 'application/msword');
+      toast(`Word Akumulasi (${picked.length} siswa) berhasil diunduh!`);
+    });
+
     const ps = document.getElementById('printStudentSel');
     if (ps) ps.addEventListener('change', (e) => { ui.selectedStudentPrintId = e.target.value; renderSub4Cetak(el); });
     document.getElementById('printDocTypeSel').addEventListener('change', (e) => { ui.selectedDocType = e.target.value; renderSub4Cetak(el); });
     document.getElementById('btnPrintDoc').addEventListener('click', () => window.print());
     document.getElementById('btnExportWord').addEventListener('click', () => {
       if (!st) return;
-      const html = document.getElementById('printableDocArea').innerHTML;
-      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;}h2,h3{text-align:center;}</style></head><body>${html}</body></html>`;
+      const htmlDoc = document.getElementById('printableDocArea').innerHTML;
+      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;}h2,h3{text-align:center;}</style></head><body>${htmlDoc}</body></html>`;
       downloadFile(`${ui.selectedDocType}_${st.nama.replace(/\s+/g, '_')}.doc`, docContent, 'application/msword');
-      toast('Dokumen Word (.doc) berhasil diunduh!');
+      toast('Dokumen Word satuan (.doc) berhasil diunduh!');
     });
   }
 
   function exportLeger(fmt) {
     const sts = activeStudents();
-    const headers = ['No', 'NIS', 'NISN', 'Nama Siswa', ...state.raport.subjects.map(m => m.nama), 'Rata-rata', 'S', 'I', 'A'];
-    const rows = sts.map(s => {
-      const vals = state.raport.subjects.map(m => calcSumatifScores(m.id, s.id).naRapor);
-      const valid = vals.filter(v => v !== null);
-      const avg = valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : '';
-      const att = getStudentAttendanceSummary(s.id);
-      return [s.no, s.nis, s.nisn, s.nama, ...vals.map(v => v ?? ''), avg, att.S, att.I, att.A];
-    });
-    if (fmt === 'csv') {
-      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(`Leger_Nilai_${state.school.kelas.replace(/\s+/g, '_')}.csv`, csv, 'text/csv;charset=utf-8;');
-    } else {
-      const tbl = `<html><head><meta charset="utf-8"></head><body><h3>LEGER NILAI AKHIR - ${esc(state.school.namaSekolah)} (${esc(state.school.kelas)})</h3><table border="1"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
-      downloadFile(`Leger_Nilai_${state.school.kelas.replace(/\s+/g, '_')}.xls`, tbl, 'application/vnd.ms-excel');
+    const umumSubs = state.raport.subjects.filter(m => !m.isTahfidz);
+    const tahfidzSubs = state.raport.subjects.filter(m => m.isTahfidz);
+    function buildTable(title, subs) {
+      const headers = ['No', 'NIS', 'NISN', 'Nama Siswa', ...subs.map(m => m.nama), 'Jumlah', 'Rata-rata', 'S', 'I', 'A'];
+      const rows = sts.map(s => {
+        const vals = subs.map(m => calcSumatifScores(m.id, s.id).naRapor);
+        const valid = vals.filter(v => v !== null);
+        const sum = valid.reduce((a, b) => a + b, 0);
+        const avg = valid.length ? (sum / valid.length).toFixed(1) : '';
+        const att = getStudentAttendanceSummary(s.id);
+        return [s.no, s.nis, s.nisn, s.nama, ...vals.map(v => v ?? ''), valid.length ? sum : '', avg, att.S, att.I, att.A];
+      });
+      return { title, headers, rows };
     }
-    toast(`Leger nilai (.${fmt}) berhasil diunduh!`);
+    const tUmum = buildTable('LEGER MAPEL UMUM - ' + state.school.namaSekolah + ' (' + state.school.kelas + ')', umumSubs);
+    const tTahfidz = buildTable('LEGER TAHFIDZ - ' + state.school.namaSekolah + ' (' + state.school.kelas + ')', tahfidzSubs);
+    if (fmt === 'csv') {
+      const activeT = ui.legerGroup === 'tahfidz' ? tTahfidz : tUmum;
+      const csv = '\uFEFF' + [activeT.headers, ...activeT.rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(`Leger_${ui.legerGroup}_${state.school.kelas.replace(/\s+/g, '_')}.csv`, csv, 'text/csv;charset=utf-8;');
+    } else {
+      const renderTbl = (t) => `<h3>${esc(t.title)}</h3><table border="1"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><br/>`;
+      const tbl = `<html><head><meta charset="utf-8"></head><body>${renderTbl(tUmum)}${tahfidzSubs.length ? renderTbl(tTahfidz) : ''}</body></html>`;
+      downloadFile(`Leger_Umum_Tahfidz_${state.school.kelas.replace(/\s+/g, '_')}.xls`, tbl, 'application/vnd.ms-excel');
+    }
+    toast(`Leger terpisah (.${fmt}) berhasil diunduh!`);
   }
 
   function buildPrintableDocumentHtml(st, type) {
@@ -3470,7 +4171,7 @@ table.data-table tr:hover td { background: #fafcfd; }
           <table class="doc-table">
             <thead><tr><th>Tanggal</th><th>Kelas yang Ditinggalkan</th><th>Sebab-sebab Keluar / Alasan</th><th>Tanda Tangan Kepala Sekolah & Orang Tua</th></tr></thead>
             <tbody>
-              <tr><td style="height:110px;"></td><td>${esc(sc.kelas)}</td><td></td><td>Kepala Sekolah,<br><br><br><strong>${esc(sc.kepsekNama)}</strong><br>NIP. ${esc(sc.kepsekNip)}</td></tr>
+              <tr><td style="height:110px;"></td><td>${esc(sc.kelas)}</td><td></td><td>Kepala Sekolah,<br><br><br><strong>${esc(sc.kepsekNama)}</strong><br>${esc(formatIdPrefix(sc.kepsekIdType, sc.kepsekNip))}</td></tr>
             </tbody>
           </table>
         </div>
@@ -3532,27 +4233,50 @@ table.data-table tr:hover td { background: #fafcfd; }
           </div>
         </div>
 
-        <table class="doc-table">
-          <thead>
-            <tr><th style="width:36px;">No</th><th style="width:200px;">Muatan Pelajaran</th><th style="width:68px;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr>
-          </thead>
-          <tbody>
-            ${state.raport.subjects.map((m, i) => {
-              const calc = calcSumatifScores(m.id, st.id);
-              const desc = buildFormatifDescription(m, st);
-              return `<tr>
-                <td class="center">${i + 1}</td>
-                <td>${esc(m.nama)}</td>
-                <td class="center"><strong>${calc.naRapor !== null ? calc.naRapor : '-'}</strong></td>
-                <td>
-                  ${desc.descTinggi ? `<div style="margin-bottom:4px;">${esc(desc.descTinggi)}</div>` : ''}
-                  ${desc.descRendah ? `<div>${esc(desc.descRendah)}</div>` : ''}
-                  ${!desc.descTinggi && !desc.descRendah ? '-' : ''}
-                </td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
+        ${(() => {
+          const umumSubs = state.raport.subjects.filter(m => !m.isTahfidz);
+          const tahfidzSubs = state.raport.subjects.filter(m => m.isTahfidz);
+          const rowFn = (m, i) => {
+            const calc = calcSumatifScores(m.id, st.id);
+            const desc = buildFormatifDescription(m, st);
+            return `<tr>
+              <td class="center">${i + 1}</td>
+              <td>${esc(m.nama)}</td>
+              <td class="center"><strong>${calc.naRapor !== null ? calc.naRapor : '-'}</strong></td>
+              <td>
+                ${desc.descTinggi ? `<div style="margin-bottom:4px;">${esc(desc.descTinggi)}</div>` : ''}
+                ${desc.descRendah ? `<div>${esc(desc.descRendah)}</div>` : ''}
+                ${!desc.descTinggi && !desc.descRendah ? '-' : ''}
+              </td>
+            </tr>`;
+          };
+          let out = `
+            <table class="doc-table">
+              <thead><tr><th style="width:36px;">No</th><th style="width:200px;">Muatan Pelajaran Umum</th><th style="width:68px;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
+              <tbody>${umumSubs.map(rowFn).join('')}</tbody>
+            </table>`;
+          if (tahfidzSubs.length) {
+            out += `
+              <table class="doc-table">
+                <thead><tr><th style="width:36px;">No</th><th style="width:200px;">Program Tahfidz / Al-Qur'an</th><th style="width:68px;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
+                <tbody>${tahfidzSubs.map(rowFn).join('')}</tbody>
+              </table>`;
+          }
+          if (state.raport.kokurikulerEnabled) {
+            const k = (state.raport.kokurikuler && state.raport.kokurikuler[st.id]) || { skala: 'BSH', desc: '-' };
+            const isP5 = (state.raport.kokurikulerStyle || 'p5') === 'p5';
+            out += `
+              <table class="doc-table">
+                <thead><tr><th style="width:236px;">Kokurikuler ${isP5 ? '(P5)' : ''}</th>${isP5 ? '<th style="width:68px;">Capaian</th>' : ''}<th>Deskripsi Perkembangan</th></tr></thead>
+                <tbody><tr>
+                  <td><strong>${esc(state.raport.kokuTema || '-')}</strong>${state.raport.kokuDimensi ? `<div style="font-size:11px;margin-top:2px;">${esc(state.raport.kokuDimensi)}</div>` : ''}</td>
+                  ${isP5 ? `<td class="center"><strong>${esc(k.skala)}</strong></td>` : ''}
+                  <td>${esc(k.desc || '-')}</td>
+                </tr></tbody>
+              </table>`;
+          }
+          return out;
+        })()}
 
         <table class="doc-table">
           <thead><tr><th style="width:36px;">No</th><th style="width:200px;">Ekstrakurikuler</th><th>Keterangan</th></tr></thead>
@@ -3591,13 +4315,13 @@ table.data-table tr:hover td { background: #fafcfd; }
           <div>
             <div>${esc(sc.tempatTanggalRapor || 'Tempat, Tanggal')}<br>Wali Kelas ${esc(sc.kelas)}</div>
             ${sc.ttdWaliDataUrl ? `<img src="${sc.ttdWaliDataUrl}" class="sig-img">` : '<div style="height:56px;"></div>'}
-            <div><strong>${esc(sc.waliNama || '........................')}</strong><br>NIP. ${esc(sc.waliNip || '-')}</div>
+            <div><strong>${esc(sc.waliNama || '........................')}</strong><br>${esc(formatIdPrefix(sc.waliIdType, sc.waliNip))}</div>
           </div>
         </div>
         <div class="doc-sign-center">
           <div>Mengetahui,<br>Kepala Sekolah</div>
           ${sc.ttdKepsekDataUrl ? `<img src="${sc.ttdKepsekDataUrl}" class="sig-img">` : '<div style="height:54px;"></div>'}
-          <div><strong>${esc(sc.kepsekNama || '........................')}</strong><br>NIP. ${esc(sc.kepsekNip || '-')}</div>
+          <div><strong>${esc(sc.kepsekNama || '........................')}</strong><br>${esc(formatIdPrefix(sc.kepsekIdType, sc.kepsekNip))}</div>
         </div>
       </div>
     `;
@@ -3622,7 +4346,7 @@ table.data-table tr:hover td { background: #fafcfd; }
       if (!parsed.school || !parsed.raport || !Array.isArray(parsed.students)) {
         throw new Error('Struktur file backup tidak sesuai.');
       }
-      state = parsed;
+      state = ensureStateDefaults(parsed);
       saveState(); render();
       toast('Data berhasil dipulihkan dari file backup!');
     } catch (err) {
@@ -3643,8 +4367,189 @@ table.data-table tr:hover td { background: #fafcfd; }
     else if (ui.page === 'sub2') renderSub2(root);
     else if (ui.page === 'sub3') renderSub3(root);
     else if (ui.page === 'sub4') renderSub4(root);
+    else if (ui.page === 'sub5') renderSub5(root);
   }
 
+  /* ==================== SUB 5: MEDIA PEMBELAJARAN INTERAKTIF ==================== */
+  function renderSub5(root) {
+    const mapelNames = [...state.raport.subjects.map(m => m.nama), 'Umum / Ice Breaking'];
+    const q = (ui.mediaSearch || '').toLowerCase();
+    let list = (state.mediaItems || []).slice();
+    if (ui.mediaSubject && ui.mediaSubject !== 'ALL') list = list.filter(m => m.mapel === ui.mediaSubject);
+    if (ui.mediaTypeFilter && ui.mediaTypeFilter !== 'all') list = list.filter(m => m.type === ui.mediaTypeFilter);
+    if (ui.mediaFavOnly) list = list.filter(m => m.favorite);
+    if (q) list = list.filter(m => ((m.title || '') + ' ' + (m.topik || '') + ' ' + (m.desc || '') + ' ' + (m.mapel || '')).toLowerCase().includes(q));
+
+    root.innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-title">Sub 5 · Media Pembelajaran Interaktif</div>
+          <div class="page-desc">Upload game HTML interaktif per Mapel, mainkan layar penuh di IFP kelas, atau buka Mode Siswa</div>
+        </div>
+        <div class="teacher-only" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-amber btn-sm" id="btnEnterStudentMode">Pratinjau Mode Siswa</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnToggleMediaForm">${ui.mediaFormOpen ? 'Tutup Form' : '+ Upload Game HTML / Link'}</button>
+        </div>
+      </div>
+
+      ${ui.mediaFormOpen ? `
+        <form class="card teacher-only" id="mediaUploadForm" style="border:1.5px solid var(--primary-2);">
+          <div class="card-head">
+            <div class="card-title">${ICONS.upload} Tambah Game Interaktif HTML atau Link Media</div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Judul Media / Game</label><input class="input" id="medTitleInp" required placeholder="Mis: Misi Detektif Pecahan"></div>
+            <div class="field"><label>Mata Pelajaran</label>
+              <select class="input" id="medMapelSel">
+                ${mapelNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Jenis Media</label>
+              <select class="input" id="medTypeSel">
+                <option value="html">Upload File Game (.html)</option>
+                <option value="link">Link Eksternal (Wordwall / Canva / YT)</option>
+              </select>
+            </div>
+            <div class="field"><label>Bab / Topik / TP</label><input class="input" id="medTopikInp" placeholder="Mis: Bab 2 · Perkalian"></div>
+            <div class="field full"><label>Deskripsi / Cara Main Singkat</label><input class="input" id="medDescInp" placeholder="Petunjuk singkat untuk siswa atau guru..."></div>
+            <div class="field full" id="medFileWrap">
+              <label>Pilih File Game Interaktif (.html)</label>
+              <input type="file" class="input" id="medFileInp" accept=".html,.htm">
+              <span style="font-size:11.5px;color:var(--text-3);">Tersimpan otomatis di IndexedDB browser (kapasitas besar & bisa dimainkan layar penuh).</span>
+            </div>
+            <div class="field full" id="medUrlWrap" style="display:none;">
+              <label>URL Link Media (https://...)</label>
+              <input type="url" class="input" id="medUrlInp" placeholder="https://wordwall.net/...">
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+            <button type="submit" class="btn btn-primary">Simpan ke Katalog Media</button>
+          </div>
+        </form>
+      ` : ''}
+
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <input type="text" class="input" id="medSearchInp" value="${esc(ui.mediaSearch)}" placeholder="Cari judul game, bab, atau topik..." style="flex:1;min-width:180px;">
+          <select class="input" id="medFilterType" style="max-width:170px;">
+            <option value="all" ${ui.mediaTypeFilter === 'all' ? 'selected' : ''}>Semua Jenis</option>
+            <option value="html" ${ui.mediaTypeFilter === 'html' ? 'selected' : ''}>Game HTML</option>
+            <option value="link" ${ui.mediaTypeFilter === 'link' ? 'selected' : ''}>Link Eksternal</option>
+          </select>
+          <button type="button" class="btn ${ui.mediaFavOnly ? 'btn-amber' : 'btn-outline'} btn-sm" id="btnMedFavFilter">★ Favorit</button>
+        </div>
+        <div class="chip-bar">
+          <button type="button" class="chip-btn ${ui.mediaSubject === 'ALL' ? 'active' : ''}" data-msub="ALL">Semua Mapel</button>
+          ${mapelNames.map(n => `<button type="button" class="chip-btn ${ui.mediaSubject === n ? 'active' : ''}" data-msub="${esc(n)}">${esc(n)}</button>`).join('')}
+        </div>
+
+        <div class="media-grid">
+          ${list.length ? list.map(m => `
+            <div class="media-card">
+              <div class="media-card-head ${m.type === 'link' ? 'link-type' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                  <span class="badge b-amber" style="background:rgba(254,243,199,0.2);color:#fde68a;">${esc(m.mapel)}</span>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" style="color:${m.favorite ? '#fbbf24' : '#cbd5e1'};font-size:15px;" data-mfav="${m.id}" title="Favorit">★</button>
+                    <button type="button" class="teacher-only" style="color:#fda4af;font-size:15px;margin-left:4px;" data-mdel="${m.id}" title="Hapus">×</button>
+                  </div>
+                </div>
+                <div style="font-weight:800;font-size:15px;margin-top:8px;">${esc(m.title)}</div>
+                <div style="font-size:11.5px;opacity:0.85;margin-top:2px;">${esc(m.topik || 'Media Interaktif')}</div>
+              </div>
+              <div class="media-card-body">
+                <div style="font-size:12.5px;color:var(--text-2);">${esc(m.desc || 'Siap dimainkan di kelas.')}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;">
+                  <span style="font-size:11px;font-weight:600;color:var(--text-3);">${m.type === 'html' ? 'Game HTML Interaktif' : 'Link Eksternal'}</span>
+                  <button type="button" class="btn btn-primary btn-sm" data-mplay="${m.id}">▶ Mainkan</button>
+                </div>
+              </div>
+            </div>
+          `).join('') : '<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--text-3);font-size:13px;">Belum ada media yang sesuai filter. Klik <strong>+ Upload Game HTML / Link</strong> untuk menambahkan!</div>'}
+        </div>
+      </div>
+    `;
+
+    const btnForm = document.getElementById('btnToggleMediaForm');
+    if (btnForm) btnForm.addEventListener('click', () => { ui.mediaFormOpen = !ui.mediaFormOpen; renderSub5(root); });
+    const btnStu = document.getElementById('btnEnterStudentMode');
+    if (btnStu) btnStu.addEventListener('click', () => {
+      document.body.classList.add('student-mode');
+      document.getElementById('studentModeSub').textContent = `${state.school.namaSekolah || ''} · ${state.school.kelas || ''}`;
+      toast('Mode Siswa aktif — menu administrasi disembunyikan.');
+    });
+
+    if (ui.mediaFormOpen) {
+      document.getElementById('medTypeSel').addEventListener('change', (e) => {
+        const isHtml = e.target.value === 'html';
+        document.getElementById('medFileWrap').style.display = isHtml ? 'flex' : 'none';
+        document.getElementById('medUrlWrap').style.display = isHtml ? 'none' : 'flex';
+      });
+      document.getElementById('mediaUploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('medTitleInp').value.trim();
+        const mapel = document.getElementById('medMapelSel').value;
+        const type = document.getElementById('medTypeSel').value;
+        const topik = document.getElementById('medTopikInp').value.trim();
+        const desc = document.getElementById('medDescInp').value.trim();
+        const id = uid('med');
+        if (type === 'html') {
+          const f = document.getElementById('medFileInp').files && document.getElementById('medFileInp').files[0];
+          if (!f) { toast('Pilih file game .html terlebih dahulu.', 'err'); return; }
+          const text = await f.text();
+          await storeMediaHtml(id, text);
+          state.mediaItems.unshift({ id, title, mapel, type: 'html', topik, desc, favorite: false, tanggal: todayISO() });
+        } else {
+          const url = document.getElementById('medUrlInp').value.trim();
+          if (!url) { toast('Masukkan URL link media.', 'err'); return; }
+          state.mediaItems.unshift({ id, title, mapel, type: 'link', url, topik, desc, favorite: false, tanggal: todayISO() });
+        }
+        ui.mediaFormOpen = false;
+        saveState(); renderSub5(root); toast('Media pembelajaran berhasil ditambahkan!');
+      });
+    }
+
+    document.getElementById('medSearchInp').addEventListener('input', (e) => { ui.mediaSearch = e.target.value; renderSub5(root); });
+    document.getElementById('medFilterType').addEventListener('change', (e) => { ui.mediaTypeFilter = e.target.value; renderSub5(root); });
+    document.getElementById('btnMedFavFilter').addEventListener('click', () => { ui.mediaFavOnly = !ui.mediaFavOnly; renderSub5(root); });
+    root.querySelectorAll('[data-msub]').forEach(b => b.addEventListener('click', () => { ui.mediaSubject = b.dataset.msub; renderSub5(root); }));
+    root.querySelectorAll('[data-mfav]').forEach(b => b.addEventListener('click', () => {
+      const m = state.mediaItems.find(x => x.id === b.dataset.mfav);
+      if (m) { m.favorite = !m.favorite; saveState(); renderSub5(root); }
+    }));
+    root.querySelectorAll('[data-mdel]').forEach(b => b.addEventListener('click', () => {
+      state.mediaItems = state.mediaItems.filter(x => x.id !== b.dataset.mdel);
+      saveState(); renderSub5(root); toast('Media dihapus dari katalog.');
+    }));
+    root.querySelectorAll('[data-mplay]').forEach(b => b.addEventListener('click', async () => {
+      const m = state.mediaItems.find(x => x.id === b.dataset.mplay);
+      if (!m) return;
+      if (m.type === 'link' && m.url) { window.open(m.url, '_blank', 'noopener,noreferrer'); return; }
+      const htmlText = await loadMediaHtml(m);
+      if (!htmlText) { toast('File HTML game tidak ditemukan di browser ini.', 'err'); return; }
+      document.getElementById('playerMapelTag').textContent = m.mapel;
+      document.getElementById('playerGameTitle').textContent = m.title;
+      document.getElementById('gamePlayerIframe').srcdoc = htmlText;
+      document.getElementById('gamePlayerOverlay').classList.add('open');
+    }));
+  }
+
+  document.getElementById('btnExitStudentMode').addEventListener('click', () => {
+    document.body.classList.remove('student-mode');
+    toast('Kembali ke Mode Guru.');
+  });
+  document.getElementById('btnPlayerClose').addEventListener('click', () => {
+    document.getElementById('gamePlayerOverlay').classList.remove('open');
+    document.getElementById('gamePlayerIframe').srcdoc = '';
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  });
+  document.getElementById('btnPlayerFullscreen').addEventListener('click', () => {
+    const ov = document.getElementById('gamePlayerOverlay');
+    if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
+  });
+
+
+  if (new URLSearchParams(window.location.search).get('mode') === 'media') { ui.page = 'sub5'; document.body.classList.add('student-mode'); }
   render();
 
   /* ==================== SUPABASE MULTI-USER AUTH & CLOUD SYNC ==================== */
@@ -3718,7 +4623,7 @@ table.data-table tr:hover td { background: #fafcfd; }
       setCloudStatus('Memuat data Cloud...', true);
       const rows = await sbFetch('/rest/v1/teacher_workspaces?user_id=eq.' + encodeURIComponent(authSession.user.id) + '&select=data,updated_at');
       if (Array.isArray(rows) && rows.length && rows[0].data && rows[0].data.school) {
-        state = rows[0].data;
+        state = ensureStateDefaults(rows[0].data);
         try { localStorage.setItem(activeStorageKey(), JSON.stringify(state)); } catch (e) {}
         setCloudStatus('Tersinkron Cloud', true);
         return true;
