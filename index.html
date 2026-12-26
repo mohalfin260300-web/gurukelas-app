@@ -1035,9 +1035,9 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
   // Built-in Sample HTML Games & IndexedDB storage for Sub 5
   const BUILTIN_GAMES = {
-    math: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Misi Detektif Perkalian</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b3945,#0d7377);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.q{font-size:46px;font-weight:800;margin:18px 0;color:#0f4c5c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}button{padding:16px;font-size:22px;font-weight:800;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#475569}.msg{min-height:26px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><div class="hud"><span>Skor: <b id="sc">0</b></span><span>Soal: <b id="no">1</b>/10</span></div><h2 style="margin:10px 0 0;color:#0d7377">Misi Detektif Perkalian</h2><div class="q" id="q">3 × 4 = ?</div><div class="grid" id="opts"></div><div class="msg" id="msg"></div></div><script>let sc=0,no=1,ans=0;function next(){if(no>10){document.getElementById('q').textContent='Selesai! Skor: '+sc;document.getElementById('opts').innerHTML='<button style="grid-column:span 2;background:#0d7377;color:#fff" onclick="sc=0;no=1;next()">Main Lagi</button>';return;}const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;ans=a*b;document.getElementById('q').textContent=a+' × '+b+' = ?';document.getElementById('no').textContent=no;document.getElementById('sc').textContent=sc;let s=new Set([ans]);while(s.size<4){s.add(ans+Math.floor(Math.random()*11)-5);}let arr=[...s].filter(x=>x>0);while(arr.length<4)arr.push(ans+arr.length+2);arr.sort(()=>Math.random()-0.5);document.getElementById('opts').innerHTML=arr.map(v=>'<button onclick="pick('+v+')">'+v+'</button>').join('');}function pick(v){const m=document.getElementById('msg');if(v===ans){sc+=10;m.style.color='#059669';m.textContent='Hebat! Jawaban Benar +10';}else{m.style.color='#dc2626';m.textContent='Ups! Yang benar '+ans;}no++;setTimeout(()=>{m.textContent='';next();},650);}next();<\/script></body></html>`,
-    tahfidz: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tebak Surah Juz 30</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#064e3b,#0b3945);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.ayat{font-size:22px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:18px;border-radius:14px;margin:16px 0;color:#065f46}.opts{display:grid;gap:10px}button{padding:13px;font-size:16px;font-weight:700;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.msg{min-height:24px;margin-top:12px;font-weight:700}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569"><span>Tahfidz Juz 30</span><span>Skor: <b id="s">0</b></span></div><h2 style="margin:8px 0 0;color:#065f46">Tebak Nama Surah</h2><div class="ayat" id="ay"></div><div class="opts" id="op"></div><div class="msg" id="m"></div></div><script>const bank=[{a:'Qul huwallahu ahad...',c:'Al-Ikhlas',o:['Al-Ikhlas','Al-Falaq','An-Nas']},{a:'Idzaa jaa-a nashrullaahi wal fath...',c:'An-Nasr',o:['Al-Kafirun','An-Nasr','Al-Lahab']},{a:'Innaa a’thainaakal kautsar...',c:'Al-Kautsar',o:['Al-Ma’un','Al-Kautsar','Al-Quraisy']},{a:'Wal ‘ashri, innal insaana lafii khusr...',c:'Al-‘Asr',o:['At-Takasur','Al-‘Asr','Al-Fil']}];let i=0,s=0;function show(){if(i>=bank.length){document.getElementById('ay').textContent='MasyaAllah! Selesai dengan skor '+s;document.getElementById('op').innerHTML='<button onclick="i=0;s=0;show()">Ulangi</button>';return;}const b=bank[i];document.getElementById('s').textContent=s;document.getElementById('ay').textContent='"'+b.a+'"';document.getElementById('op').innerHTML=b.o.map(x=>'<button onclick="cek(\''+x+'\')">'+x+'</button>').join('');}function cek(x){const m=document.getElementById('m');if(x===bank[i].c){s+=25;m.style.color='#059669';m.textContent='Benar! Barakallahu fiik';}else{m.style.color='#dc2626';m.textContent='Jawaban yang tepat: '+bank[i].c;}i++;setTimeout(()=>{m.textContent='';show();},800);}show();<\/script></body></html>`,
-    ipas: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Detektif Metamorfosis</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#0d9488);padding:16px}.card{background:#fff;border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}.animal{font-size:32px;font-weight:800;margin:18px 0;color:#0f172a}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{padding:15px;border-radius:14px;border:2px solid #cbd5e1;font-weight:700;font-size:15px;cursor:pointer;background:#f8fafc}button:hover{background:#dcfce7;border-color:#10b981}.msg{min-height:24px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><span class="badge">IPAS · Skor: <b id="sc">0</b></span><h2 style="margin:10px 0 0">Metamorfosis Sempurna atau Tidak?</h2><div class="animal" id="an">Kupu-kupu</div><div class="row"><button onclick="ans(true)">Sempurna (Ada Pupa)</button><button onclick="ans(false)">Tidak Sempurna</button></div><div class="msg" id="msg"></div></div><script>const items=[{n:'Kupu-kupu',s:true},{n:'Belalang',s:false},{n:'Nyamuk',s:true},{n:'Kecoak',s:false},{n:'Katak',s:true}];let idx=0,sc=0;function load(){if(idx>=items.length){document.getElementById('an').textContent='Misi Selesai! Skor: '+sc;return;}document.getElementById('sc').textContent=sc;document.getElementById('an').textContent=items[idx].n;}function ans(v){if(idx>=items.length){idx=0;sc=0;load();return;}const m=document.getElementById('msg');if(v===items[idx].s){sc+=20;m.style.color='#059669';m.textContent='Tepat sekali! +20';}else{m.style.color='#dc2626';m.textContent='Kurang tepat, coba ingat tahap pupa!';}idx++;setTimeout(()=>{m.textContent='';load();},750);}load();<\/script></body></html>`
+    math: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Misi Detektif Perkalian</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b3945,#0d7377);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.q{font-size:46px;font-weight:800;margin:18px 0;color:#0f4c5c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}button{padding:16px;font-size:22px;font-weight:800;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#475569}.msg{min-height:26px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><div class="hud"><span>Skor: <b id="sc">0</b></span><span>Soal: <b id="no">1</b>/10</span></div><h2 style="margin:10px 0 0;color:#0d7377">Misi Detektif Perkalian</h2><div class="q" id="q">3 × 4 = ?</div><div class="grid" id="opts"></div><div class="msg" id="msg"></div></div><script>let sc=0,no=1,ans=0;function next(){if(no>10){document.getElementById('q').textContent='Selesai! Nilai: '+sc;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:sc,correct:Math.round(sc/10),total:10,detail:'Perkalian Cepat'},'*');}catch(e){}document.getElementById('opts').innerHTML='<button style="grid-column:span 2;background:#0d7377;color:#fff" onclick="sc=0;no=1;next()">Main Lagi</button>';return;}const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;ans=a*b;document.getElementById('q').textContent=a+' × '+b+' = ?';document.getElementById('no').textContent=no;document.getElementById('sc').textContent=sc;let s=new Set([ans]);while(s.size<4){s.add(ans+Math.floor(Math.random()*11)-5);}let arr=[...s].filter(x=>x>0);while(arr.length<4)arr.push(ans+arr.length+2);arr.sort(()=>Math.random()-0.5);document.getElementById('opts').innerHTML=arr.map(v=>'<button onclick="pick('+v+')">'+v+'</button>').join('');}function pick(v){const m=document.getElementById('msg');if(v===ans){sc+=10;m.style.color='#059669';m.textContent='Hebat! Jawaban Benar +10';}else{m.style.color='#dc2626';m.textContent='Ups! Yang benar '+ans;}no++;setTimeout(()=>{m.textContent='';next();},650);}next();<\/script></body></html>`,
+    tahfidz: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tebak Surah Juz 30</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#064e3b,#0b3945);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.ayat{font-size:22px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:18px;border-radius:14px;margin:16px 0;color:#065f46}.opts{display:grid;gap:10px}button{padding:13px;font-size:16px;font-weight:700;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.msg{min-height:24px;margin-top:12px;font-weight:700}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569"><span>Tahfidz Juz 30</span><span>Skor: <b id="s">0</b></span></div><h2 style="margin:8px 0 0;color:#065f46">Tebak Nama Surah</h2><div class="ayat" id="ay"></div><div class="opts" id="op"></div><div class="msg" id="m"></div></div><script>const bank=[{a:'Qul huwallahu ahad...',c:'Al-Ikhlas',o:['Al-Ikhlas','Al-Falaq','An-Nas']},{a:'Idzaa jaa-a nashrullaahi wal fath...',c:'An-Nasr',o:['Al-Kafirun','An-Nasr','Al-Lahab']},{a:'Innaa a’thainaakal kautsar...',c:'Al-Kautsar',o:['Al-Ma’un','Al-Kautsar','Al-Quraisy']},{a:'Wal ‘ashri, innal insaana lafii khusr...',c:'Al-‘Asr',o:['At-Takasur','Al-‘Asr','Al-Fil']}];let i=0,s=0;function show(){if(i>=bank.length){document.getElementById('ay').textContent='MasyaAllah! Nilai: '+s;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:s,correct:Math.round(s/25),total:bank.length,detail:'Tebak Surah Juz 30'},'*');}catch(e){}document.getElementById('op').innerHTML='<button onclick="i=0;s=0;show()">Ulangi</button>';return;}const b=bank[i];document.getElementById('s').textContent=s;document.getElementById('ay').textContent='"'+b.a+'"';document.getElementById('op').innerHTML=b.o.map(x=>'<button onclick="cek(\''+x+'\')">'+x+'</button>').join('');}function cek(x){const m=document.getElementById('m');if(x===bank[i].c){s+=25;m.style.color='#059669';m.textContent='Benar! Barakallahu fiik';}else{m.style.color='#dc2626';m.textContent='Jawaban yang tepat: '+bank[i].c;}i++;setTimeout(()=>{m.textContent='';show();},800);}show();<\/script></body></html>`,
+    ipas: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Detektif Metamorfosis</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#0d9488);padding:16px}.card{background:#fff;border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}.animal{font-size:32px;font-weight:800;margin:18px 0;color:#0f172a}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{padding:15px;border-radius:14px;border:2px solid #cbd5e1;font-weight:700;font-size:15px;cursor:pointer;background:#f8fafc}button:hover{background:#dcfce7;border-color:#10b981}.msg{min-height:24px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><span class="badge">IPAS · Skor: <b id="sc">0</b></span><h2 style="margin:10px 0 0">Metamorfosis Sempurna atau Tidak?</h2><div class="animal" id="an">Kupu-kupu</div><div class="row"><button onclick="ans(true)">Sempurna (Ada Pupa)</button><button onclick="ans(false)">Tidak Sempurna</button></div><div class="msg" id="msg"></div></div><script>const items=[{n:'Kupu-kupu',s:true},{n:'Belalang',s:false},{n:'Nyamuk',s:true},{n:'Kecoak',s:false},{n:'Katak',s:true}];let idx=0,sc=0;function load(){if(idx>=items.length){document.getElementById('an').textContent='Misi Selesai! Nilai: '+sc;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:sc,correct:Math.round(sc/20),total:items.length,detail:'Metamorfosis Hewan'},'*');}catch(e){}return;}document.getElementById('sc').textContent=sc;document.getElementById('an').textContent=items[idx].n;}function ans(v){if(idx>=items.length){idx=0;sc=0;load();return;}const m=document.getElementById('msg');if(v===items[idx].s){sc+=20;m.style.color='#059669';m.textContent='Tepat sekali! +20';}else{m.style.color='#dc2626';m.textContent='Kurang tepat, coba ingat tahap pupa!';}idx++;setTimeout(()=>{m.textContent='';load();},750);}load();<\/script></body></html>`
   };
   const memGameCache = {};
   function openMediaIdb() {
@@ -1067,9 +1067,9 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     } catch (e) {}
   }
   async function loadMediaHtml(item) {
+    if (item.inlineHtml) return item.inlineHtml;
     if (item.builtinKey && BUILTIN_GAMES[item.builtinKey]) return BUILTIN_GAMES[item.builtinKey];
     if (memGameCache[item.id]) return memGameCache[item.id];
-    if (item.inlineHtml) return item.inlineHtml;
     try {
       const db = await openMediaIdb();
       return await new Promise((res) => {
@@ -1079,6 +1079,114 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         r.onerror = () => res(null);
       });
     } catch (e) { return null; }
+  }
+
+  const LOCAL_GAME_SCORES_KEY = 'pak_brewok_game_scores_local_v1';
+  let incomingGameScores = [];
+
+  function findSubjectForMedia(m) {
+    if (!m) return null;
+    if (m.targetMapelId) {
+      const byId = state.raport.subjects.find(s => s.id === m.targetMapelId);
+      if (byId) return byId;
+    }
+    const nm = String(m.mapel || '').toLowerCase();
+    return state.raport.subjects.find(s => String(s.nama || '').toLowerCase() === nm) ||
+           state.raport.subjects.find(s => String(s.nama || '').toLowerCase().includes(nm) || nm.includes(String(s.nama || '').toLowerCase())) ||
+           null;
+  }
+
+  function formatTargetSlotLabel(mapelObj, slot) {
+    if (!slot) return 'Latihan (Tidak masuk rapor)';
+    if (slot === 'sts') return 'STS (Sumatif Tengah Semester)';
+    if (slot === 'nonTes') return 'SAS Non-Tes';
+    if (slot === 'tes') return 'SAS Tes';
+    if (slot.startsWith('lm:')) {
+      const idx = Number(slot.split(':')[1]);
+      const lmName = mapelObj && mapelObj.lms && mapelObj.lms[idx] ? ` (${mapelObj.lms[idx]})` : '';
+      return `LM ${idx + 1}${lmName}`;
+    }
+    return slot;
+  }
+
+  function applyGameScoresToRaport(scoresList, silent = false) {
+    if (!Array.isArray(scoresList) || !scoresList.length) return 0;
+    let updatedCount = 0;
+    // Group by (game_id, student_id)
+    const grouped = {};
+    scoresList.forEach(sc => {
+      const key = `${sc.game_id}__${sc.student_id}`;
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(sc);
+    });
+
+    Object.values(grouped).forEach(entries => {
+      // entries are newest-first from DB; sort chronological for 'first'/'latest'
+      const sorted = entries.slice().sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+      const latest = sorted[sorted.length - 1];
+      const gameMeta = (state.mediaItems || []).find(m => m.id === latest.game_id);
+      const targetSlot = (gameMeta && gameMeta.targetSlot) || latest.target_slot || '';
+      if (!targetSlot) return;
+
+      const mapelObj = gameMeta ? findSubjectForMedia(gameMeta) : state.raport.subjects.find(s => s.id === latest.target_mapel_id);
+      if (!mapelObj) return;
+
+      const stuObj = state.students.find(s => s.id === latest.student_id) ||
+                     state.students.find(s => s.nisn && latest.student_nisn && String(s.nisn) === String(latest.student_nisn));
+      if (!stuObj) return;
+
+      const policy = (gameMeta && gameMeta.scorePolicy) || 'highest';
+      let chosenVal = Number(latest.score);
+      if (policy === 'highest') {
+        chosenVal = Math.max(...sorted.map(x => Number(x.score) || 0));
+      } else if (policy === 'first') {
+        chosenVal = Number(sorted[0].score) || 0;
+      }
+      chosenVal = Math.min(100, Math.max(0, Math.round(chosenVal)));
+
+      if (!state.raport.sumatif[mapelObj.id]) state.raport.sumatif[mapelObj.id] = {};
+      if (!state.raport.sumatif[mapelObj.id][stuObj.id]) {
+        state.raport.sumatif[mapelObj.id][stuObj.id] = { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
+      }
+      const rec = state.raport.sumatif[mapelObj.id][stuObj.id];
+      if (!Array.isArray(rec.lm)) rec.lm = [];
+
+      if (targetSlot.startsWith('lm:')) {
+        const lmIdx = Number(targetSlot.split(':')[1]);
+        if (rec.lm[lmIdx] !== chosenVal) {
+          rec.lm[lmIdx] = chosenVal;
+          updatedCount++;
+        }
+      } else if (['sts', 'nonTes', 'tes'].includes(targetSlot)) {
+        if (rec[targetSlot] !== chosenVal) {
+          rec[targetSlot] = chosenVal;
+          updatedCount++;
+        }
+      }
+    });
+
+    if (updatedCount > 0) {
+      saveState();
+      if (!silent) toast(`${updatedCount} nilai game siswa otomatis masuk ke Penilaian Sumatif (Sub 4)!`);
+    }
+    return updatedCount;
+  }
+
+  async function migrateLocalHtmlToCloud() {
+    let migrated = 0;
+    for (const item of (state.mediaItems || [])) {
+      if (item.type === 'html' && !item.builtinKey && !item.inlineHtml) {
+        const htmlText = await loadMediaHtml(item);
+        if (htmlText && htmlText.length <= 1500000) {
+          item.inlineHtml = htmlText;
+          migrated++;
+        }
+      }
+    }
+    if (migrated > 0) {
+      saveState();
+      toast(`${migrated} game HTML lama otomatis disinkronkan ke Cloud agar bisa dimainkan di HP siswa!`);
+    }
   }
 
   function loadState() {
@@ -4691,6 +4799,20 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   }
 
   /* ==================== SUB 5: MEDIA PEMBELAJARAN INTERAKTIF ==================== */
+  function buildSlotOptionsHtml(mapelId, selectedSlot) {
+    const mapelObj = state.raport.subjects.find(m => m.id === mapelId) || state.raport.subjects[0];
+    const lms = (mapelObj && Array.isArray(mapelObj.lms)) ? mapelObj.lms : [];
+    let opts = `<option value="" ${!selectedSlot ? 'selected' : ''}>Latihan Saja (Tidak masuk nilai rapor)</option>`;
+    lms.forEach((lm, idx) => {
+      const val = 'lm:' + idx;
+      opts += `<option value="${val}" ${selectedSlot === val ? 'selected' : ''}>Sumatif LM ${idx + 1} — ${esc(lm)}</option>`;
+    });
+    opts += `<option value="sts" ${selectedSlot === 'sts' ? 'selected' : ''}>STS (Sumatif Tengah Semester)</option>`;
+    opts += `<option value="nonTes" ${selectedSlot === 'nonTes' ? 'selected' : ''}>SAS Non-Tes</option>`;
+    opts += `<option value="tes" ${selectedSlot === 'tes' ? 'selected' : ''}>SAS Tes</option>`;
+    return opts;
+  }
+
   function renderSub5(root) {
     const mapelNames = [...state.raport.subjects.map(m => m.nama), 'Umum / Ice Breaking'];
     const q = (ui.mediaSearch || '').toLowerCase();
@@ -4700,13 +4822,16 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (ui.mediaFavOnly) list = list.filter(m => m.favorite);
     if (q) list = list.filter(m => ((m.title || '') + ' ' + (m.topik || '') + ' ' + (m.desc || '') + ' ' + (m.mapel || '')).toLowerCase().includes(q));
 
+    const defaultMapelId = (state.raport.subjects[0] && state.raport.subjects[0].id) || '';
+
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Sub 5 · Media Pembelajaran Interaktif</div>
-          <div class="page-desc">Upload game HTML interaktif per Mapel, mainkan layar penuh di IFP kelas, atau buka Mode Siswa</div>
+          <div class="page-title">Sub 5 · Media Interaktif & Auto-Nilai Game</div>
+          <div class="page-desc">Upload game HTML langsung sinkron ke HP siswa via Cloud & nilainya otomatis masuk ke Penilaian Sumatif (Sub 4)</div>
         </div>
         <div class="teacher-only" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-emerald btn-sm" id="btnSyncGameScoresNow">↻ Tarik Nilai Game (${incomingGameScores.length})</button>
           <button type="button" class="btn btn-amber btn-sm" id="btnEnterStudentMode">Pratinjau Mode Siswa</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnToggleMediaForm">${ui.mediaFormOpen ? 'Tutup Form' : '+ Upload Game HTML / Link'}</button>
         </div>
@@ -4715,10 +4840,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       ${ui.mediaFormOpen ? `
         <form class="card teacher-only" id="mediaUploadForm" style="border:1.5px solid var(--primary-2);">
           <div class="card-head">
-            <div class="card-title">${ICONS.upload} Tambah Game Interaktif HTML atau Link Media</div>
+            <div class="card-title">${ICONS.upload} Tambah Game Interaktif HTML (Otomatis Sinkron ke HP Siswa & Penilaian)</div>
           </div>
           <div class="form-grid-3">
-            <div class="field"><label>Judul Media / Game</label><input class="input" id="medTitleInp" required placeholder="Mis: Misi Detektif Pecahan"></div>
+            <div class="field"><label>Judul Media / Game</label><input class="input" id="medTitleInp" required placeholder="Mis: Misi Roket Pengurangan"></div>
             <div class="field"><label>Mata Pelajaran</label>
               <select class="input" id="medMapelSel">
                 ${mapelNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
@@ -4726,24 +4851,51 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             </div>
             <div class="field"><label>Jenis Media</label>
               <select class="input" id="medTypeSel">
-                <option value="html">Upload File Game (.html)</option>
+                <option value="html">Upload File Game (.html) — Sinkron Cloud</option>
                 <option value="link">Link Eksternal (Wordwall / Canva / YT)</option>
               </select>
             </div>
-            <div class="field"><label>Bab / Topik / TP</label><input class="input" id="medTopikInp" placeholder="Mis: Bab 2 · Perkalian"></div>
+            <div class="field"><label>Bab / Topik / TP</label><input class="input" id="medTopikInp" placeholder="Mis: Bab 1 · Pengurangan"></div>
             <div class="field full"><label>Deskripsi / Cara Main Singkat</label><input class="input" id="medDescInp" placeholder="Petunjuk singkat untuk siswa atau guru..."></div>
             <div class="field full" id="medFileWrap">
               <label>Pilih File Game Interaktif (.html)</label>
               <input type="file" class="input" id="medFileInp" accept=".html,.htm">
-              <span style="font-size:11.5px;color:var(--text-3);">Tersimpan otomatis di IndexedDB browser (kapasitas besar & bisa dimainkan layar penuh).</span>
+              <span style="font-size:11.5px;color:var(--emerald);font-weight:600;">✓ File HTML otomatis tersimpan di Cloud Supabase sehingga langsung bisa dimainkan di semua HP siswa.</span>
             </div>
             <div class="field full" id="medUrlWrap" style="display:none;">
               <label>URL Link Media (https://...)</label>
               <input type="url" class="input" id="medUrlInp" placeholder="https://wordwall.net/...">
             </div>
           </div>
+
+          <div style="margin-top:12px;padding:12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
+            <div style="font-size:12.5px;font-weight:800;color:#0f4c5c;margin-bottom:8px;">Pengaturan Auto-Nilai ke Penilaian Sub 4 (Raport IKM)</div>
+            <div class="form-grid-3">
+              <div class="field">
+                <label>Target Mapel Rapor</label>
+                <select class="input" id="medTargetMapelSel">
+                  ${state.raport.subjects.map(m => `<option value="${m.id}">${esc(m.nama)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Otomatis Masuk ke Kolom</label>
+                <select class="input" id="medTargetSlotSel">
+                  ${buildSlotOptionsHtml(defaultMapelId, 'lm:0')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Jika Siswa Main Berulang</label>
+                <select class="input" id="medScorePolicySel">
+                  <option value="highest">Ambil Nilai Tertinggi (Disarankan)</option>
+                  <option value="latest">Ambil Nilai Terakhir</option>
+                  <option value="first">Ambil Nilai Pertama</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
-            <button type="submit" class="btn btn-primary">Simpan ke Katalog Media</button>
+            <button type="submit" class="btn btn-primary">Simpan & Sinkronkan ke Siswa</button>
           </div>
         </form>
       ` : ''}
@@ -4764,7 +4916,12 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         </div>
 
         <div class="media-grid">
-          ${list.length ? list.map(m => `
+          ${list.length ? list.map(m => {
+            const targetMapel = findSubjectForMedia(m);
+            const hasCloudHtml = Boolean(m.inlineHtml || m.builtinKey || m.type === 'link');
+            const slotLbl = m.targetSlot ? `${targetMapel ? targetMapel.nama.slice(0, 16) : m.mapel} · ${formatTargetSlotLabel(targetMapel, m.targetSlot)}` : 'Latihan (Belum ditautkan nilai)';
+            const playCount = incomingGameScores.filter(x => x.game_id === m.id).length;
+            return `
             <div class="media-card">
               <div class="media-card-head ${m.type === 'link' ? 'link-type' : ''}">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
@@ -4778,20 +4935,80 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                 <div style="font-size:11.5px;opacity:0.85;margin-top:2px;">${esc(m.topik || 'Media Interaktif')}</div>
               </div>
               <div class="media-card-body">
-                <div style="font-size:12.5px;color:var(--text-2);">${esc(m.desc || 'Siap dimainkan di kelas.')}</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;">
-                  <span style="font-size:11px;font-weight:600;color:var(--text-3);">${m.type === 'html' ? 'Game HTML Interaktif' : 'Link Eksternal'}</span>
+                <div>
+                  <div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;">${esc(m.desc || 'Siap dimainkan di kelas & HP siswa.')}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                    <span class="badge ${hasCloudHtml ? 'b-emerald' : 'b-rose'}" style="font-size:10.5px;">${hasCloudHtml ? '☁️ Siap di HP Siswa' : '⚠️ Lokal saja'}</span>
+                    <span class="badge ${m.targetSlot ? 'b-indigo' : 'b-slate'}" style="font-size:10.5px;">${m.targetSlot ? '📊 ' + esc(slotLbl) : 'Latihan Saja'}</span>
+                    ${playCount > 0 ? `<span class="badge b-amber" style="font-size:10.5px;">${playCount} nilai masuk</span>` : ''}
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;gap:6px;">
+                  <button type="button" class="btn btn-outline btn-xs teacher-only" data-mcfg="${m.id}">⚙ Atur Nilai</button>
                   <button type="button" class="btn btn-primary btn-sm" data-mplay="${m.id}">▶ Mainkan</button>
                 </div>
               </div>
             </div>
-          `).join('') : '<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--text-3);font-size:13px;">Belum ada media yang sesuai filter. Klik <strong>+ Upload Game HTML / Link</strong> untuk menambahkan!</div>'}
+          `; }).join('') : '<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--text-3);font-size:13px;">Belum ada media yang sesuai filter. Klik <strong>+ Upload Game HTML / Link</strong> untuk menambahkan!</div>'}
+        </div>
+      </div>
+
+      <div class="card teacher-only">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Rekap Nilai Game Masuk dari Portal Siswa (${incomingGameScores.length})</div>
+            <div class="card-sub">Setiap anak selesai bermain di HP, nilainya otomatis masuk ke tabel ini dan langsung mengisi kolom Sumatif (Sub 4) yang dipilih.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnApplyAllGameScores">Terapkan ke Sub 4 Sekarang</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Nama Siswa</th>
+                <th>Game / Media</th>
+                <th class="center">Nilai (0–100)</th>
+                <th>Target Penilaian Sub 4</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${incomingGameScores.length ? incomingGameScores.slice(0, 40).map(sc => {
+                const gm = (state.mediaItems || []).find(m => m.id === sc.game_id);
+                const tm = gm ? findSubjectForMedia(gm) : state.raport.subjects.find(s => s.id === sc.target_mapel_id);
+                const slot = (gm && gm.targetSlot) || sc.target_slot || '';
+                const dtStr = sc.created_at ? new Date(sc.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                return `
+                  <tr>
+                    <td style="white-space:nowrap;font-size:11.5px;color:var(--text-3);">${esc(dtStr)}</td>
+                    <td><strong>${esc(sc.student_name)}</strong><div style="font-size:11px;color:var(--text-3);">NISN: ${esc(sc.student_nisn || '-')}</div></td>
+                    <td><strong>${esc(sc.game_title)}</strong><div style="font-size:11px;color:var(--text-3);">${esc(sc.detail || sc.mapel || '')}</div></td>
+                    <td class="center"><span class="badge ${Number(sc.score) >= 75 ? 'b-emerald' : 'b-amber'}" style="font-size:13px;">${Math.round(Number(sc.score) || 0)}</span></td>
+                    <td>${slot && tm ? `<span class="badge b-indigo">✓ ${esc(tm.nama)} · ${esc(formatTargetSlotLabel(tm, slot))}</span>` : '<span class="badge b-slate">Latihan (Belum ditautkan)</span>'}</td>
+                  </tr>
+                `;
+              }).join('') : '<tr><td colspan="5" class="center" style="padding:20px;color:var(--text-3);">Belum ada nilai game masuk. Setelah anak memainkan game di Portal Siswa, klik <strong>↻ Tarik Nilai Game</strong>.</td></tr>'}
+            </tbody>
+          </table>
         </div>
       </div>
     `;
 
     const btnForm = document.getElementById('btnToggleMediaForm');
     if (btnForm) btnForm.addEventListener('click', () => { ui.mediaFormOpen = !ui.mediaFormOpen; renderSub5(root); });
+    const btnSyncScores = document.getElementById('btnSyncGameScoresNow');
+    if (btnSyncScores) btnSyncScores.addEventListener('click', async () => {
+      await fetchIncomingGameScores(false);
+      renderSub5(root);
+    });
+    const btnApplyAll = document.getElementById('btnApplyAllGameScores');
+    if (btnApplyAll) btnApplyAll.addEventListener('click', () => {
+      const cnt = applyGameScoresToRaport(incomingGameScores, false);
+      if (cnt === 0) toast('Semua nilai game yang tertaut sudah sesuai di Sub 4.');
+      renderSub5(root);
+    });
     const btnStu = document.getElementById('btnEnterStudentMode');
     if (btnStu) btnStu.addEventListener('click', () => {
       document.body.classList.add('student-mode');
@@ -4800,11 +5017,28 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     });
 
     if (ui.mediaFormOpen) {
+      const medMapelSel = document.getElementById('medMapelSel');
+      const medTargetMapelSel = document.getElementById('medTargetMapelSel');
+      const medTargetSlotSel = document.getElementById('medTargetSlotSel');
+
+      // Sync Mapel dropdown -> Target Mapel Rapor -> Target Slot options
+      medMapelSel.addEventListener('change', () => {
+        const matched = state.raport.subjects.find(s => s.nama === medMapelSel.value);
+        if (matched) {
+          medTargetMapelSel.value = matched.id;
+          medTargetSlotSel.innerHTML = buildSlotOptionsHtml(matched.id, medTargetSlotSel.value || 'lm:0');
+        }
+      });
+      medTargetMapelSel.addEventListener('change', () => {
+        medTargetSlotSel.innerHTML = buildSlotOptionsHtml(medTargetMapelSel.value, 'lm:0');
+      });
+
       document.getElementById('medTypeSel').addEventListener('change', (e) => {
         const isHtml = e.target.value === 'html';
         document.getElementById('medFileWrap').style.display = isHtml ? 'flex' : 'none';
         document.getElementById('medUrlWrap').style.display = isHtml ? 'none' : 'flex';
       });
+
       document.getElementById('mediaUploadForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const title = document.getElementById('medTitleInp').value.trim();
@@ -4812,20 +5046,38 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         const type = document.getElementById('medTypeSel').value;
         const topik = document.getElementById('medTopikInp').value.trim();
         const desc = document.getElementById('medDescInp').value.trim();
+        const targetMapelId = document.getElementById('medTargetMapelSel').value;
+        const targetSlot = document.getElementById('medTargetSlotSel').value;
+        const scorePolicy = document.getElementById('medScorePolicySel').value || 'highest';
         const id = uid('med');
+
         if (type === 'html') {
           const f = document.getElementById('medFileInp').files && document.getElementById('medFileInp').files[0];
           if (!f) { toast('Pilih file game .html terlebih dahulu.', 'err'); return; }
           const text = await f.text();
+          if (text.length > 1800000) {
+            toast('Ukuran file HTML terlalu besar (maks 1,8 MB) untuk sinkronisasi Cloud.', 'err');
+            return;
+          }
           await storeMediaHtml(id, text);
-          state.mediaItems.unshift({ id, title, mapel, type: 'html', topik, desc, favorite: false, tanggal: todayISO() });
+          state.mediaItems.unshift({
+            id, title, mapel, type: 'html', topik, desc,
+            favorite: false, tanggal: todayISO(),
+            inlineHtml: text,
+            targetMapelId, targetSlot, scorePolicy
+          });
         } else {
           const url = document.getElementById('medUrlInp').value.trim();
           if (!url) { toast('Masukkan URL link media.', 'err'); return; }
-          state.mediaItems.unshift({ id, title, mapel, type: 'link', url, topik, desc, favorite: false, tanggal: todayISO() });
+          state.mediaItems.unshift({
+            id, title, mapel, type: 'link', url, topik, desc,
+            favorite: false, tanggal: todayISO(),
+            targetMapelId, targetSlot, scorePolicy
+          });
         }
         ui.mediaFormOpen = false;
-        saveState(); renderSub5(root); toast('Media pembelajaran berhasil ditambahkan!');
+        saveState(); renderSub5(root);
+        toast('Game tersimpan & langsung disinkronkan ke Cloud untuk semua HP siswa!');
       });
     }
 
@@ -4840,6 +5092,47 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.querySelectorAll('[data-mdel]').forEach(b => b.addEventListener('click', () => {
       state.mediaItems = state.mediaItems.filter(x => x.id !== b.dataset.mdel);
       saveState(); renderSub5(root); toast('Media dihapus dari katalog.');
+    }));
+    root.querySelectorAll('[data-mcfg]').forEach(b => b.addEventListener('click', () => {
+      const m = state.mediaItems.find(x => x.id === b.dataset.mcfg);
+      if (!m) return;
+      const curMapel = findSubjectForMedia(m) || state.raport.subjects[0];
+      const curMapelId = (curMapel && curMapel.id) || '';
+      openModal(`Atur Auto-Nilai — ${m.title}`, `
+        <div class="form-grid">
+          <div class="field full">
+            <label>Target Mata Pelajaran Rapor (Sub 4)</label>
+            <select class="input" id="cfgTargetMapel">
+              ${state.raport.subjects.map(s => `<option value="${s.id}" ${s.id === curMapelId ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field full">
+            <label>Masukkan Nilai Game ke Kolom</label>
+            <select class="input" id="cfgTargetSlot">${buildSlotOptionsHtml(curMapelId, m.targetSlot || '')}</select>
+          </div>
+          <div class="field full">
+            <label>Aturan Jika Siswa Main Lebih Dari 1 Kali</label>
+            <select class="input" id="cfgScorePolicy">
+              <option value="highest" ${(m.scorePolicy || 'highest') === 'highest' ? 'selected' : ''}>Nilai Tertinggi</option>
+              <option value="latest" ${m.scorePolicy === 'latest' ? 'selected' : ''}>Nilai Terakhir</option>
+              <option value="first" ${m.scorePolicy === 'first' ? 'selected' : ''}>Nilai Pertama</option>
+            </select>
+          </div>
+        </div>
+      `, '<button class="btn btn-outline" id="mCloseDef">Batal</button><button class="btn btn-primary" id="btnSaveMediaCfg">Simpan & Terapkan</button>');
+      document.getElementById('cfgTargetMapel').addEventListener('change', (ev) => {
+        document.getElementById('cfgTargetSlot').innerHTML = buildSlotOptionsHtml(ev.target.value, 'lm:0');
+      });
+      document.getElementById('btnSaveMediaCfg').addEventListener('click', () => {
+        m.targetMapelId = document.getElementById('cfgTargetMapel').value;
+        m.targetSlot = document.getElementById('cfgTargetSlot').value;
+        m.scorePolicy = document.getElementById('cfgScorePolicy').value;
+        saveState();
+        applyGameScoresToRaport(incomingGameScores, false);
+        closeModal();
+        renderSub5(root);
+        toast('Pengaturan Auto-Nilai game disimpan!');
+      });
     }));
     root.querySelectorAll('[data-mplay]').forEach(b => b.addEventListener('click', async () => {
       const m = state.mediaItems.find(x => x.id === b.dataset.mplay);
@@ -4946,6 +5239,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         state = ensureStateDefaults(rows[0].data);
         try { localStorage.setItem(activeStorageKey(), JSON.stringify(state)); } catch (e) {}
         setCloudStatus('Tersinkron Cloud', true);
+        await migrateLocalHtmlToCloud();
+        await fetchIncomingGameScores(true);
         return true;
       } else {
         // First time user: load local cache if exists or fresh workspace with user name
@@ -5082,6 +5377,48 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', doLogout);
   });
+
+  async function fetchIncomingGameScores(silent = false) {
+    let combined = [];
+    // 1. Read local fallback scores (for offline / same-device testing)
+    try {
+      const rawLoc = localStorage.getItem(LOCAL_GAME_SCORES_KEY);
+      if (rawLoc) {
+        const arr = JSON.parse(rawLoc);
+        if (Array.isArray(arr)) combined = combined.concat(arr);
+      }
+    } catch (e) {}
+
+    // 2. Fetch live scores from Supabase student_game_scores
+    if (SB_CONFIGURED && authSession && authSession.user) {
+      try {
+        const rows = await sbFetch('/rest/v1/student_game_scores?teacher_user_id=eq.' + encodeURIComponent(authSession.user.id) + '&order=created_at.desc&limit=300');
+        if (Array.isArray(rows)) {
+          combined = rows.concat(combined);
+        }
+      } catch (e) {
+        if (!silent) toast('Gagal menarik nilai game dari Cloud (pastikan supabase_game_nilai.sql sudah dijalankan).', 'err');
+      }
+    }
+
+    // Deduplicate by id
+    const seen = new Set();
+    incomingGameScores = combined.filter(x => {
+      const k = x.id || `${x.student_id}_${x.game_id}_${x.created_at}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+
+    const applied = applyGameScoresToRaport(incomingGameScores, silent);
+    if (!silent && applied === 0) {
+      toast(`Berhasil memuat ${incomingGameScores.length} riwayat nilai game.`);
+    }
+    return incomingGameScores;
+  }
+
+  // Also fetch local game scores on boot in offline mode
+  setTimeout(() => { migrateLocalHtmlToCloud(); fetchIncomingGameScores(true); }, 600);
 
   // Restore saved session on boot
   (async function bootCloudAuth() {

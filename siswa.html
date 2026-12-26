@@ -64,6 +64,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <span id="playerBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0">Mapel</span>
         <h3 id="playerTitle" class="font-bold text-sm truncate">Game Interaktif</h3>
+        <span id="playerScoreChip" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0"></span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="btnPlayerFs" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-bold flex items-center gap-1.5">
@@ -302,6 +303,131 @@
         }
       }
 
+      const LOCAL_GAME_SCORES_KEY = 'pak_brewok_game_scores_local_v1';
+      let activePlayingGame = null;
+      let myCloudScores = [];
+
+      async function submitGameScore(item, scoreVal, correct, total, detail) {
+        if (!currentStudent || !item) return;
+        const cleanScore = Math.min(100, Math.max(0, Math.round(Number(scoreVal) || 0)));
+        const nowIso = new Date().toISOString();
+        const localRecord = {
+          id: 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          student_id: currentStudent.id,
+          student_nisn: currentStudent.nisn || currentStudent.nis || '',
+          student_name: currentStudent.nama,
+          game_id: item.id,
+          game_title: item.title,
+          mapel: item.mapel || '',
+          target_mapel_id: item.targetMapelId || '',
+          target_slot: item.targetSlot || '',
+          score: cleanScore,
+          correct_count: Number(correct) || 0,
+          total_questions: Number(total) || 0,
+          detail: String(detail || ''),
+          created_at: nowIso
+        };
+
+        // 1. Save to local student progress & shared localStorage for offline/same-device Teacher App
+        if (!studentProgress.bestScores) studentProgress.bestScores = {};
+        if (!studentProgress.bestScores[currentStudent.id]) studentProgress.bestScores[currentStudent.id] = {};
+        const prevBest = studentProgress.bestScores[currentStudent.id][item.id];
+        if (prevBest == null || cleanScore > prevBest) {
+          studentProgress.bestScores[currentStudent.id][item.id] = cleanScore;
+        }
+        saveStudentProgress();
+
+        try {
+          const existingLoc = JSON.parse(localStorage.getItem(LOCAL_GAME_SCORES_KEY) || '[]');
+          existingLoc.unshift(localRecord);
+          localStorage.setItem(LOCAL_GAME_SCORES_KEY, JSON.stringify(existingLoc.slice(0, 200)));
+        } catch (e) {}
+
+        myCloudScores.unshift(localRecord);
+
+        // 2. Submit to Supabase Cloud RPC if connected
+        let cloudOk = false;
+        if (SB_CONFIGURED && activeCloudCreds) {
+          try {
+            const res = await fetch(SB_URL + '/rest/v1/rpc/submit_student_game_score', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': SB_KEY,
+                'Authorization': 'Bearer ' + SB_KEY
+              },
+              body: JSON.stringify({
+                p_nisn: activeCloudCreds.nisn,
+                p_pin: activeCloudCreds.pin,
+                p_game_id: item.id,
+                p_game_title: item.title,
+                p_mapel: item.mapel || '',
+                p_target_mapel_id: item.targetMapelId || '',
+                p_target_slot: item.targetSlot || '',
+                p_score: cleanScore,
+                p_correct: Number(correct) || 0,
+                p_total: Number(total) || 0,
+                p_detail: String(detail || '')
+              })
+            });
+            if (res.ok) {
+              const j = await res.json();
+              if (j && j.ok) cloudOk = true;
+            }
+          } catch (e) {}
+        }
+
+        const chip = document.getElementById('playerScoreChip');
+        if (chip) {
+          chip.textContent = `Nilai: ${cleanScore}/100 ${cloudOk ? '✓ Terkirim ke Guru' : '✓ Tersimpan'}`;
+          chip.classList.remove('hidden');
+        }
+        toast(cloudOk
+          ? `Hebat! Nilai ${cleanScore}/100 otomatis terkirim ke penilaian Wali Kelas!`
+          : `Hebat! Nilai ${cleanScore}/100 berhasil dicatat!`);
+        if (activeTab === 'game') renderArenaGame();
+      }
+
+      async function fetchMyCloudScores() {
+        if (!SB_CONFIGURED || !activeCloudCreds) return;
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/rpc/get_student_game_scores', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY
+            },
+            body: JSON.stringify({ p_nisn: activeCloudCreds.nisn, p_pin: activeCloudCreds.pin })
+          });
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.ok && Array.isArray(j.scores)) {
+              myCloudScores = j.scores;
+              if (currentStudent) {
+                if (!studentProgress.bestScores) studentProgress.bestScores = {};
+                if (!studentProgress.bestScores[currentStudent.id]) studentProgress.bestScores[currentStudent.id] = {};
+                j.scores.forEach(sc => {
+                  const v = Math.round(Number(sc.score) || 0);
+                  const cur = studentProgress.bestScores[currentStudent.id][sc.game_id];
+                  if (cur == null || v > cur) studentProgress.bestScores[currentStudent.id][sc.game_id] = v;
+                });
+                saveStudentProgress();
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Listen for score messages from any HTML game iframe
+      window.addEventListener('message', (evt) => {
+        const d = evt && evt.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'PAK_BREWOK_GAME_SCORE' && activePlayingGame) {
+          submitGameScore(activePlayingGame, d.score, d.correct, d.total, d.detail);
+        }
+      });
+
       function saveCloudSession(creds, payload) {
         try {
           localStorage.setItem(STUDENT_CLOUD_SESSION_KEY, JSON.stringify({
@@ -325,9 +451,9 @@
 
       // Built-in interactive HTML games (matches Teacher App Sub 5)
       const BUILTIN_GAMES = {
-        math: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Misi Detektif Perkalian</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b3945,#0d7377);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.q{font-size:46px;font-weight:800;margin:18px 0;color:#0f4c5c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}button{padding:16px;font-size:22px;font-weight:800;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#475569}.msg{min-height:26px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><div class="hud"><span>Skor: <b id="sc">0</b></span><span>Soal: <b id="no">1</b>/10</span></div><h2 style="margin:10px 0 0;color:#0d7377">Misi Detektif Perkalian</h2><div class="q" id="q">3 × 4 = ?</div><div class="grid" id="opts"></div><div class="msg" id="msg"></div></div><script>let sc=0,no=1,ans=0;function next(){if(no>10){document.getElementById('q').textContent='Selesai! Skor: '+sc;document.getElementById('opts').innerHTML='<button style="grid-column:span 2;background:#0d7377;color:#fff" onclick="sc=0;no=1;next()">Main Lagi</button>';return;}const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;ans=a*b;document.getElementById('q').textContent=a+' × '+b+' = ?';document.getElementById('no').textContent=no;document.getElementById('sc').textContent=sc;let s=new Set([ans]);while(s.size<4){s.add(ans+Math.floor(Math.random()*11)-5);}let arr=[...s].filter(x=>x>0);while(arr.length<4)arr.push(ans+arr.length+2);arr.sort(()=>Math.random()-0.5);document.getElementById('opts').innerHTML=arr.map(v=>'<button onclick="pick('+v+')">'+v+'</button>').join('');}function pick(v){const m=document.getElementById('msg');if(v===ans){sc+=10;m.style.color='#059669';m.textContent='Hebat! Jawaban Benar +10';}else{m.style.color='#dc2626';m.textContent='Ups! Yang benar '+ans;}no++;setTimeout(()=>{m.textContent='';next();},650);}next();<\/script></body></html>`,
-        tahfidz: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tebak Surah Juz 30</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#064e3b,#0b3945);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.ayat{font-size:22px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:18px;border-radius:14px;margin:16px 0;color:#065f46}.opts{display:grid;gap:10px}button{padding:13px;font-size:16px;font-weight:700;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.msg{min-height:24px;margin-top:12px;font-weight:700}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569"><span>Tahfidz Juz 30</span><span>Skor: <b id="s">0</b></span></div><h2 style="margin:8px 0 0;color:#065f46">Tebak Nama Surah</h2><div class="ayat" id="ay"></div><div class="opts" id="op"></div><div class="msg" id="m"></div></div><script>const bank=[{a:'Qul huwallahu ahad...',c:'Al-Ikhlas',o:['Al-Ikhlas','Al-Falaq','An-Nas']},{a:'Idzaa jaa-a nashrullaahi wal fath...',c:'An-Nasr',o:['Al-Kafirun','An-Nasr','Al-Lahab']},{a:'Innaa a’thainaakal kautsar...',c:'Al-Kautsar',o:['Al-Ma’un','Al-Kautsar','Al-Quraisy']},{a:'Wal ‘ashri, innal insaana lafii khusr...',c:'Al-‘Asr',o:['At-Takasur','Al-‘Asr','Al-Fil']}];let i=0,s=0;function show(){if(i>=bank.length){document.getElementById('ay').textContent='MasyaAllah! Selesai dengan skor '+s;document.getElementById('op').innerHTML='<button onclick="i=0;s=0;show()">Ulangi</button>';return;}const b=bank[i];document.getElementById('s').textContent=s;document.getElementById('ay').textContent='"'+b.a+'"';document.getElementById('op').innerHTML=b.o.map(x=>'<button onclick="cek(\''+x+'\')">'+x+'</button>').join('');}function cek(x){const m=document.getElementById('m');if(x===bank[i].c){s+=25;m.style.color='#059669';m.textContent='Benar! Barakallahu fiik';}else{m.style.color='#dc2626';m.textContent='Jawaban yang tepat: '+bank[i].c;}i++;setTimeout(()=>{m.textContent='';show();},800);}show();<\/script></body></html>`,
-        ipas: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Detektif Metamorfosis</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#0d9488);padding:16px}.card{background:#fff;border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}.animal{font-size:32px;font-weight:800;margin:18px 0;color:#0f172a}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{padding:15px;border-radius:14px;border:2px solid #cbd5e1;font-weight:700;font-size:15px;cursor:pointer;background:#f8fafc}button:hover{background:#dcfce7;border-color:#10b981}.msg{min-height:24px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><span class="badge">IPAS · Skor: <b id="sc">0</b></span><h2 style="margin:10px 0 0">Metamorfosis Sempurna atau Tidak?</h2><div class="animal" id="an">Kupu-kupu</div><div class="row"><button onclick="ans(true)">Sempurna (Ada Pupa)</button><button onclick="ans(false)">Tidak Sempurna</button></div><div class="msg" id="msg"></div></div><script>const items=[{n:'Kupu-kupu',s:true},{n:'Belalang',s:false},{n:'Nyamuk',s:true},{n:'Kecoak',s:false},{n:'Katak',s:true}];let idx=0,sc=0;function load(){if(idx>=items.length){document.getElementById('an').textContent='Misi Selesai! Skor: '+sc;return;}document.getElementById('sc').textContent=sc;document.getElementById('an').textContent=items[idx].n;}function ans(v){if(idx>=items.length){idx=0;sc=0;load();return;}const m=document.getElementById('msg');if(v===items[idx].s){sc+=20;m.style.color='#059669';m.textContent='Tepat sekali! +20';}else{m.style.color='#dc2626';m.textContent='Kurang tepat, coba ingat tahap pupa!';}idx++;setTimeout(()=>{m.textContent='';load();},750);}load();<\/script></body></html>`
+        math: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Misi Detektif Perkalian</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b3945,#0d7377);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.q{font-size:46px;font-weight:800;margin:18px 0;color:#0f4c5c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}button{padding:16px;font-size:22px;font-weight:800;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#475569}.msg{min-height:26px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><div class="hud"><span>Skor: <b id="sc">0</b></span><span>Soal: <b id="no">1</b>/10</span></div><h2 style="margin:10px 0 0;color:#0d7377">Misi Detektif Perkalian</h2><div class="q" id="q">3 × 4 = ?</div><div class="grid" id="opts"></div><div class="msg" id="msg"></div></div><script>let sc=0,no=1,ans=0;function next(){if(no>10){document.getElementById('q').textContent='Selesai! Nilai: '+sc;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:sc,correct:Math.round(sc/10),total:10,detail:'Perkalian Cepat'},'*');}catch(e){}document.getElementById('opts').innerHTML='<button style="grid-column:span 2;background:#0d7377;color:#fff" onclick="sc=0;no=1;next()">Main Lagi</button>';return;}const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;ans=a*b;document.getElementById('q').textContent=a+' × '+b+' = ?';document.getElementById('no').textContent=no;document.getElementById('sc').textContent=sc;let s=new Set([ans]);while(s.size<4){s.add(ans+Math.floor(Math.random()*11)-5);}let arr=[...s].filter(x=>x>0);while(arr.length<4)arr.push(ans+arr.length+2);arr.sort(()=>Math.random()-0.5);document.getElementById('opts').innerHTML=arr.map(v=>'<button onclick="pick('+v+')">'+v+'</button>').join('');}function pick(v){const m=document.getElementById('msg');if(v===ans){sc+=10;m.style.color='#059669';m.textContent='Hebat! Jawaban Benar +10';}else{m.style.color='#dc2626';m.textContent='Ups! Yang benar '+ans;}no++;setTimeout(()=>{m.textContent='';next();},650);}next();<\/script></body></html>`,
+        tahfidz: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tebak Surah Juz 30</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#064e3b,#0b3945);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.ayat{font-size:22px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:18px;border-radius:14px;margin:16px 0;color:#065f46}.opts{display:grid;gap:10px}button{padding:13px;font-size:16px;font-weight:700;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.msg{min-height:24px;margin-top:12px;font-weight:700}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569"><span>Tahfidz Juz 30</span><span>Skor: <b id="s">0</b></span></div><h2 style="margin:8px 0 0;color:#065f46">Tebak Nama Surah</h2><div class="ayat" id="ay"></div><div class="opts" id="op"></div><div class="msg" id="m"></div></div><script>const bank=[{a:'Qul huwallahu ahad...',c:'Al-Ikhlas',o:['Al-Ikhlas','Al-Falaq','An-Nas']},{a:'Idzaa jaa-a nashrullaahi wal fath...',c:'An-Nasr',o:['Al-Kafirun','An-Nasr','Al-Lahab']},{a:'Innaa a’thainaakal kautsar...',c:'Al-Kautsar',o:['Al-Ma’un','Al-Kautsar','Al-Quraisy']},{a:'Wal ‘ashri, innal insaana lafii khusr...',c:'Al-‘Asr',o:['At-Takasur','Al-‘Asr','Al-Fil']}];let i=0,s=0;function show(){if(i>=bank.length){document.getElementById('ay').textContent='MasyaAllah! Nilai: '+s;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:s,correct:Math.round(s/25),total:bank.length,detail:'Tebak Surah Juz 30'},'*');}catch(e){}document.getElementById('op').innerHTML='<button onclick="i=0;s=0;show()">Ulangi</button>';return;}const b=bank[i];document.getElementById('s').textContent=s;document.getElementById('ay').textContent='"'+b.a+'"';document.getElementById('op').innerHTML=b.o.map(x=>'<button onclick="cek(\''+x+'\')">'+x+'</button>').join('');}function cek(x){const m=document.getElementById('m');if(x===bank[i].c){s+=25;m.style.color='#059669';m.textContent='Benar! Barakallahu fiik';}else{m.style.color='#dc2626';m.textContent='Jawaban yang tepat: '+bank[i].c;}i++;setTimeout(()=>{m.textContent='';show();},800);}show();<\/script></body></html>`,
+        ipas: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Detektif Metamorfosis</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#0d9488);padding:16px}.card{background:#fff;border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}.animal{font-size:32px;font-weight:800;margin:18px 0;color:#0f172a}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{padding:15px;border-radius:14px;border:2px solid #cbd5e1;font-weight:700;font-size:15px;cursor:pointer;background:#f8fafc}button:hover{background:#dcfce7;border-color:#10b981}.msg{min-height:24px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><span class="badge">IPAS · Skor: <b id="sc">0</b></span><h2 style="margin:10px 0 0">Metamorfosis Sempurna atau Tidak?</h2><div class="animal" id="an">Kupu-kupu</div><div class="row"><button onclick="ans(true)">Sempurna (Ada Pupa)</button><button onclick="ans(false)">Tidak Sempurna</button></div><div class="msg" id="msg"></div></div><script>const items=[{n:'Kupu-kupu',s:true},{n:'Belalang',s:false},{n:'Nyamuk',s:true},{n:'Kecoak',s:false},{n:'Katak',s:true}];let idx=0,sc=0;function load(){if(idx>=items.length){document.getElementById('an').textContent='Misi Selesai! Nilai: '+sc;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:sc,correct:Math.round(sc/20),total:items.length,detail:'Metamorfosis Hewan'},'*');}catch(e){}return;}document.getElementById('sc').textContent=sc;document.getElementById('an').textContent=items[idx].n;}function ans(v){if(idx>=items.length){idx=0;sc=0;load();return;}const m=document.getElementById('msg');if(v===items[idx].s){sc+=20;m.style.color='#059669';m.textContent='Tepat sekali! +20';}else{m.style.color='#dc2626';m.textContent='Kurang tepat, coba ingat tahap pupa!';}idx++;setTimeout(()=>{m.textContent='';load();},750);}load();<\/script></body></html>`
       };
 
       function todayISO() {
@@ -503,6 +629,7 @@
 
       // Read uploaded HTML games from shared Teacher App IndexedDB
       async function getPlayableHtml(item) {
+        if (item.inlineHtml) return item.inlineHtml;
         if (item.builtinKey && BUILTIN_GAMES[item.builtinKey]) return BUILTIN_GAMES[item.builtinKey];
         try {
           if (!window.indexedDB) return null;
@@ -631,6 +758,7 @@
         document.getElementById('headerAvatar').textContent = (stu.panggilan || stu.nama || 'S')[0].toUpperCase();
         document.getElementById('headerStudentName').textContent = stu.nama;
         document.getElementById('headerStudentMeta').textContent = `Kelas ${teacherData.school.kelas || '-'} · NISN ${stu.nisn || '-'}`;
+        fetchMyCloudScores().then(() => { if (activeTab === 'game') renderArenaGame(); });
         switchTab('beranda');
         toast(`Assalamu'alaikum, ${stu.panggilan || stu.nama}!`);
       }
@@ -794,12 +922,15 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               ${items.length ? items.map(m => {
                 const isPlayed = playedSet.includes(m.id);
+                const bestScore = studentProgress.bestScores && studentProgress.bestScores[s.id] ? studentProgress.bestScores[s.id][m.id] : null;
                 return `
                   <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm hover:shadow-md transition flex flex-col">
                     <div class="p-4 ${m.type === 'link' ? 'bg-gradient-to-r from-indigo-900 to-sky-700' : 'hero-grad'} text-white">
-                      <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">${esc(m.mapel)}</span>
-                        ${isPlayed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/25 text-emerald-200">✓ Pernah Main</span>' : ''}
+                        <div class="flex items-center gap-1">
+                          ${bestScore != null ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-900">Nilai: ${bestScore}</span>` : (isPlayed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/25 text-emerald-200">✓ Pernah Main</span>' : '')}
+                        </div>
                       </div>
                       <h3 class="font-extrabold text-base mt-2.5 leading-snug">${esc(m.title)}</h3>
                       <p class="text-[11px] text-teal-100 mt-0.5">${esc(m.topik || 'Media Interaktif')}</p>
@@ -834,6 +965,9 @@
           }
           const html = await getPlayableHtml(item);
           if (!html) { toast('Game ini perlu dimuat dari perangkat yang sama atau server cloud.', 'err'); return; }
+          activePlayingGame = item;
+          const chip = document.getElementById('playerScoreChip');
+          if (chip) { chip.classList.add('hidden'); chip.textContent = ''; }
           document.getElementById('playerBadge').textContent = item.mapel;
           document.getElementById('playerTitle').textContent = item.title;
           document.getElementById('playerIframe').srcdoc = html;
@@ -1217,6 +1351,7 @@
 
       // Player modal events
       document.getElementById('btnPlayerClose').addEventListener('click', () => {
+        activePlayingGame = null;
         const m = document.getElementById('gameModal');
         m.classList.add('hidden'); m.classList.remove('flex');
         document.getElementById('playerIframe').srcdoc = '';
