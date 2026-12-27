@@ -628,7 +628,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.2</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.5</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -1068,19 +1068,81 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       });
     } catch (e) {}
   }
+  function computeHtmlHash(str) {
+    const s = String(str || '');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'h' + (h >>> 0).toString(36) + '_' + s.length;
+  }
+
+  async function uploadGameAssetToCloud(gameId, title, htmlText) {
+    if (typeof SB_CONFIGURED === 'undefined' || !SB_CONFIGURED || !authSession || !authSession.user) {
+      return { ok: false, reason: 'offline' };
+    }
+    const content_hash = computeHtmlHash(htmlText);
+    const updatedAt = new Date().toISOString();
+    try {
+      await sbFetch('/rest/v1/teacher_game_assets?on_conflict=teacher_user_id,game_id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({
+          teacher_user_id: authSession.user.id,
+          game_id: gameId,
+          title: String(title || 'Game Interaktif'),
+          html_content: htmlText,
+          content_hash,
+          byte_size: htmlText.length,
+          updated_at: updatedAt
+        })
+      });
+      return { ok: true, hash: content_hash, size: htmlText.length, updatedAt };
+    } catch (e) {
+      return { ok: false, reason: e.message || 'network' };
+    }
+  }
+
+  async function fetchGameAssetFromCloud(gameId) {
+    if (typeof SB_CONFIGURED === 'undefined' || !SB_CONFIGURED || !authSession || !authSession.user) return null;
+    try {
+      const rows = await sbFetch(`/rest/v1/teacher_game_assets?teacher_user_id=eq.${encodeURIComponent(authSession.user.id)}&game_id=eq.${encodeURIComponent(gameId)}&select=html_content&limit=1`);
+      if (Array.isArray(rows) && rows[0] && rows[0].html_content) {
+        await storeMediaHtml(gameId, rows[0].html_content);
+        return rows[0].html_content;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function deleteGameAssetFromCloud(gameId) {
+    if (typeof SB_CONFIGURED === 'undefined' || !SB_CONFIGURED || !authSession || !authSession.user) return;
+    try {
+      await sbFetch(`/rest/v1/teacher_game_assets?teacher_user_id=eq.${encodeURIComponent(authSession.user.id)}&game_id=eq.${encodeURIComponent(gameId)}`, {
+        method: 'DELETE'
+      });
+    } catch (e) {}
+  }
+
   async function loadMediaHtml(item) {
-    if (item.inlineHtml) return item.inlineHtml;
     if (item.builtinKey && BUILTIN_GAMES[item.builtinKey]) return BUILTIN_GAMES[item.builtinKey];
     if (memGameCache[item.id]) return memGameCache[item.id];
+    if (item.inlineHtml) return item.inlineHtml;
     try {
       const db = await openMediaIdb();
-      return await new Promise((res) => {
+      const localHtml = await new Promise((res) => {
         const tx = db.transaction('games', 'readonly');
         const r = tx.objectStore('games').get(item.id);
         r.onsuccess = () => res(r.result ? r.result.html : null);
         r.onerror = () => res(null);
       });
-    } catch (e) { return null; }
+      if (localHtml) { memGameCache[item.id] = localHtml; return localHtml; }
+    } catch (e) {}
+    if (item.hasCloudAsset) {
+      return await fetchGameAssetFromCloud(item.id);
+    }
+    return null;
   }
 
   const LOCAL_GAME_SCORES_KEY = 'pak_brewok_game_scores_local_v1';
@@ -1176,19 +1238,52 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   }
 
   async function migrateLocalHtmlToCloud() {
-    let migrated = 0;
+    let migratedLazy = 0;
+    let migratedInline = 0;
+    const canCloud = (typeof SB_CONFIGURED !== 'undefined' && SB_CONFIGURED && authSession && authSession.user);
     for (const item of (state.mediaItems || [])) {
-      if (item.type === 'html' && !item.builtinKey && !item.inlineHtml) {
+      if (item.type !== 'html' || item.builtinKey) continue;
+      // Case 1: Already has inlineHtml -> move to teacher_game_assets and strip inlineHtml to save 95% egress!
+      if (item.inlineHtml && canCloud) {
+        const up = await uploadGameAssetToCloud(item.id, item.title, item.inlineHtml);
+        if (up.ok) {
+          await storeMediaHtml(item.id, item.inlineHtml);
+          delete item.inlineHtml;
+          item.hasCloudAsset = true;
+          item.assetHash = up.hash;
+          item.assetSize = up.size;
+          item.assetUpdatedAt = up.updatedAt;
+          migratedLazy++;
+        }
+        continue;
+      }
+      // Case 2: Local IndexedDB only (neither inlineHtml nor hasCloudAsset)
+      if (!item.inlineHtml && !item.hasCloudAsset) {
         const htmlText = await loadMediaHtml(item);
-        if (htmlText && htmlText.length <= 1500000) {
+        if (htmlText && htmlText.length <= 1800000) {
+          if (canCloud) {
+            const up = await uploadGameAssetToCloud(item.id, item.title, htmlText);
+            if (up.ok) {
+              item.hasCloudAsset = true;
+              item.assetHash = up.hash;
+              item.assetSize = up.size;
+              item.assetUpdatedAt = up.updatedAt;
+              migratedLazy++;
+              continue;
+            }
+          }
           item.inlineHtml = htmlText;
-          migrated++;
+          migratedInline++;
         }
       }
     }
-    if (migrated > 0) {
+    if (migratedLazy > 0 || migratedInline > 0) {
       saveState();
-      toast(`${migrated} game HTML lama otomatis disinkronkan ke Cloud agar bisa dimainkan di HP siswa!`);
+      if (migratedLazy > 0) {
+        toast(`⚡ ${migratedLazy} game HTML otomatis dipindah ke Lazy-Load Hemat Kuota!`);
+      } else if (migratedInline > 0) {
+        toast(`${migratedInline} game HTML lama disinkronkan ke Cloud.`);
+      }
     }
   }
 
@@ -2315,7 +2410,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
               ${['Semua','Aktif','Pindah','Keluar'].map(st => `<option value="${st}" ${ui.studentStatusFilter === st ? 'selected' : ''}>${st}</option>`).join('')}
             </select>
           </div>
-          <button class="btn btn-primary" id="btnAddStudent">+ Tambah Siswa</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" id="btnJumpImportExcel">📥 Impor Excel</button>
+            <button class="btn btn-primary" id="btnAddStudent">+ Tambah Siswa</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -2334,7 +2432,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
               ${filtered.length ? filtered.map(s => `
                 <tr>
                   <td>${esc(s.no)}</td>
-                  <td><strong>${esc(s.nama)}</strong><div style="font-size:11.5px;color:var(--text-3);">${esc(s.panggilan || '')} ${s.tempatLahir ? '· ' + esc(s.tempatLahir) : ''}</div></td>
+                  <td><strong>${esc(s.nama)}</strong><div style="font-size:11.5px;color:var(--text-3);">${esc(s.panggilan || '')}${s.tempatLahir || s.tglLahir ? ' · ' + esc([s.tempatLahir, s.tglLahir].filter(Boolean).join(', ')) : ''}</div></td>
                   <td><span class="badge ${s.jk === 'L' ? 'b-teal' : 'b-rose'}">${esc(s.jk)}</span></td>
                   <td style="font-variant-numeric:tabular-nums;">${esc(s.nis || '-')}<div style="font-size:11.5px;color:var(--text-3);">${esc(s.nisn || '-')}</div></td>
                   <td>${esc(s.ayah || s.ibu || '-')}<div style="font-size:11.5px;color:var(--emerald);">${esc(s.waOrtu || 'Belum ada WA')}</div></td>
@@ -2353,6 +2451,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     document.getElementById('stSearch').addEventListener('input', (e) => { ui.studentSearch = e.target.value; renderSub1Siswa(el); });
     document.getElementById('stFilter').addEventListener('change', (e) => { ui.studentStatusFilter = e.target.value; renderSub1Siswa(el); });
+    document.getElementById('btnJumpImportExcel').addEventListener('click', () => { ui.subTab.sub1 = 'impor'; render(); });
     document.getElementById('btnAddStudent').addEventListener('click', () => openStudentModal(null));
     el.querySelectorAll('[data-edit-st]').forEach(b => b.addEventListener('click', () => openStudentModal(getStudentById(b.dataset.editSt))));
     el.querySelectorAll('[data-del-st]').forEach(b => b.addEventListener('click', () => {
@@ -2448,82 +2547,271 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     });
   }
 
+  function normalizeExcelBirthDate(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    // YYYY-MM-DD or YYYY/MM/DD
+    let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+    // DD-MM-YYYY or DD/MM/YYYY
+    m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+    // Excel serial date number (e.g., 42963 -> 2017-08-16)
+    if (/^\d{4,6}(\.\d+)?$/.test(s)) {
+      const num = Math.floor(Number(s));
+      if (num >= 18000 && num <= 70000) {
+        const dt = new Date(Date.UTC(1899, 11, 30) + num * 86400000);
+        if (!isNaN(dt.getTime())) {
+          const y = dt.getUTCFullYear();
+          const mo = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(dt.getUTCDate()).padStart(2, '0');
+          return `${y}-${mo}-${d}`;
+        }
+      }
+    }
+    // Plain 4-digit year (e.g., 2017)
+    if (/^(19|20)\d{2}$/.test(s)) return s;
+    return s;
+  }
+
+  function cleanExcelNisn(raw) {
+    let s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    // Handle scientific notation or trailing .0 from numeric Excel cells
+    if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, '');
+    return s.replace(/^'+/, '').trim();
+  }
+
+  function mapStudentImportRows(rows) {
+    if (!rows || !rows.length) return [];
+    const firstNorm = rows[0].map(c => String(c || '').trim().toLowerCase().replace(/\s+/g, ' '));
+    const hasHeader = firstNorm.some(h =>
+      h.includes('nama') || h.includes('nisn') || h.includes('tmp lahir') || h.includes('tempat lahir') || h.includes('tahun lahir') || h.includes('tgl lahir')
+    );
+
+    // Default exact order requested: NAMA (0), NISN (1), TMP LAHIR (2), TAHUN LAHIR (3)
+    const col = { nama: 0, nisn: 1, tempatLahir: 2, tglLahir: 3, jk: -1, nis: -1, waOrtu: -1, alamat: -1, ayah: -1, ibu: -1 };
+    let startIdx = 0;
+
+    if (hasHeader) {
+      startIdx = 1;
+      const findCol = (preds) => firstNorm.findIndex(h => preds.some(p => p(h)));
+      const cNama = findCol([h => h.includes('nama')]);
+      const cNisn = findCol([h => h.includes('nisn')]);
+      const cTmp = findCol([h => h.includes('tmp') || h.includes('tempat')]);
+      const cTgl = findCol([h => h.includes('tahun lahir') || h.includes('tgl') || h.includes('tanggal') || (h.includes('lahir') && !h.includes('tmp') && !h.includes('tempat'))]);
+      const cJk = findCol([h => h === 'jk' || h === 'l/p' || h.includes('kelamin') || h === 'gender']);
+      const cNis = findCol([h => (h === 'nis' || h.includes('no induk')) && !h.includes('nisn')]);
+      const cWa = findCol([h => h.includes('wa') || h.includes('hp') || h.includes('telp') || h.includes('telepon')]);
+      const cAlamat = findCol([h => h.includes('alamat')]);
+      const cAyah = findCol([h => h.includes('ayah')]);
+      const cIbu = findCol([h => h.includes('ibu')]);
+
+      col.nama = cNama >= 0 ? cNama : 0;
+      col.nisn = cNisn >= 0 ? cNisn : (cNama === 0 ? 1 : -1);
+      col.tempatLahir = cTmp >= 0 ? cTmp : (cNama === 0 && cNisn === 1 ? 2 : -1);
+      col.tglLahir = cTgl >= 0 ? cTgl : (cNama === 0 && cNisn === 1 ? 3 : -1);
+      col.jk = cJk;
+      col.nis = cNis;
+      col.waOrtu = cWa;
+      col.alamat = cAlamat;
+      col.ayah = cAyah;
+      col.ibu = cIbu;
+    }
+
+    const parsed = [];
+    for (let i = startIdx; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const get = (idx) => (idx >= 0 && idx < r.length) ? String(r[idx] == null ? '' : r[idx]).trim() : '';
+      const nama = get(col.nama);
+      if (!nama) continue;
+      // Skip accidental duplicate header rows inside sheet
+      if (nama.toLowerCase() === 'nama' || nama.toLowerCase() === 'nama siswa') continue;
+
+      let nisn = cleanExcelNisn(get(col.nisn));
+      let tempatLahir = get(col.tempatLahir);
+      let tglLahir = normalizeExcelBirthDate(get(col.tglLahir));
+      let jkRaw = get(col.jk);
+      let waOrtu = get(col.waOrtu);
+      const nis = cleanExcelNisn(get(col.nis));
+
+      // Fallback if user pasted old "Nama, L/P, NISN, WA" format without header
+      if (!hasHeader && ['L', 'P'].includes(nisn.toUpperCase()) && !jkRaw) {
+        jkRaw = nisn.toUpperCase();
+        nisn = cleanExcelNisn(get(2));
+        waOrtu = get(3);
+        tempatLahir = '';
+        tglLahir = '';
+      }
+
+      const jk = jkRaw ? (jkRaw.toUpperCase().startsWith('P') ? 'P' : 'L') : 'L';
+      const firstWord = nama.split(/\s+/)[0] || nama;
+      const panggilan = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+
+      parsed.push({
+        nama,
+        panggilan,
+        nisn,
+        tempatLahir,
+        tglLahir,
+        jk,
+        nis,
+        waOrtu,
+        alamat: get(col.alamat),
+        ayah: get(col.ayah),
+        ibu: get(col.ibu)
+      });
+    }
+    return parsed;
+  }
+
+  function applyImportedStudents(parsedList, mode) {
+    if (!parsedList.length) return { added: 0, updated: 0 };
+    if (mode === 'replace') {
+      state.students = [];
+    }
+    let added = 0, updated = 0;
+    parsedList.forEach(item => {
+      let existing = null;
+      if (mode !== 'replace') {
+        existing = state.students.find(s =>
+          (item.nisn && s.nisn && String(s.nisn).trim() === item.nisn) ||
+          (s.nama && s.nama.trim().toLowerCase() === item.nama.toLowerCase())
+        );
+      }
+      if (existing) {
+        existing.nama = item.nama;
+        if (item.nisn) existing.nisn = item.nisn;
+        if (item.tempatLahir) existing.tempatLahir = item.tempatLahir;
+        if (item.tglLahir) existing.tglLahir = item.tglLahir;
+        if (item.nis) existing.nis = item.nis;
+        if (item.waOrtu) existing.waOrtu = item.waOrtu;
+        if (item.alamat) existing.alamat = item.alamat;
+        if (item.ayah) existing.ayah = item.ayah;
+        if (item.ibu) existing.ibu = item.ibu;
+        updated++;
+      } else {
+        state.students.push({
+          id: uid('s'),
+          no: state.students.length + 1,
+          nama: item.nama,
+          panggilan: item.panggilan,
+          jk: item.jk || 'L',
+          nis: item.nis || '',
+          nisn: item.nisn || '',
+          waOrtu: item.waOrtu || '',
+          tempatLahir: item.tempatLahir || '',
+          tglLahir: item.tglLahir || '',
+          agama: 'Islam',
+          pendSebelumnya: '',
+          alamat: item.alamat || '',
+          status: 'Aktif',
+          ayah: item.ayah || '',
+          ibu: item.ibu || '',
+          kerjaAyah: '',
+          kerjaIbu: '',
+          wali: '',
+          tb1: '', tb2: '', bb1: '', bb2: '',
+          pendengaran: 'Baik', penglihatan: 'Baik', gigi: 'Baik', prestasi: ''
+        });
+        added++;
+      }
+    });
+    state.students.forEach((s, idx) => { s.no = idx + 1; });
+    if (!ui.selectedStudentPrintId && state.students.length) ui.selectedStudentPrintId = state.students[0].id;
+    return { added, updated };
+  }
+
   function renderSub1Impor(el) {
     el.innerHTML = `
       <div class="grid-2">
         <div class="card">
-          <div class="card-title" style="margin-bottom:6px;">Tempel Daftar Nama Siswa</div>
-          <div class="card-sub" style="margin-bottom:10px;">Tempel satu nama per baris (atau format: <code>Nama, L/P, NISN, WA</code>)</div>
-          <textarea class="input" id="pasteNamesArea" rows="7" placeholder="Contoh:\nRizky Pratama, L, 0171122334, 628123456789\nSiti Rahma, P, 0171122335, 628123456788"></textarea>
-          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-            <button class="btn btn-primary" id="btnImportPasteNames">Tambahkan ke Daftar Siswa</button>
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <div class="card-title">Impor File Excel (.xlsx/.xlsm) atau CSV</div>
+              <div class="card-sub">Urutan kolom standar: <strong>NAMA</strong> | <strong>NISN</strong> | <strong>TMP LAHIR</strong> | <strong>TAHUN LAHIR</strong></div>
+            </div>
+            <button class="btn btn-outline btn-xs" id="btnDownloadStudentTpl">⬇ Unduh Template</button>
           </div>
-        </div>
-        <div class="card">
-          <div class="card-title" style="margin-bottom:6px;">Impor File Excel (.xlsx/.xlsm) atau CSV</div>
-          <div class="card-sub" style="margin-bottom:12px;">Kolom yang dibaca: <strong>Nama</strong> (wajib), opsional <strong>L/P</strong>, <strong>NIS</strong>, <strong>NISN</strong>, <strong>No WA</strong>.</div>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--text-2);">
+            <div style="font-weight:700;color:var(--text-1);margin-bottom:4px;">Format Kolom Excel (Otomatis Terbaca):</div>
+            <div style="font-family:monospace;font-size:11.5px;overflow-x:auto;white-space:nowrap;">
+              NAMA &nbsp;|&nbsp; NISN &nbsp;|&nbsp; TMP LAHIR &nbsp;|&nbsp; TAHUN LAHIR (YYYY-MM-DD / Tanggal Excel)
+            </div>
+            <div style="margin-top:4px;font-size:11.5px;color:var(--text-3);">Kolom tambahan seperti <code>L/P</code>, <code>NIS</code>, <code>WA</code>, <code>Alamat</code> juga ikut terbaca jika ada di header.</div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Mode Impor Data Siswa</label>
+            <select class="input" id="importStudentMode">
+              <option value="merge" selected>Perbarui yang cocok (NISN/Nama) &amp; tambah siswa baru</option>
+              <option value="replace">Ganti seluruh daftar siswa dengan isi file Excel ini</option>
+            </select>
+          </div>
           <input type="file" class="input" id="importStudentFile" accept=".csv,.xlsx,.xlsm">
           <div id="importStudentLog" style="margin-top:10px;font-size:12.5px;color:var(--text-2);"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">Tempel Langsung dari Excel (Copy–Paste)</div>
+          <div class="card-sub" style="margin-bottom:10px;">Blok 4 kolom di Excel (<code>NAMA</code>, <code>NISN</code>, <code>TMP LAHIR</code>, <code>TAHUN LAHIR</code>), lalu tempel langsung di bawah ini.</div>
+          <textarea class="input" id="pasteNamesArea" rows="8" placeholder="Contoh (boleh langsung Ctrl+V dari Excel):\nABHINAYA SINDHU ARUNA\t3171269363\tKAB. SEMARANG\t2017-08-16\nADAM DZULHILMI\t3173201705\tSALATIGA\t2017-07-02"></textarea>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-primary" id="btnImportPasteNames">Impor ke Daftar Siswa</button>
+          </div>
         </div>
       </div>
     `;
 
+    document.getElementById('btnDownloadStudentTpl').addEventListener('click', () => {
+      const csv = [
+        'NAMA,NISN,TMP LAHIR,TAHUN LAHIR',
+        'ABHINAYA SINDHU ARUNA,3171269363,KAB. SEMARANG,2017-08-16',
+        'ADAM DZULHILMI,3173201705,SALATIGA,2017-07-02'
+      ].join('\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Template_Identitas_Siswa_GuruKelas.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Template identitas siswa berhasil diunduh!');
+    });
+
     document.getElementById('btnImportPasteNames').addEventListener('click', () => {
       const txt = document.getElementById('pasteNamesArea').value.trim();
-      if (!txt) { toast('Tempel minimal satu nama siswa terlebih dahulu.', 'err'); return; }
+      if (!txt) { toast('Tempel minimal satu baris data siswa terlebih dahulu.', 'err'); return; }
       const rows = parseCSVText(txt);
-      let added = 0;
-      rows.forEach(r => {
-        const nama = (r[0] || '').trim();
-        if (!nama) return;
-        state.students.push({
-          id: uid('s'), no: state.students.length + 1,
-          nama, panggilan: nama.split(' ')[0],
-          jk: (r[1] || 'L').toUpperCase().startsWith('P') ? 'P' : 'L',
-          nis: '', nisn: r[2] || '', waOrtu: r[3] || '',
-          tempatLahir: '', tglLahir: '', agama: 'Islam', pendSebelumnya: '', alamat: '',
-          status: 'Aktif', ayah: '', ibu: '', kerjaAyah: '', kerjaIbu: '', wali: '',
-          tb1: '', tb2: '', bb1: '', bb2: '', pendengaran: 'Baik', penglihatan: 'Baik', gigi: 'Baik', prestasi: ''
-        });
-        added++;
-      });
+      const parsed = mapStudentImportRows(rows);
+      if (!parsed.length) { toast('Tidak ada baris data siswa yang valid.', 'err'); return; }
+      const mode = document.getElementById('importStudentMode').value;
+      const { added, updated } = applyImportedStudents(parsed, mode);
       saveState(); ui.subTab.sub1 = 'siswa'; render();
-      toast(`${added} siswa berhasil ditambahkan!`);
+      toast(`Impor selesai: ${added} ditambahkan${updated ? `, ${updated} diperbarui` : ''}!`);
     });
 
     document.getElementById('importStudentFile').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const log = document.getElementById('importStudentLog');
+      log.innerHTML = '<span style="color:var(--text-3);">Membaca file...</span>';
       try {
         let rows = [];
         if (file.name.toLowerCase().endsWith('.csv')) rows = parseCSVText(await file.text());
         else rows = (await parseXlsxFile(file)).rows;
-        if (!rows.length) { log.textContent = 'File kosong atau tidak terbaca.'; return; }
-        let added = 0;
-        rows.forEach((r, idx) => {
-          const joined = r.join(' ').toLowerCase();
-          if (idx === 0 && (joined.includes('nama') || joined.includes('nis'))) return;
-          const nama = r.find(c => c && c.length > 2 && isNaN(Number(c)) && !['L','P'].includes(c.toUpperCase()));
-          if (!nama) return;
-          const jk = r.find(c => ['L','P'].includes((c || '').toUpperCase())) || 'L';
-          state.students.push({
-            id: uid('s'), no: state.students.length + 1, nama, panggilan: nama.split(' ')[0],
-            jk: jk.toUpperCase(), nis: '', nisn: '', waOrtu: '',
-            tempatLahir: '', tglLahir: '', agama: 'Islam', pendSebelumnya: '', alamat: '',
-            status: 'Aktif', ayah: '', ibu: '', kerjaAyah: '', kerjaIbu: '', wali: '',
-            tb1: '', tb2: '', bb1: '', bb2: '', pendengaran: 'Baik', penglihatan: 'Baik', gigi: 'Baik', prestasi: ''
-          });
-          added++;
-        });
-        saveState(); render();
-        toast(`Berhasil mengimpor ${added} siswa dari ${file.name}!`);
+        if (!rows.length) { log.innerHTML = '<span style="color:var(--rose);">File kosong atau tidak terbaca.</span>'; return; }
+        const parsed = mapStudentImportRows(rows);
+        if (!parsed.length) { log.innerHTML = '<span style="color:var(--rose);">Tidak ditemukan baris data siswa pada file ini.</span>'; return; }
+        const mode = document.getElementById('importStudentMode').value;
+        const { added, updated } = applyImportedStudents(parsed, mode);
+        saveState();
+        ui.subTab.sub1 = 'siswa';
+        render();
+        toast(`Berhasil impor dari ${file.name}: ${added} ditambahkan${updated ? `, ${updated} diperbarui` : ''}!`);
       } catch (err) {
-        log.textContent = 'Gagal membaca file: ' + err.message;
+        log.innerHTML = `<span style="color:var(--rose);">Gagal membaca file: ${esc(err.message)}</span>`;
       }
     });
   }
-
   function getResolvedPortalUrl() {
     const custom = String((state.school && state.school.portalUrl) || '').trim();
     if (custom) return custom;
@@ -5249,7 +5537,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div class="media-grid">
           ${list.length ? list.map(m => {
             const targetMapel = findSubjectForMedia(m);
-            const hasCloudHtml = Boolean(m.inlineHtml || m.builtinKey || m.type === 'link');
+            const hasCloudHtml = Boolean(m.hasCloudAsset || m.inlineHtml || m.builtinKey || m.type === 'link');
+            const cloudBadgeTxt = m.hasCloudAsset
+              ? `⚡ Lazy-Load (${Math.max(1, Math.round((m.assetSize || 0) / 1024))} KB)`
+              : (m.inlineHtml ? '☁️ Cloud (Lama)' : (hasCloudHtml ? '☁️ Siap di HP Siswa' : '⚠️ Lokal saja'));
             const slotLbl = m.targetSlot ? `${targetMapel ? targetMapel.nama.slice(0, 16) : m.mapel} · ${formatTargetSlotLabel(targetMapel, m.targetSlot)}` : 'Latihan (Belum ditautkan nilai)';
             const playCount = incomingGameScores.filter(x => x.game_id === m.id).length;
             return `
@@ -5269,7 +5560,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                 <div>
                   <div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;">${esc(m.desc || 'Siap dimainkan di kelas & HP siswa.')}</div>
                   <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                    <span class="badge ${hasCloudHtml ? 'b-emerald' : 'b-rose'}" style="font-size:10.5px;">${hasCloudHtml ? '☁️ Siap di HP Siswa' : '⚠️ Lokal saja'}</span>
+                    <span class="badge ${hasCloudHtml ? 'b-emerald' : 'b-rose'}" style="font-size:10.5px;">${cloudBadgeTxt}</span>
                     <span class="badge ${m.targetSlot ? 'b-indigo' : 'b-slate'}" style="font-size:10.5px;">${m.targetSlot ? '📊 ' + esc(slotLbl) : 'Latihan Saja'}</span>
                     ${playCount > 0 ? `<span class="badge b-amber" style="font-size:10.5px;">${playCount} nilai masuk</span>` : ''}
                   </div>
@@ -5391,12 +5682,28 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             return;
           }
           await storeMediaHtml(id, text);
-          state.mediaItems.unshift({
-            id, title, mapel, type: 'html', topik, desc,
-            favorite: false, tanggal: todayISO(),
-            inlineHtml: text,
-            targetMapelId, targetSlot, scorePolicy
-          });
+          const up = await uploadGameAssetToCloud(id, title, text);
+          if (up.ok) {
+            state.mediaItems.unshift({
+              id, title, mapel, type: 'html', topik, desc,
+              favorite: false, tanggal: todayISO(),
+              hasCloudAsset: true,
+              assetHash: up.hash,
+              assetSize: up.size,
+              assetUpdatedAt: up.updatedAt,
+              targetMapelId, targetSlot, scorePolicy
+            });
+          } else {
+            state.mediaItems.unshift({
+              id, title, mapel, type: 'html', topik, desc,
+              favorite: false, tanggal: todayISO(),
+              inlineHtml: text,
+              targetMapelId, targetSlot, scorePolicy
+            });
+            if (typeof SB_CONFIGURED !== 'undefined' && SB_CONFIGURED && authSession && authSession.user) {
+              toast('Info: Tabel Lazy-Load belum dipasang di Supabase (tersimpan mode biasa). Jalankan supabase_game_lazy_load.sql agar hemat kuota.', 'err');
+            }
+          }
         } else {
           const url = document.getElementById('medUrlInp').value.trim();
           if (!url) { toast('Masukkan URL link media.', 'err'); return; }
@@ -5421,8 +5728,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       if (m) { m.favorite = !m.favorite; saveState(); renderSub5(root); }
     }));
     root.querySelectorAll('[data-mdel]').forEach(b => b.addEventListener('click', () => {
-      state.mediaItems = state.mediaItems.filter(x => x.id !== b.dataset.mdel);
-      saveState(); renderSub5(root); toast('Media dihapus dari katalog.');
+      const delId = b.dataset.mdel;
+      state.mediaItems = state.mediaItems.filter(x => x.id !== delId);
+      deleteGameAssetFromCloud(delId);
+      saveState(); renderSub5(root); toast('Media dihapus dari katalog & cloud.');
     }));
     root.querySelectorAll('[data-mcfg]').forEach(b => b.addEventListener('click', () => {
       const m = state.mediaItems.find(x => x.id === b.dataset.mcfg);
@@ -5564,10 +5873,15 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     return json;
   }
 
+  function activeMetaKey() {
+    return activeStorageKey() + '_cloud_meta';
+  }
+
   async function pushToCloud() {
     if (!SB_CONFIGURED || !authSession || !authSession.user) return;
     try {
       setCloudStatus('Menyimpan ke Cloud...', true);
+      const nowIso = new Date().toISOString();
       await sbFetch('/rest/v1/teacher_workspaces', {
         method: 'POST',
         headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
@@ -5575,31 +5889,59 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           user_id: authSession.user.id,
           email: authSession.user.email || '',
           data: state,
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         })
       });
+      try { localStorage.setItem(activeMetaKey(), JSON.stringify({ updated_at: nowIso })); } catch (e) {}
       setCloudStatus('Tersinkron Cloud', true);
     } catch (e) {
       setCloudStatus('Offline (Tersimpan Lokal)', false);
     }
   }
 
-  async function pullFromCloud() {
+  async function pullFromCloud(forceFull = false) {
     if (!SB_CONFIGURED || !authSession || !authSession.user) return false;
     try {
+      setCloudStatus('Memeriksa pembaruan Cloud...', true);
+      // SMART DELTA CHECK: cek updated_at dulu (~100 byte) sebelum unduh seluruh data kelas!
+      let cachedLocal = null;
+      let cachedMeta = null;
+      try {
+        const r1 = localStorage.getItem(activeStorageKey());
+        if (r1) cachedLocal = JSON.parse(r1);
+        const r2 = localStorage.getItem(activeMetaKey());
+        if (r2) cachedMeta = JSON.parse(r2);
+      } catch (e) {}
+
+      if (!forceFull && cachedLocal && cachedLocal.school && cachedMeta && cachedMeta.updated_at) {
+        const metaRows = await sbFetch('/rest/v1/teacher_workspaces?user_id=eq.' + encodeURIComponent(authSession.user.id) + '&select=updated_at');
+        if (Array.isArray(metaRows) && metaRows.length && metaRows[0].updated_at) {
+          const cloudTs = new Date(metaRows[0].updated_at).getTime();
+          const localTs = new Date(cachedMeta.updated_at).getTime();
+          if (cloudTs <= localTs) {
+            state = ensureStateDefaults(cachedLocal);
+            setCloudStatus('Tersinkron Cloud (Hemat)', true);
+            await migrateLocalHtmlToCloud();
+            await fetchIncomingGameScores(true);
+            return true;
+          }
+        }
+      }
+
       setCloudStatus('Memuat data Cloud...', true);
       const rows = await sbFetch('/rest/v1/teacher_workspaces?user_id=eq.' + encodeURIComponent(authSession.user.id) + '&select=data,updated_at');
       if (Array.isArray(rows) && rows.length && rows[0].data && rows[0].data.school) {
         state = ensureStateDefaults(rows[0].data);
-        try { localStorage.setItem(activeStorageKey(), JSON.stringify(state)); } catch (e) {}
+        try {
+          localStorage.setItem(activeStorageKey(), JSON.stringify(state));
+          if (rows[0].updated_at) localStorage.setItem(activeMetaKey(), JSON.stringify({ updated_at: rows[0].updated_at }));
+        } catch (e) {}
         setCloudStatus('Tersinkron Cloud', true);
         await migrateLocalHtmlToCloud();
         await fetchIncomingGameScores(true);
         return true;
       } else {
-        // First time user: load local cache if exists or fresh workspace with user name
-        let loaded = null;
-        try { const raw = localStorage.getItem(activeStorageKey()); if (raw) loaded = JSON.parse(raw); } catch (e) {}
+        let loaded = cachedLocal;
         state = (loaded && loaded.school) ? loaded : createInitialState(false);
         const metaName = authSession.user.user_metadata && authSession.user.user_metadata.full_name;
         if (metaName && !loaded) state.school.waliNama = metaName;
@@ -5734,7 +6076,21 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
   async function fetchIncomingGameScores(silent = false) {
     let combined = [];
-    // 1. Read local fallback scores (for offline / same-device testing)
+    const uidKey = (authSession && authSession.user && authSession.user.id) ? authSession.user.id : 'local';
+    const cloudCacheKey = 'pak_brewok_cloud_scores_cache_v1_' + uidKey;
+    let cachedCloud = [];
+    let lastTs = '';
+
+    // 1. Read cached cloud scores + local fallback scores
+    try {
+      const rawCache = localStorage.getItem(cloudCacheKey);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (Array.isArray(parsed.rows)) cachedCloud = parsed.rows;
+        if (parsed.lastTs) lastTs = parsed.lastTs;
+      }
+    } catch (e) {}
+
     try {
       const rawLoc = localStorage.getItem(LOCAL_GAME_SCORES_KEY);
       if (rawLoc) {
@@ -5743,17 +6099,25 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       }
     } catch (e) {}
 
-    // 2. Fetch live scores from Supabase student_game_scores
+    // 2. Incremental fetch: tarik HANYA nilai baru setelah lastTs (hemat egress!)
     if (SB_CONFIGURED && authSession && authSession.user) {
       try {
-        const rows = await sbFetch('/rest/v1/student_game_scores?teacher_user_id=eq.' + encodeURIComponent(authSession.user.id) + '&order=created_at.desc&limit=300');
-        if (Array.isArray(rows)) {
-          combined = rows.concat(combined);
+        const basePath = '/rest/v1/student_game_scores?teacher_user_id=eq.' + encodeURIComponent(authSession.user.id) + '&order=created_at.desc&limit=500';
+        const queryPath = lastTs ? (basePath + '&created_at=gt.' + encodeURIComponent(lastTs)) : basePath;
+        const freshRows = await sbFetch(queryPath);
+        if (Array.isArray(freshRows) && freshRows.length) {
+          cachedCloud = freshRows.concat(cachedCloud);
+          const newest = freshRows[0] && freshRows[0].created_at ? freshRows[0].created_at : lastTs;
+          try {
+            localStorage.setItem(cloudCacheKey, JSON.stringify({ lastTs: newest, rows: cachedCloud.slice(0, 2000) }));
+          } catch (e) {}
         }
       } catch (e) {
         if (!silent) toast('Gagal tarik nilai Cloud: ' + (e.message || 'Pastikan supabase_game_nilai.sql sudah dijalankan di Supabase.'), 'err');
       }
     }
+
+    combined = cachedCloud.concat(combined);
 
     // Deduplicate by id
     const seen = new Set();
@@ -5766,7 +6130,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     const applied = applyGameScoresToRaport(incomingGameScores, silent);
     if (!silent && applied === 0) {
-      toast(`Berhasil memuat ${incomingGameScores.length} riwayat nilai game.`);
+      toast(`Berhasil memuat ${incomingGameScores.length} riwayat nilai game (mode hemat kuota).`);
     }
     return incomingGameScores;
   }
@@ -5794,7 +6158,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4.2').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.5').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;

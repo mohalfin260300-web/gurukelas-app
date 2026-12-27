@@ -277,9 +277,30 @@
       let activeCloudCreds = null; // { nisn, pin }
       let deferredInstallPrompt = null;
 
-      async function fetchStudentFromCloud(nisn, pin) {
+      async function fetchStudentFromCloud(nisn, pin, sinceIso = null) {
         if (!SB_CONFIGURED) return { ok: false, offline: true, error: 'Supabase belum dikonfigurasi.' };
+        const cleanNisn = String(nisn || '').trim();
+        const cleanPin = String(pin || '').trim();
         try {
+          // 1. Coba Smart Delta RPC v2 dulu (80 byte jika belum ada perubahan, & tanpa base64/inlineHtml!)
+          const resV2 = await fetch(SB_URL + '/rest/v1/rpc/get_student_portal_data_v2', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY
+            },
+            body: JSON.stringify({ p_nisn: cleanNisn, p_pin: cleanPin, p_since: sinceIso || null })
+          });
+          if (resV2.ok) {
+            const payload = await resV2.json();
+            if (payload && payload.ok && payload.not_modified) {
+              return { ok: true, not_modified: true, updated_at: payload.updated_at || sinceIso };
+            }
+            if (payload && payload.ok && payload.data) return payload;
+            return { ok: false, error: (payload && payload.error) || 'NISN/NIS tidak ditemukan atau PIN Kelas salah.' };
+          }
+          // 2. Fallback otomatis ke RPC v1 jika SQL v4.5 belum dijalankan
           const res = await fetch(SB_URL + '/rest/v1/rpc/get_student_portal_data', {
             method: 'POST',
             headers: {
@@ -287,11 +308,10 @@
               'apikey': SB_KEY,
               'Authorization': 'Bearer ' + SB_KEY
             },
-            body: JSON.stringify({ p_nisn: String(nisn || '').trim(), p_pin: String(pin || '').trim() })
+            body: JSON.stringify({ p_nisn: cleanNisn, p_pin: cleanPin })
           });
           if (!res.ok) {
-            const errTxt = await res.text().catch(() => '');
-            return { ok: false, error: 'Gagal menghubungi Cloud (' + res.status + '). Pastikan supabase_portal_siswa.sql sudah dijalankan.' + (errTxt ? ' ' : '') };
+            return { ok: false, error: 'Gagal menghubungi Cloud (' + res.status + '). Pastikan SQL Supabase sudah dijalankan.' };
           }
           const payload = await res.json();
           if (!payload || !payload.ok || !payload.data) {
@@ -638,10 +658,102 @@
         try { localStorage.setItem(STUDENT_LOCAL_KEY, JSON.stringify(studentProgress)); } catch (e) {}
       }
 
-      // Read uploaded HTML games from shared Teacher App IndexedDB
+      // Local IndexedDB Cache di HP Siswa agar game cukup diunduh 1x (0 KB saat main ulang!)
+      function openStudentGameCacheDb() {
+        return new Promise((res, rej) => {
+          if (!window.indexedDB) { rej(new Error('No IDB')); return; }
+          const req = indexedDB.open('PakBrewokSiswaGameCache_v1', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('assets')) {
+              req.result.createObjectStore('assets', { keyPath: 'gameId' });
+            }
+          };
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        });
+      }
+
+      async function getCachedStudentGame(gameId) {
+        try {
+          const db = await openStudentGameCacheDb();
+          return await new Promise((res) => {
+            const tx = db.transaction('assets', 'readonly');
+            const r = tx.objectStore('assets').get(gameId);
+            r.onsuccess = () => res(r.result || null);
+            r.onerror = () => res(null);
+          });
+        } catch (e) { return null; }
+      }
+
+      async function putCachedStudentGame(gameId, html, hash, updatedAt) {
+        try {
+          const db = await openStudentGameCacheDb();
+          await new Promise((res) => {
+            const tx = db.transaction('assets', 'readwrite');
+            tx.objectStore('assets').put({
+              gameId,
+              html,
+              hash: hash || '',
+              updatedAt: updatedAt || new Date().toISOString()
+            });
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        } catch (e) {}
+      }
+
+      async function fetchStudentGameHtmlFromCloud(gameId) {
+        if (!SB_CONFIGURED || !activeCloudCreds) return { ok: false, error: 'Belum terhubung ke Cloud.' };
+        try {
+          const res = await fetch(SB_URL + '/rest/v1/rpc/get_student_game_html', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SB_KEY,
+              'Authorization': 'Bearer ' + SB_KEY
+            },
+            body: JSON.stringify({
+              p_nisn: activeCloudCreds.nisn,
+              p_pin: activeCloudCreds.pin,
+              p_game_id: gameId
+            })
+          });
+          const txt = await res.text();
+          let j = null;
+          try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+          if (res.ok && j && j.ok && j.html) {
+            return { ok: true, html: j.html, hash: j.content_hash || '', updatedAt: j.updated_at || '' };
+          }
+          return { ok: false, error: (j && (j.error || j.message)) || ('HTTP ' + res.status) };
+        } catch (e) {
+          return { ok: false, error: 'Gagal menghubungi server cloud (cek koneksi internet).' };
+        }
+      }
+
+      // Lazy-Load + Local Cache resolver for HTML games
       async function getPlayableHtml(item) {
-        if (item.inlineHtml) return item.inlineHtml;
-        if (item.builtinKey && BUILTIN_GAMES[item.builtinKey]) return BUILTIN_GAMES[item.builtinKey];
+        if (item.builtinKey && BUILTIN_GAMES[item.builtinKey]) {
+          return { html: BUILTIN_GAMES[item.builtinKey], source: 'builtin' };
+        }
+        // 1. Cek cache lokal HP siswa dulu (0 KB kuota!)
+        const cached = await getCachedStudentGame(item.id);
+        if (cached && cached.html && (!item.assetHash || !cached.hash || cached.hash === item.assetHash)) {
+          return { html: cached.html, source: 'cache' };
+        }
+        // 2. Jika masih game mode lama (inlineHtml), langsung pakai & simpan ke cache
+        if (item.inlineHtml) {
+          await putCachedStudentGame(item.id, item.inlineHtml, item.assetHash || '', item.assetUpdatedAt || '');
+          return { html: item.inlineHtml, source: 'inline' };
+        }
+        // 3. Unduh 1 game ini saja dari Supabase (Lazy-Load) lalu simpan ke cache HP
+        if (SB_CONFIGURED && activeCloudCreds) {
+          const cloudRes = await fetchStudentGameHtmlFromCloud(item.id);
+          if (cloudRes.ok && cloudRes.html) {
+            await putCachedStudentGame(item.id, cloudRes.html, item.assetHash || cloudRes.hash, cloudRes.updatedAt);
+            return { html: cloudRes.html, source: 'cloud' };
+          }
+        }
+        // 4. Fallback terakhir: IndexedDB Aplikasi Guru (jika di perangkat yang sama)
         try {
           if (!window.indexedDB) return null;
           const db = await new Promise((res, rej) => {
@@ -652,13 +764,15 @@
             req.onsuccess = () => res(req.result);
             req.onerror = () => rej(req.error);
           });
-          return await new Promise((res) => {
+          const localHtml = await new Promise((res) => {
             const tx = db.transaction('games', 'readonly');
             const r = tx.objectStore('games').get(item.id);
             r.onsuccess = () => res(r.result ? r.result.html : null);
             r.onerror = () => res(null);
           });
-        } catch (e) { return null; }
+          if (localHtml) return { html: localHtml, source: 'local' };
+        } catch (e) {}
+        return null;
       }
 
       // Helpers
@@ -974,14 +1088,27 @@
             renderArenaGame();
             return;
           }
-          const html = await getPlayableHtml(item);
-          if (!html) { toast('Game ini perlu dimuat dari perangkat yang sama atau server cloud.', 'err'); return; }
+          const origBtnHtml = b.innerHTML;
+          b.disabled = true;
+          b.innerHTML = '⏳ Memuat game...';
+          let resPlay = null;
+          try {
+            resPlay = await getPlayableHtml(item);
+          } finally {
+            b.disabled = false;
+            b.innerHTML = origBtnHtml;
+          }
+          if (!resPlay || !resPlay.html) {
+            toast('Game belum bisa dimuat. Pastikan koneksi internet aktif & SQL Lazy-Load sudah dijalankan.', 'err');
+            return;
+          }
+          if (resPlay.source === 'cloud') toast('⚡ Game selesai diunduh & disimpan di HP (main lagi nanti 0 KB!)');
           activePlayingGame = item;
           const chip = document.getElementById('playerScoreChip');
           if (chip) { chip.classList.add('hidden'); chip.textContent = ''; }
           document.getElementById('playerBadge').textContent = item.mapel;
           document.getElementById('playerTitle').textContent = item.title;
-          document.getElementById('playerIframe').srcdoc = html;
+          document.getElementById('playerIframe').srcdoc = resPlay.html;
           const modal = document.getElementById('gameModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
@@ -1288,11 +1415,16 @@
         const btn = document.getElementById('btnRefreshCloudNow');
         btn.disabled = true;
         btn.textContent = 'Menyegarkan data dari Cloud...';
-        const res = await fetchStudentFromCloud(activeCloudCreds.nisn, activeCloudCreds.pin);
+        const curSess = loadCloudSession();
+        const res = await fetchStudentFromCloud(activeCloudCreds.nisn, activeCloudCreds.pin, curSess && curSess.updated_at);
         btn.disabled = false;
         btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Data Terbaru dari Cloud Guru';
         if (window.lucide) window.lucide.createIcons();
-        if (res.ok && res.data && res.data.students && res.data.students.length) {
+        if (res.ok && res.not_modified) {
+          document.getElementById('syncModal').classList.add('hidden');
+          document.getElementById('syncModal').classList.remove('flex');
+          toast('⚡ Data sudah paling baru (hemat kuota 0 KB)!');
+        } else if (res.ok && res.data && res.data.students && res.data.students.length) {
           teacherData = normalizeTeacherData(res.data);
           const upd = res.updated_at ? new Date(res.updated_at).toLocaleString('id-ID') : todayISO();
           dataSourceLabel = 'Tersinkron Live dari Cloud Guru (' + upd + ')';
@@ -1376,7 +1508,7 @@
       // INIT
       window.addEventListener('DOMContentLoaded', async () => {
         if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-          navigator.serviceWorker.register('./sw-siswa.js?v=4.1').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+          navigator.serviceWorker.register('./sw-siswa.js?v=4.5').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
         }
         if (SB_CONFIGURED) {
           const demoBox = document.getElementById('quickDemoBox');
@@ -1391,9 +1523,12 @@
             activeCloudCreds = cached.creds;
             dataSourceLabel = 'Tersinkron Cloud (memeriksa pembaruan...)';
             loginAsStudent(teacherData.students[0]);
-            // Background live refresh
-            const fresh = await fetchStudentFromCloud(cached.creds.nisn, cached.creds.pin);
-            if (fresh.ok && fresh.data && fresh.data.students && fresh.data.students.length) {
+            // Background Smart Delta check (~80 byte jika belum ada perubahan dari guru!)
+            const fresh = await fetchStudentFromCloud(cached.creds.nisn, cached.creds.pin, cached.updated_at || null);
+            if (fresh.ok && fresh.not_modified) {
+              const upd = (fresh.updated_at || cached.updated_at) ? new Date(fresh.updated_at || cached.updated_at).toLocaleString('id-ID') : todayISO();
+              dataSourceLabel = 'Tersinkron Hemat Cloud (' + upd + ')';
+            } else if (fresh.ok && fresh.data && fresh.data.students && fresh.data.students.length) {
               teacherData = normalizeTeacherData(fresh.data);
               const upd = fresh.updated_at ? new Date(fresh.updated_at).toLocaleString('id-ID') : todayISO();
               dataSourceLabel = 'Tersinkron Live dari Cloud Guru (' + upd + ')';
