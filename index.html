@@ -628,7 +628,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.5</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -637,6 +637,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     <div class="sidebar-foot">
       <div class="offline-pill" id="cloudStatusPill"><span class="offline-dot"></span> <span id="cloudStatusText">Mode Offline</span></div>
+      <button class="sidebar-mini-btn" id="btnQuoteAdminSide" style="background:rgba(217,119,6,0.34);display:none;margin-bottom:6px;">Quotes / FYI (1:1)</button>
       <button class="sidebar-mini-btn" id="btnLogoutSide" style="background:rgba(244,63,94,0.28);display:none;">Keluar Akun</button>
       <div class="sidebar-mini-actions">
         <button class="sidebar-mini-btn" id="btnBackupSide" title="Unduh cadangan JSON">
@@ -5978,6 +5979,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     } else {
       ov.classList.add('open');
     }
+    if (typeof window.__checkQuoteAdminAccess === 'function') window.__checkQuoteAdminAccess(loggedIn);
   }
 
   function showAuthMsg(msg, type) {
@@ -6158,7 +6160,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4.5').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.6').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;
@@ -6180,6 +6182,159 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     });
   }
 
+
+  /* ==================== QUOTES / FYI ADMIN (AKUN 1 - v4.6) ==================== */
+  let isQuoteAdminCached = null;
+  let lastQuoteAdminUid = '';
+  async function checkQuoteAdminAccess(loggedIn) {
+    const btn = document.getElementById('btnQuoteAdminSide');
+    if (!btn) return;
+    if (!loggedIn || !SB_CONFIGURED || !authSession || !authSession.user) {
+      btn.style.display = 'none';
+      isQuoteAdminCached = false;
+      lastQuoteAdminUid = '';
+      return;
+    }
+    const uid = authSession.user.id || '';
+    if (isQuoteAdminCached !== null && lastQuoteAdminUid === uid) {
+      btn.style.display = isQuoteAdminCached ? 'flex' : 'none';
+      return;
+    }
+    try {
+      const ok = await sbFetch('/rest/v1/rpc/is_quote_admin', { method: 'POST', body: '{}' });
+      isQuoteAdminCached = ok === true;
+      lastQuoteAdminUid = uid;
+      btn.style.display = isQuoteAdminCached ? 'flex' : 'none';
+    } catch (e) {
+      btn.style.display = 'none';
+    }
+  }
+  window.__checkQuoteAdminAccess = checkQuoteAdminAccess;
+
+  (function wireAdminQuoteModal() {
+    const btn = document.getElementById('btnQuoteAdminSide');
+    const modal = document.getElementById('adminQuoteModal');
+    const closeBtn = document.getElementById('closeAdminQuoteModal');
+    const fileInput = document.getElementById('quoteFileInput');
+    const uploadBtn = document.getElementById('uploadQuoteBtn');
+    const disableBtn = document.getElementById('disableQuoteBtn');
+    const statusEl = document.getElementById('quoteUploadStatus');
+    if (!btn || !modal) return;
+
+    btn.addEventListener('click', () => { modal.style.display = 'flex'; });
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    const compressSquareImage = (file, size = 800, quality = 0.82) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const minSide = Math.min(img.width, img.height);
+          const sx = Math.round((img.width - minSide) / 2);
+          const sy = Math.round((img.height - minSide) / 2);
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          canvas.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Gagal kompres gambar')), 'image/webp', quality);
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      const wrap = document.getElementById('quotePreviewWrap');
+      const prev = document.getElementById('quotePreviewImg');
+      if (!file) { wrap.style.display = 'none'; return; }
+      prev.src = URL.createObjectURL(file);
+      wrap.style.display = 'block';
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      const file = fileInput.files[0];
+      const caption = (document.getElementById('quoteCaptionInput').value || '').trim();
+      const contentType = document.getElementById('quoteTypeSelect').value;
+      const targetApp = document.getElementById('quoteTargetSelect').value;
+      if (!file) { statusEl.textContent = 'Pilih gambar terlebih dahulu.'; return; }
+      if (!authSession || !authSession.access_token) { statusEl.textContent = 'Silakan login dengan Akun 1.'; return; }
+
+      try {
+        uploadBtn.disabled = true;
+        statusEl.textContent = 'Memotong ke 1:1 & mengompres...';
+        const blob = await compressSquareImage(file, 800, 0.82);
+        const fileName = `${contentType}_1x1_${Date.now()}.webp`;
+
+        statusEl.textContent = 'Mengunggah ke Supabase Storage...';
+        const doUpload = async () => fetch(`${SB_URL}/storage/v1/object/app-quotes/${fileName}`, {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + authSession.access_token,
+            'Content-Type': 'image/webp',
+            'x-upsert': 'true'
+          },
+          body: blob
+        });
+        let upRes = await doUpload();
+        if (upRes.status === 401 && await refreshSupabaseToken()) upRes = await doUpload();
+        if (!upRes.ok) {
+          const errTxt = await upRes.text();
+          throw new Error(errTxt || ('Upload gagal HTTP ' + upRes.status));
+        }
+
+        const publicUrl = `${SB_URL}/storage/v1/object/public/app-quotes/${fileName}`;
+
+        // Nonaktifkan konten aktif sebelumnya
+        await sbFetch('/rest/v1/app_daily_quotes?is_active=eq.true', {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ is_active: false })
+        });
+
+        // Masukkan konten baru
+        await sbFetch('/rest/v1/app_daily_quotes', {
+          method: 'POST',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({
+            image_url: publicUrl,
+            caption,
+            content_type: contentType,
+            target_app: targetApp,
+            is_active: true,
+            updated_by: authSession.user.id
+          })
+        });
+
+        const label = contentType === 'fyi' ? 'For Your Information' : 'Quotes';
+        statusEl.textContent = `Berhasil! ${label} 1:1 aktif (${Math.round(blob.size / 1024)} KB).`;
+        fileInput.value = '';
+        document.getElementById('quotePreviewWrap').style.display = 'none';
+      } catch (err) {
+        statusEl.textContent = 'Gagal: ' + (err.message || err);
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    disableBtn.addEventListener('click', async () => {
+      try {
+        await sbFetch('/rest/v1/app_daily_quotes?is_active=eq.true', {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ is_active: false })
+        });
+        statusEl.textContent = 'Popup pembuka dimatikan.';
+      } catch (err) {
+        statusEl.textContent = 'Gagal: ' + (err.message || err);
+      }
+    });
+  })();
+
   /* ==================== SPLASH SCREEN ==================== */
   (function initSplash() {
     const sp = document.getElementById('splashScreen');
@@ -6195,5 +6350,131 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
 })();
 </script>
+
+<!-- ==================== MODAL KELOLA QUOTES / FYI 1:1 (KHUSUS AKUN 1) ==================== -->
+<div id="adminQuoteModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(15,23,42,.68);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="position:relative;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);color:#0f172a;">
+    <button id="closeAdminQuoteModal" aria-label="Tutup" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;border-radius:999px;background:#e2e8f0;color:#0f172a;font-size:18px;cursor:pointer;">×</button>
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Kelola Quotes / FYI Pembuka (1:1)</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px;">Khusus Akun 1. Gambar otomatis dipotong tengah &amp; dikompres <b>800×800 px WebP</b>.</div>
+
+    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Jenis Konten</label>
+    <select id="quoteTypeSelect" style="width:100%;padding:9px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;">
+      <option value="quote">Quotes Hari Ini</option>
+      <option value="fyi">For Your Information (FYI)</option>
+    </select>
+
+    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Pilih Gambar (Otomatis 1:1)</label>
+    <input type="file" id="quoteFileInput" accept="image/*" style="width:100%;margin-bottom:10px;font-size:13px;" />
+
+    <div id="quotePreviewWrap" style="display:none;margin-bottom:10px;">
+      <div style="font-size:12px;color:#475569;margin-bottom:4px;">Pratinjau 1:1:</div>
+      <div style="width:180px;aspect-ratio:1/1;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#f1f5f9;">
+        <img id="quotePreviewImg" src="" alt="Preview 1:1" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      </div>
+    </div>
+
+    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Keterangan Singkat (Opsional)</label>
+    <input type="text" id="quoteCaptionInput" placeholder="Contoh: Pengingat upacara besok pukul 07.00" style="width:100%;padding:9px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
+
+    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Tampilkan di</label>
+    <select id="quoteTargetSelect" style="width:100%;padding:9px;margin-bottom:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;">
+      <option value="both">Aplikasi Guru &amp; Portal Siswa</option>
+      <option value="teacher">Aplikasi Guru saja</option>
+      <option value="student">Portal Siswa saja</option>
+    </select>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="uploadQuoteBtn" style="flex:1;padding:10px 14px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">Upload &amp; Aktifkan</button>
+      <button id="disableQuoteBtn" style="padding:10px 14px;border:1px solid #dc2626;border-radius:10px;background:#fff;color:#dc2626;font-weight:600;cursor:pointer;">Matikan</button>
+    </div>
+    <div id="quoteUploadStatus" style="margin-top:10px;font-size:12px;color:#475569;min-height:16px;"></div>
+  </div>
+</div>
+
+<!-- ==================== QUOTES / FYI 1:1 POPUP (v4.6) ==================== -->
+<div id="dailyQuoteModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div id="dailyQuoteCard" style="position:relative;max-width:380px;width:100%;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:4px solid #0f766e;">
+    <button id="closeQuoteBtn" aria-label="Tutup" style="position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:none;border-radius:999px;background:rgba(15,23,42,.72);color:#fff;font-size:18px;line-height:1;cursor:pointer;">×</button>
+    <div style="padding:10px 14px 8px;display:flex;align-items:center;justify-content:flex-start;">
+      <span id="dailyQuoteBadge" style="display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px;color:#fff;background:#0f766e;">Quotes Hari Ini</span>
+    </div>
+    <div style="width:100%;aspect-ratio:1/1;background:#f8fafc;overflow:hidden;">
+      <img id="dailyQuoteImg" src="" alt="Quotes / Informasi" style="display:block;width:100%;height:100%;object-fit:cover;" />
+    </div>
+    <div id="dailyQuoteCaptionWrap" style="display:none;padding:12px 16px 4px;text-align:center;font-size:14px;color:#334155;line-height:1.45;"></div>
+    <div style="padding:12px 16px 14px;display:flex;justify-content:center;">
+      <button id="dismissQuoteBtn" style="padding:9px 22px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">Lanjut Masuk</button>
+    </div>
+  </div>
+</div>
+<script>
+(function initDailyQuotePopupV46() {
+  const CURRENT_APP = 'teacher';
+  async function loadQuotePopup() {
+    const cfg = window.APP_CONFIG || {};
+    const urlBase = String(cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+    const apiKey = String(cfg.SUPABASE_PUBLISHABLE_KEY || '');
+    if (!urlBase.startsWith('https://') || apiKey.length < 15) return;
+    try {
+      const url = `${urlBase}/rest/v1/app_daily_quotes?select=id,image_url,caption,content_type,target_app,updated_at&is_active=eq.true&target_app=in.(both,${CURRENT_APP})&order=updated_at.desc&limit=1`;
+      const res = await fetch(url, {
+        headers: { apikey: apiKey, Authorization: 'Bearer ' + apiKey },
+        cache: 'no-store'
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const quote = Array.isArray(rows) ? rows[0] : null;
+      if (!quote || !quote.image_url) return;
+
+      const seenKey = 'pakbrewok_seen_quote_' + CURRENT_APP;
+      const quoteVersion = quote.id + '_' + quote.updated_at;
+      if (localStorage.getItem(seenKey) === quoteVersion) return;
+
+      const modal = document.getElementById('dailyQuoteModal');
+      const card = document.getElementById('dailyQuoteCard');
+      const badge = document.getElementById('dailyQuoteBadge');
+      const img = document.getElementById('dailyQuoteImg');
+      const capWrap = document.getElementById('dailyQuoteCaptionWrap');
+      const dismissBtn = document.getElementById('dismissQuoteBtn');
+      if (!modal || !img) return;
+
+      const isFyi = quote.content_type === 'fyi';
+      if (isFyi) {
+        badge.textContent = 'For Your Information';
+        badge.style.background = '#d97706';
+        card.style.borderTop = '4px solid #d97706';
+        dismissBtn.textContent = 'Saya Mengerti';
+        dismissBtn.style.background = '#d97706';
+      } else {
+        badge.textContent = 'Quotes Hari Ini';
+        badge.style.background = '#0f766e';
+        card.style.borderTop = '4px solid #0f766e';
+        dismissBtn.textContent = 'Lanjut Masuk';
+        dismissBtn.style.background = '#0f766e';
+      }
+
+      img.src = quote.image_url;
+      if (quote.caption && quote.caption.trim()) {
+        capWrap.textContent = quote.caption.trim();
+        capWrap.style.display = 'block';
+      } else {
+        capWrap.style.display = 'none';
+      }
+      modal.style.display = 'flex';
+
+      const close = () => {
+        try { localStorage.setItem(seenKey, quoteVersion); } catch (e) {}
+        modal.style.display = 'none';
+      };
+      document.getElementById('closeQuoteBtn').onclick = close;
+      dismissBtn.onclick = close;
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    } catch (err) {}
+  }
+  setTimeout(loadQuotePopup, 1850);
+})();
+</script>
+
 </body>
 </html>
