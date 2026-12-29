@@ -628,7 +628,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6.1</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -6160,7 +6160,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4.6').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.6.1').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;
@@ -6184,32 +6184,31 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
 
   /* ==================== QUOTES / FYI ADMIN (AKUN 1 - v4.6) ==================== */
-  let isQuoteAdminCached = null;
-  let lastQuoteAdminUid = '';
-  async function checkQuoteAdminAccess(loggedIn) {
+  const QUOTE_ADMIN_EMAIL = 'mohalfin2603200@gmail.com';
+  function checkQuoteAdminAccess(loggedIn) {
     const btn = document.getElementById('btnQuoteAdminSide');
     if (!btn) return;
-    if (!loggedIn || !SB_CONFIGURED || !authSession || !authSession.user) {
-      btn.style.display = 'none';
-      isQuoteAdminCached = false;
-      lastQuoteAdminUid = '';
-      return;
+    let email = '';
+    if (authSession && authSession.user && authSession.user.email) {
+      email = String(authSession.user.email);
+    } else {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (s && s.user && s.user.email) email = String(s.user.email);
+      } catch (e) {}
     }
-    const uid = authSession.user.id || '';
-    if (isQuoteAdminCached !== null && lastQuoteAdminUid === uid) {
-      btn.style.display = isQuoteAdminCached ? 'flex' : 'none';
-      return;
-    }
-    try {
-      const ok = await sbFetch('/rest/v1/rpc/is_quote_admin', { method: 'POST', body: '{}' });
-      isQuoteAdminCached = ok === true;
-      lastQuoteAdminUid = uid;
-      btn.style.display = isQuoteAdminCached ? 'flex' : 'none';
-    } catch (e) {
-      btn.style.display = 'none';
+    const isAdmin = Boolean((loggedIn || email) && email.trim().toLowerCase() === QUOTE_ADMIN_EMAIL.toLowerCase());
+    btn.style.display = isAdmin ? 'flex' : 'none';
+    if (isAdmin) {
+      btn.style.alignItems = 'center';
+      btn.style.justifyContent = 'center';
+      btn.style.background = '#d97706';
+      btn.style.color = '#ffffff';
+      btn.style.fontWeight = '700';
     }
   }
   window.__checkQuoteAdminAccess = checkQuoteAdminAccess;
+  checkQuoteAdminAccess(Boolean(authSession && authSession.user));
 
   (function wireAdminQuoteModal() {
     const btn = document.getElementById('btnQuoteAdminSide');
