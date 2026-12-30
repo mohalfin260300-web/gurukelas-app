@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pak-brewok-siswa-v4-6-1';
+const CACHE_NAME = 'pak-brewok-siswa-v4-6-3';
 const ASSETS = ['./siswa.html', './manifest-siswa.json', './icon-siswa-192.png', './icon-siswa-512.png'];
 
 self.addEventListener('install', (event) => {

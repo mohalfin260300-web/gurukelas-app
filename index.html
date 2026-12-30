@@ -628,7 +628,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6.2</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6.3</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -1233,7 +1233,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     if (updatedCount > 0) {
       saveState();
-      if (!silent) toast(`${updatedCount} nilai game siswa otomatis masuk ke Penilaian Sumatif (Sub 4)!`);
+      if (!silent) toast(`${updatedCount} nilai game siswa otomatis masuk ke Penilaian Sumatif!`);
     }
     return updatedCount;
   }
@@ -1695,11 +1695,11 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   /* ==================== NAVIGATION ==================== */
   const NAV_ITEMS = [
     { id: 'dashboard', label: 'Beranda', mobLabel: 'Beranda', icon: ICONS.home },
-    { id: 'sub1', label: '1. Identitas & Siswa', mobLabel: 'Identitas', icon: ICONS.id },
-    { id: 'sub2', label: '2. Administrasi', mobLabel: 'Admin', icon: ICONS.admin },
-    { id: 'sub3', label: '3. Keuangan Kelas', mobLabel: 'Keuangan', icon: ICONS.finance },
-    { id: 'sub4', label: '4. Raport IKM', mobLabel: 'Raport', icon: ICONS.raport },
-    { id: 'sub5', label: '5. Media Interaktif', mobLabel: 'Media', icon: ICONS.media }
+    { id: 'sub1', label: 'Identitas & Siswa', mobLabel: 'Identitas', icon: ICONS.id },
+    { id: 'sub2', label: 'Administrasi', mobLabel: 'Admin', icon: ICONS.admin },
+    { id: 'sub3', label: 'Keuangan Kelas', mobLabel: 'Keuangan', icon: ICONS.finance },
+    { id: 'sub4', label: 'Raport IKM', mobLabel: 'Raport', icon: ICONS.raport },
+    { id: 'sub5', label: 'Media Interaktif', mobLabel: 'Media', icon: ICONS.media }
   ];
 
   function renderNav() {
@@ -1798,22 +1798,22 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
       <section class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label"><span>Siswa Aktif</span><span class="badge b-teal">Sub 1</span></div>
+          <div class="kpi-label"><span>Siswa Aktif</span><span class="badge b-teal">Identitas</span></div>
           <div class="kpi-val">${sts.length} <span style="font-size:13px;font-weight:600;color:var(--text-3);">siswa</span></div>
           <div class="kpi-sub">Total terdaftar: ${state.students.length}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label"><span>Kehadiran Hari Ini</span><span class="badge b-emerald">Sub 2</span></div>
+          <div class="kpi-label"><span>Kehadiran Hari Ini</span><span class="badge b-emerald">Admin</span></div>
           <div class="kpi-val">${todayRec && todayRec.holiday ? 'Libur' : pctHadir + '%'}</div>
           <div class="kpi-sub">${todayRec && todayRec.holiday ? 'Hari ditandai libur' : `${hadirToday} dari ${sts.length} hadir`}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label"><span>Tabungan / Kas</span><span class="badge b-amber">Sub 3</span></div>
+          <div class="kpi-label"><span>Tabungan / Kas</span><span class="badge b-amber">Keuangan</span></div>
           <div class="kpi-val" style="font-size:17px;">${rp(fin.tabSaldo)}</div>
           <div class="kpi-sub">Kas Kelas: <strong>${rp(fin.kasSaldo)}</strong></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label"><span>Nilai Rapor Terisi</span><span class="badge b-indigo">Sub 4</span></div>
+          <div class="kpi-label"><span>Nilai Rapor Terisi</span><span class="badge b-indigo">Raport</span></div>
           <div class="kpi-val">${pctRapor}%</div>
           <div class="kpi-sub">${state.raport.subjects.length} mapel aktif</div>
         </div>
@@ -1822,8 +1822,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       <section class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Pintasan Cepat 5 Sub Terpadu</div>
-            <div class="card-sub">Data identitas & mapel otomatis terintegrasi dari Sub 1 hingga Sub 5 Media Pembelajaran</div>
+            <div class="card-title">Pintasan Cepat Menu Terpadu</div>
+            <div class="card-sub">Data identitas, administrasi, keuangan, rapor & media pembelajaran otomatis terintegrasi</div>
           </div>
         </div>
         <div class="shortcut-grid">
@@ -1881,7 +1881,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div class="card-head">
           <div>
             <div class="card-title">Catatan Bebas Guru (Dashboard Luar)</div>
-            <div class="card-sub">Papan catatan cepat di luar 5 sub untuk ide mengajar, titipan orang tua, & pengingat harian</div>
+            <div class="card-sub">Papan catatan cepat untuk ide mengajar, titipan orang tua, & pengingat harian</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <input type="text" class="input" id="tnSearch" value="${esc(ui.noteSearch)}" placeholder="Cari catatan..." style="max-width:160px;padding:6px 10px;font-size:12px;">
@@ -2035,24 +2035,24 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       const q = gs.value.trim().toLowerCase();
       if (!q) { gd.classList.remove('open'); return; }
       const menuHits = [
-        { label: 'Identitas Sekolah & Wali Kelas', jump: 'sub1:sekolah', tag: 'Sub 1' },
-        { label: 'Data Siswa & Orang Tua', jump: 'sub1:siswa', tag: 'Sub 1' },
-        { label: 'Absensi Harian & Rekap', jump: 'sub2:absensi', tag: 'Sub 2' },
-        { label: 'Jurnal Mengajar', jump: 'sub2:jurnal', tag: 'Sub 2' },
-        { label: 'Catatan Kejadian Siswa', jump: 'sub2:kejadian', tag: 'Sub 2' },
-        { label: 'Jadwal & Piket Kelas', jump: 'sub2:jadwal', tag: 'Sub 2' },
-        { label: 'Inventaris & Denah Kelas', jump: 'sub2:inventaris', tag: 'Sub 2' },
-        { label: 'Tabungan Siswa', jump: 'sub3:tabungan', tag: 'Sub 3' },
-        { label: 'Uang Kas Kelas', jump: 'sub3:kas', tag: 'Sub 3' },
-        { label: 'Tutup Buku & Cek Fisik', jump: 'sub3:tutupbuku', tag: 'Sub 3' },
-        { label: 'Pengaturan Mapel, TP, LM & Ekskul', jump: 'sub4:pengaturan', tag: 'Sub 4' },
-        { label: 'Impor Excel / Word / PDF', jump: 'sub4:impor', tag: 'Sub 4' },
-        { label: 'Asesmen Formatif (Deskripsi)', jump: 'sub4:formatif', tag: 'Sub 4' },
-        { label: 'Asesmen Sumatif (Nilai Angka)', jump: 'sub4:sumatif', tag: 'Sub 4' },
-        { label: 'Katrol Nilai Rapor', jump: 'sub4:katrol', tag: 'Sub 4' },
-        { label: 'Kokurikuler (P5 / Program Sekolah)', jump: 'sub4:kokurikuler', tag: 'Sub 4' },
-        { label: 'Leger (Umum & Tahfidz) & Cetak Rapor', jump: 'sub4:cetak', tag: 'Sub 4' },
-        { label: 'Media Pembelajaran Interaktif & Game HTML', jump: 'sub5:media', tag: 'Sub 5' }
+        { label: 'Identitas Sekolah & Wali Kelas', jump: 'sub1:sekolah', tag: 'Identitas' },
+        { label: 'Data Siswa & Orang Tua', jump: 'sub1:siswa', tag: 'Identitas' },
+        { label: 'Absensi Harian & Rekap', jump: 'sub2:absensi', tag: 'Administrasi' },
+        { label: 'Jurnal Mengajar', jump: 'sub2:jurnal', tag: 'Administrasi' },
+        { label: 'Catatan Kejadian Siswa', jump: 'sub2:kejadian', tag: 'Administrasi' },
+        { label: 'Jadwal & Piket Kelas', jump: 'sub2:jadwal', tag: 'Administrasi' },
+        { label: 'Inventaris & Denah Kelas', jump: 'sub2:inventaris', tag: 'Administrasi' },
+        { label: 'Tabungan Siswa', jump: 'sub3:tabungan', tag: 'Keuangan' },
+        { label: 'Uang Kas Kelas', jump: 'sub3:kas', tag: 'Keuangan' },
+        { label: 'Tutup Buku & Cek Fisik', jump: 'sub3:tutupbuku', tag: 'Keuangan' },
+        { label: 'Pengaturan Mapel, TP, LM & Ekskul', jump: 'sub4:pengaturan', tag: 'Raport IKM' },
+        { label: 'Impor Excel / Word / PDF', jump: 'sub4:impor', tag: 'Raport IKM' },
+        { label: 'Asesmen Formatif (Deskripsi)', jump: 'sub4:formatif', tag: 'Raport IKM' },
+        { label: 'Asesmen Sumatif (Nilai Angka)', jump: 'sub4:sumatif', tag: 'Raport IKM' },
+        { label: 'Katrol Nilai Rapor', jump: 'sub4:katrol', tag: 'Raport IKM' },
+        { label: 'Kokurikuler (P5 / Program Sekolah)', jump: 'sub4:kokurikuler', tag: 'Raport IKM' },
+        { label: 'Leger (Umum & Tahfidz) & Cetak Rapor', jump: 'sub4:cetak', tag: 'Raport IKM' },
+        { label: 'Media Pembelajaran Interaktif & Game HTML', jump: 'sub5:media', tag: 'Media' }
       ].filter(m => m.label.toLowerCase().includes(q));
       const studentHits = state.students.filter(s =>
         s.nama.toLowerCase().includes(q) || (s.nisn || '').includes(q) || (s.nis || '').includes(q)
@@ -2166,7 +2166,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                   </td>
                 </tr>
               `;
-            }).join('') : '<tr><td colspan="5" class="center" style="padding:18px;color:var(--text-3);">Belum ada siswa aktif di Sub 1.</td></tr>'}
+            }).join('') : '<tr><td colspan="5" class="center" style="padding:18px;color:var(--text-3);">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -2243,7 +2243,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       ui.selectedMapelId = state.raport.subjects[0] ? state.raport.subjects[0].id : '';
       ui.selectedStudentPrintId = '';
       saveState(); closeModal(); render();
-      toast('Semua data contoh dikosongkan. Silakan isi Sub 1!');
+      toast('Semua data contoh dikosongkan. Silakan isi data di Identitas & Siswa!');
     });
     document.getElementById('btnRestoreDemoData').addEventListener('click', () => {
       state = createInitialState(false);
@@ -2260,7 +2260,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Sub 1 · Identitas Sekolah & Siswa</div>
+          <div class="page-title">Identitas Sekolah & Siswa</div>
           <div class="page-desc">Pusat data induk yang otomatis terintegrasi ke Administrasi, Keuangan, dan Raport</div>
         </div>
       </div>
@@ -3129,7 +3129,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Sub 2 · Administrasi Kelas</div>
+          <div class="page-title">Administrasi Kelas</div>
           <div class="page-desc">Absensi harian otomatis tersinkron ke Rapor, ditambah Jurnal, Catatan Perilaku, Piket, dan Denah</div>
         </div>
       </div>
@@ -3202,7 +3202,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                     </td>
                     <td><input class="input" style="padding:6px 9px;font-size:12.5px;" data-att-note="${s.id}" value="${esc(rec.note || '')}" placeholder="Keterangan izin/sakit..."></td>
                   </tr>`;
-                }).join('') : '<tr><td colspan="4" class="center" style="padding:20px;color:var(--text-3);">Belum ada siswa aktif di Sub 1.</td></tr>'}
+                }).join('') : '<tr><td colspan="4" class="center" style="padding:20px;color:var(--text-3);">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
               </tbody>
             </table>
           </div>
@@ -3212,7 +3212,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Rekap Kehadiran Semester (Auto-Sync ke Sub 4 Rapor)</div>
+            <div class="card-title">Rekap Kehadiran Semester (Auto-Sync ke Rapor)</div>
             <div class="card-sub">Total dari ${Object.values(state.admin.attendance).filter(d => !d.holiday).length} hari efektif tercatat</div>
           </div>
         </div>
@@ -3569,8 +3569,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Sub 3 · Keuangan Kelas</div>
-          <div class="page-desc">Tabungan Siswa dan Uang Kas Kelas dipisahkan ketat · Data siswa & WA Ortu terintegrasi dari Sub 1</div>
+          <div class="page-title">Keuangan Kelas</div>
+          <div class="page-desc">Tabungan Siswa dan Uang Kas Kelas dipisahkan ketat · Data siswa & WA Ortu terintegrasi otomatis</div>
         </div>
       </div>
       <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
@@ -3619,7 +3619,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>No</th><th>Nama Siswa</th><th>No. WA Ortu (Sub 1)</th><th class="num">Saldo Saat Ini</th><th class="center">Aksi</th></tr></thead>
+            <thead><tr><th>No</th><th>Nama Siswa</th><th>No. WA Ortu</th><th class="num">Saldo Saat Ini</th><th class="center">Aksi</th></tr></thead>
             <tbody>
               ${sts.length ? sts.map(s => {
                 const bal = getStudentSavingsBalance(s.id);
@@ -3633,7 +3633,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                     <button class="btn btn-outline btn-xs" data-wa-tab="${s.id}">${ICONS.copy} WA Ortu</button>
                   </td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="5" class="center" style="padding:20px;color:var(--text-3);">Belum ada siswa aktif di Sub 1.</td></tr>'}
+              }).join('') : '<tr><td colspan="5" class="center" style="padding:20px;color:var(--text-3);">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -3750,7 +3750,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Buku Uang Kas per Siswa (Terintegrasi Sub 1)</div>
+            <div class="card-title">Buku Uang Kas per Siswa</div>
             <div class="card-sub">Saldo Kas Aktif: <strong>${rp(fin.kasSaldo)}</strong> · Masuk: ${rp(fin.kasMasuk)} · Keluar: ${rp(fin.kasKeluar)}</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -3761,7 +3761,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>No</th><th>Nama Siswa</th><th>No. WA Ortu (Sub 1)</th><th class="num">Total Kas Disetor</th><th class="center">Aksi</th></tr></thead>
+            <thead><tr><th>No</th><th>Nama Siswa</th><th>No. WA Ortu</th><th class="num">Total Kas Disetor</th><th class="center">Aksi</th></tr></thead>
             <tbody>
               ${sts.length ? sts.map(s => {
                 const tot = getStudentKasTotal(s.id);
@@ -3775,7 +3775,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                     <button class="btn btn-outline btn-xs" data-wa-kas-st="${s.id}">${ICONS.copy} WA Ortu</button>
                   </td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="5" class="center" style="padding:20px;color:var(--text-3);">Belum ada siswa aktif di Sub 1.</td></tr>'}
+              }).join('') : '<tr><td colspan="5" class="center" style="padding:20px;color:var(--text-3);">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -4007,8 +4007,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Sub 4 · Raport Kurikulum Merdeka (IKM)</div>
-          <div class="page-desc">Identitas Sekolah & Siswa otomatis dari Sub 1 · Ketidakhadiran otomatis dari Sub 2 · Dukung impor Excel, Word & PDF</div>
+          <div class="page-title">Raport Kurikulum Merdeka (IKM)</div>
+          <div class="page-desc">Identitas Sekolah & Siswa serta ketidakhadiran terintegrasi otomatis · Dukung impor Excel, Word & PDF</div>
         </div>
       </div>
       <div class="tabs-bar">
@@ -4285,7 +4285,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
               ${prev.lines.length ? prev.lines.slice(0, 40).map((l, i) => `<div><span style="color:var(--text-3);">${i + 1}.</span> ${esc(l)}</div>`).join('') : '<em>Teks tidak terdeteksi langsung (misal PDF hasil scan gambar), namun tetap bisa disimpan ke Arsip Lampiran.</em>'}
             </div>
           </div>
-        ` : `<div class="info-banner">Tip: Untuk <strong>Nilai Sumatif dari Excel/CSV</strong>, pastikan kolom pertama berisi Nama Siswa (sesuai Sub 1) diikuti kolom angka nilai Sumatif 1, 2, dst. Untuk <strong>Word/PDF</strong>, tiap paragraf/baris dapat langsung diimpor menjadi daftar TP atau LM.</div>`}
+        ` : `<div class="info-banner">Tip: Untuk <strong>Nilai Sumatif dari Excel/CSV</strong>, pastikan kolom pertama berisi Nama Siswa (sesuai Data Siswa) diikuti kolom angka nilai Sumatif 1, 2, dst. Untuk <strong>Word/PDF</strong>, tiap paragraf/baris dapat langsung diimpor menjadi daftar TP atau LM.</div>`}
       </div>
 
       <div class="card">
@@ -4368,7 +4368,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             matched++;
           });
           ui.importPreview = null; saveState(); renderSub4Impor(el);
-          toast(matched ? `Nilai sumatif ${matched} siswa berhasil diimpor!` : 'Tidak ada nama siswa yang cocok dengan Sub 1.', matched ? 'ok' : 'err');
+          toast(matched ? `Nilai sumatif ${matched} siswa berhasil diimpor!` : 'Tidak ada nama siswa yang cocok dengan Data Siswa.', matched ? 'ok' : 'err');
         }
       });
     }
@@ -4431,7 +4431,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                     ${!desc.descTinggi && !desc.descRendah ? '<span style="color:var(--text-3);">Belum ada TP yang dipilih tampil (T: 1)</span>' : ''}
                   </td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="5" class="center">Belum ada siswa aktif di Sub 1.</td></tr>'}
+              }).join('') : '<tr><td colspan="5" class="center">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -4528,7 +4528,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                   '<option value="sts">STS</option><option value="nonTes">SAS Non-Tes</option><option value="tes">SAS Tes</option>';
               })()}
             </select>
-            <button type="button" class="btn btn-primary btn-xs" id="btnS4CopyToSumatif">Salin ke Sub 4</button>
+            <button type="button" class="btn btn-primary btn-xs" id="btnS4CopyToSumatif">Salin ke Sumatif</button>
           </div>
         </div>
 
@@ -4575,7 +4575,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                     <td class="center">${nilaiHarian !== null ? `<span class="badge ${nilaiHarian >= 75 ? 'b-emerald' : 'b-amber'}" style="font-size:13.5px;padding:4px 12px;">${nilaiHarian}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>
                     <td class="center">${nilaiHarian !== null ? '<span class="badge b-teal">✓ Masuk</span>' : '<span class="badge b-slate">Belum</span>'}</td>
                   </tr>`;
-                }).join('') : '<tr><td colspan="5" class="center" style="padding:18px;color:var(--text-3);">Belum ada siswa aktif di Sub 1.</td></tr>'}
+                }).join('') : '<tr><td colspan="5" class="center" style="padding:18px;color:var(--text-3);">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
               </tbody>
             </table>
           `}
@@ -4613,7 +4613,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       });
       if (copied > 0) {
         saveState();
-        toast(`${copied} Nilai Harian berhasil disalin ke Sumatif Sub 4!`);
+        toast(`${copied} Nilai Harian berhasil disalin ke Penilaian Sumatif!`);
       } else {
         toast('Belum ada Nilai Harian pada filter ini untuk disalin.', 'err');
       }
@@ -4629,8 +4629,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         rows.push([s.no, s.nisn || '', s.nama, gTitle, val, mySc.length]);
       });
       const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(`Nilai_Harian_Sub4_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}_${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
-      toast('Rekap Nilai Harian Sub 4 berhasil diunduh (.csv)!');
+      downloadFile(`Nilai_Harian_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}_${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+      toast('Rekap Nilai Harian berhasil diunduh (.csv)!');
     });
   }
 
@@ -4688,7 +4688,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                   <td class="center" style="font-weight:700;color:var(--text-2);">${calc.naMurni !== null ? calc.naMurni : '-'}</td>
                   <td class="center" style="font-weight:800;font-size:14px;color:var(--primary);">${calc.naRapor !== null ? calc.naRapor : '-'}${calc.isKatroled ? ' <span title="Hasil Katrol" style="color:#d97706;font-size:11px;">★</span>' : ''}</td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="10" class="center">Belum ada siswa aktif di Sub 1.</td></tr>'}
+              }).join('') : '<tr><td colspan="10" class="center">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -4904,7 +4904,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div class="card-head">
           <div>
             <div class="card-title">Ekstrakurikuler, Catatan Wali Kelas & Sinkronisasi Absensi</div>
-            <div class="card-sub">Ketidakhadiran S/I/A otomatis ditarik dari Sub 2 (bisa dikosongkan untuk ikut otomatis atau diisi jika perlu penyesuaian)</div>
+            <div class="card-sub">Ketidakhadiran S/I/A otomatis ditarik dari Absensi Harian (bisa dikosongkan untuk ikut otomatis atau diisi jika perlu penyesuaian)</div>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;">
@@ -4917,7 +4917,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
                   <strong>${esc(s.no)}. ${esc(s.nama)}</strong>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <span class="badge b-teal">Auto Sub 2 → S:${att.autoS} I:${att.autoI} A:${att.autoA}</span>
+                    <span class="badge b-teal">Auto Absensi → S:${att.autoS} I:${att.autoI} A:${att.autoA}</span>
                     <button class="btn btn-outline btn-xs" data-add-ek-st="${s.id}">+ Tambah Ekskul</button>
                   </div>
                 </div>
@@ -4938,7 +4938,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                     <textarea class="input" style="min-height:58px;" data-cat-wali="${s.id}" placeholder="Pesan motivasi & perkembangan siswa...">${esc(state.raport.catatanWali[s.id] || '')}</textarea>
                   </div>
                   <div class="field">
-                    <label>Penyesuaian Absensi Rapor (Kosongkan = Otomatis Sub 2)</label>
+                    <label>Penyesuaian Absensi Rapor (Kosongkan = Otomatis dari Absensi)</label>
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
                       <input type="number" min="0" class="input" data-ov-att="${s.id}:S" value="${esc(ov.S)}" placeholder="S (${att.autoS})">
                       <input type="number" min="0" class="input" data-ov-att="${s.id}:I" value="${esc(ov.I)}" placeholder="I (${att.autoI})">
@@ -5099,7 +5099,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           </div>
         </div>
         <div id="printableDocArea">
-          ${st ? buildPrintableDocumentHtml(st, ui.selectedDocType) : '<p style="color:var(--text-3);">Tambahkan siswa di Sub 1 untuk melihat pratinjau dokumen.</p>'}
+          ${st ? buildPrintableDocumentHtml(st, ui.selectedDocType) : '<p style="color:var(--text-3);">Tambahkan siswa di menu Identitas & Siswa untuk melihat pratinjau dokumen.</p>'}
         </div>
       </div>
     `;
@@ -5374,15 +5374,358 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     `;
   }
 
-  /* ==================== BACKUP & RESTORE JSON ==================== */
-  function doBackupJson() {
-    const fname = `Backup_GuruKelas_${(state.school.kelas || 'SD').replace(/\s+/g, '_')}_${todayISO()}.json`;
-    downloadFile(fname, JSON.stringify(state, null, 2), 'application/json');
-    toast('File backup JSON berhasil diunduh!');
+  /* ==================== FULL BACKUP & RESTORE ALL-IN-ONE (v4.6.3) ==================== */
+  function getBackupUidKey() {
+    return (typeof authSession !== 'undefined' && authSession && authSession.user && authSession.user.id)
+      ? authSession.user.id
+      : 'local';
+  }
+  function getLastBackupMeta() {
+    try {
+      const raw = localStorage.getItem('pak_brewok_last_backup_meta_' + getBackupUidKey());
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function setLastBackupMeta(meta) {
+    try {
+      localStorage.setItem('pak_brewok_last_backup_meta_' + getBackupUidKey(), JSON.stringify(meta));
+    } catch (e) {}
+  }
+  function getPreRestoreSnapshot() {
+    try {
+      const raw = localStorage.getItem('pak_brewok_pre_restore_snap_' + getBackupUidKey());
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function savePreRestoreSnapshot() {
+    try {
+      const snap = {
+        savedAt: new Date().toISOString(),
+        state: JSON.parse(JSON.stringify(state))
+      };
+      localStorage.setItem('pak_brewok_pre_restore_snap_' + getBackupUidKey(), JSON.stringify(snap));
+    } catch (e) {}
+  }
+  function formatBackupDateTime(iso) {
+    if (!iso) return 'Belum pernah backup';
+    try {
+      return new Date(iso).toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    } catch (e) { return String(iso); }
+  }
+
+  async function collectAllGameScoresForBackup() {
+    let all = [];
+    const canCloud = (typeof SB_CONFIGURED !== 'undefined' && SB_CONFIGURED && typeof authSession !== 'undefined' && authSession && authSession.user);
+    if (canCloud) {
+      try {
+        const rows = await sbFetch('/rest/v1/student_game_scores?teacher_user_id=eq.' + encodeURIComponent(authSession.user.id) + '&order=created_at.desc&limit=2000');
+        if (Array.isArray(rows)) all = all.concat(rows);
+      } catch (e) {}
+    }
+    if (Array.isArray(incomingGameScores) && incomingGameScores.length) {
+      all = all.concat(incomingGameScores);
+    }
+    try {
+      const rawLoc = localStorage.getItem(LOCAL_GAME_SCORES_KEY);
+      if (rawLoc) {
+        const arr = JSON.parse(rawLoc);
+        if (Array.isArray(arr)) all = all.concat(arr);
+      }
+    } catch (e) {}
+    const seen = new Set();
+    return all.filter(x => {
+      if (!x) return false;
+      const k = x.id || `${x.student_id}_${x.game_id}_${x.score}_${x.created_at}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }).map(x => ({
+      student_id: String(x.student_id || ''),
+      student_nisn: String(x.student_nisn || ''),
+      student_name: String(x.student_name || 'Siswa'),
+      game_id: String(x.game_id || ''),
+      game_title: String(x.game_title || 'Game Interaktif'),
+      mapel: String(x.mapel || ''),
+      target_mapel_id: String(x.target_mapel_id || ''),
+      target_slot: String(x.target_slot || ''),
+      score: Number(x.score || 0),
+      correct_count: Number(x.correct_count || 0),
+      total_questions: Number(x.total_questions || 0),
+      detail: String(x.detail || ''),
+      created_at: x.created_at || new Date().toISOString()
+    }));
+  }
+
+  async function doBackupJson(statusEl) {
+    const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+    try {
+      setStatus('Mengumpulkan seluruh data kelas & file game interaktif...');
+      const clonedState = JSON.parse(JSON.stringify(state));
+      const gameAssets = {};
+      let gameHtmlCount = 0;
+
+      const items = Array.isArray(clonedState.mediaItems) ? clonedState.mediaItems : [];
+      for (let i = 0; i < items.length; i++) {
+        const m = items[i];
+        if (!m || m.builtinKey || m.type === 'link') continue;
+        setStatus(`Mengemas game HTML (${i + 1}/${items.length}): ${m.title || 'Game'}...`);
+        const htmlContent = await loadMediaHtml(m);
+        if (htmlContent) {
+          gameAssets[m.id] = {
+            title: m.title || 'Game Interaktif',
+            html: htmlContent
+          };
+          gameHtmlCount++;
+        }
+        // Keep payload clean without duplicate inlineHtml inside state
+        delete m.inlineHtml;
+      }
+
+      setStatus('Mengumpulkan riwayat nilai harian game...');
+      const gameScores = await collectAllGameScoresForBackup();
+
+      const exportedAt = new Date().toISOString();
+      const payload = {
+        _backupFormat: 'pak_brewok_all_in_one_v2',
+        _appVersion: '4.6.3',
+        _exportedAt: exportedAt,
+        _meta: {
+          sekolah: (clonedState.school && clonedState.school.namaSekolah) || '',
+          kelas: (clonedState.school && clonedState.school.kelas) || '',
+          waliNama: (clonedState.school && clonedState.school.waliNama) || '',
+          tahunAjaran: (clonedState.school && clonedState.school.tahunAjaran) || '',
+          semester: (clonedState.school && clonedState.school.semester) || '',
+          studentCount: Array.isArray(clonedState.students) ? clonedState.students.length : 0,
+          subjectCount: (clonedState.raport && Array.isArray(clonedState.raport.subjects)) ? clonedState.raport.subjects.length : 0,
+          mediaCount: items.length,
+          gameHtmlCount,
+          gameScoreCount: gameScores.length
+        },
+        state: clonedState,
+        gameAssets,
+        gameScores
+      };
+
+      const safeKelas = ((clonedState.school && clonedState.school.kelas) || 'SD').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const fname = `Backup_Full_GuruKelas_${safeKelas}_${todayISO()}.json`;
+      const jsonStr = JSON.stringify(payload);
+      downloadFile(fname, jsonStr, 'application/json');
+
+      setLastBackupMeta({ exportedAt, fname, sizeKB: Math.max(1, Math.round(jsonStr.length / 1024)), meta: payload._meta });
+      setStatus(`Selesai! File ${fname} berhasil diunduh (${Math.max(1, Math.round(jsonStr.length / 1024))} KB).`);
+      toast(`Full Backup berhasil diunduh! (${payload._meta.studentCount} siswa, ${gameHtmlCount} game HTML, ${gameScores.length} nilai game)`);
+      return true;
+    } catch (err) {
+      setStatus('Gagal membuat backup: ' + (err.message || err));
+      toast('Gagal membuat backup: ' + (err.message || err), 'err');
+      return false;
+    }
+  }
+
+  function openBackupCenterModal(defaultMode = 'backup') {
+    const lastMeta = getLastBackupMeta();
+    const snap = getPreRestoreSnapshot();
+    const customGames = (state.mediaItems || []).filter(m => m && !m.builtinKey && m.type !== 'link').length;
+    const scoreCount = Array.isArray(incomingGameScores) ? incomingGameScores.length : 0;
+
+    const bodyHtml = `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:linear-gradient(135deg,#f0fdfa,#ecfeff);border:1px solid #99f6e4;border-radius:12px;padding:14px;">
+          <div style="font-weight:800;color:#0f4c5c;font-size:14px;margin-bottom:4px;">1 File Backup Utuh (All-in-One .JSON)</div>
+          <div style="font-size:12.5px;color:#334155;line-height:1.5;">
+            Unduh kapan saja. Jika file ini di-upload ke <strong>akun kosongan</strong> atau perangkat baru, seluruh data otomatis terisi lengkap: identitas sekolah & guru, data siswa, absensi, jurnal, keuangan, penilaian rapor, file HTML game interaktif, dan riwayat nilai game.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;">
+            <span class="badge b-teal">Siswa: ${state.students.length}</span>
+            <span class="badge b-indigo">Mapel: ${(state.raport && state.raport.subjects ? state.raport.subjects.length : 0)}</span>
+            <span class="badge b-emerald">Game HTML: ${customGames}</span>
+            <span class="badge b-amber">Nilai Game: ${scoreCount}</span>
+          </div>
+          <div style="margin-top:10px;font-size:11.5px;color:#475569;">
+            Terakhir backup: <strong>${esc(formatBackupDateTime(lastMeta && lastMeta.exportedAt))}</strong>${lastMeta && lastMeta.sizeKB ? ` (${lastMeta.sizeKB} KB)` : ''}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+          <button type="button" class="btn btn-primary" id="btnDoFullBackupNow" style="justify-content:center;padding:12px 14px;">
+            Unduh Full Backup (.JSON)
+          </button>
+          <button type="button" class="btn btn-outline" id="btnPickRestoreFileNow" style="justify-content:center;padding:12px 14px;">
+            Upload & Pulihkan Backup (.JSON)
+          </button>
+        </div>
+
+        <div id="backupActionStatus" style="font-size:12.5px;color:#0f4c5c;min-height:18px;"></div>
+
+        ${snap ? `
+        <div style="border-top:1px dashed #cbd5e1;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:12px;color:#64748b;">
+            Tersedia cadangan otomatis sebelum restore terakhir (${esc(formatBackupDateTime(snap.savedAt))}).
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" id="btnUndoLastRestore">Urungkan Restore Terakhir</button>
+        </div>` : ''}
+      </div>
+    `;
+    openModal('Pusat Backup & Restore Data', bodyHtml, '<button class="btn btn-outline" id="mCloseBackup">Tutup</button>');
+    document.getElementById('mCloseBackup').addEventListener('click', closeModal);
+
+    const statusEl = document.getElementById('backupActionStatus');
+    document.getElementById('btnDoFullBackupNow').addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Mengemas Backup...';
+      await doBackupJson(statusEl);
+      btn.disabled = false;
+      btn.textContent = 'Unduh Full Backup (.JSON)';
+    });
+
+    document.getElementById('btnPickRestoreFileNow').addEventListener('click', () => {
+      document.getElementById('restoreJsonInput').click();
+    });
+
+    const undoBtn = document.getElementById('btnUndoLastRestore');
+    if (undoBtn && snap && snap.state) {
+      undoBtn.addEventListener('click', async () => {
+        if (!confirm('Kembalikan data ke kondisi tepat sebelum restore terakhir?')) return;
+        state = ensureStateDefaults(snap.state);
+        saveState();
+        if (typeof pushToCloud === 'function') await pushToCloud();
+        render();
+        closeModal();
+        toast('Data berhasil dikembalikan ke kondisi sebelum restore terakhir.');
+      });
+    }
+
+    if (defaultMode === 'restore') {
+      setTimeout(() => document.getElementById('restoreJsonInput').click(), 120);
+    }
   }
 
   function triggerRestoreJson() {
-    document.getElementById('restoreJsonInput').click();
+    openBackupCenterModal('restore');
+  }
+
+  async function executeFullRestore(parsedBackup, statusEl) {
+    const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+    const isV2 = parsedBackup && parsedBackup._backupFormat === 'pak_brewok_all_in_one_v2' && parsedBackup.state;
+    const rawState = isV2 ? parsedBackup.state : parsedBackup;
+    const gameAssets = (isV2 && parsedBackup.gameAssets && typeof parsedBackup.gameAssets === 'object') ? parsedBackup.gameAssets : {};
+    const gameScores = (isV2 && Array.isArray(parsedBackup.gameScores)) ? parsedBackup.gameScores : [];
+    const canCloud = (typeof SB_CONFIGURED !== 'undefined' && SB_CONFIGURED && typeof authSession !== 'undefined' && authSession && authSession.user);
+
+    savePreRestoreSnapshot();
+    setStatus('Memulihkan seluruh data identitas, siswa, administrasi, keuangan & rapor...');
+    state = ensureStateDefaults(rawState);
+
+    // 1. Restore HTML game assets to IndexedDB + Cloud (teacher_game_assets under current account)
+    const assetEntries = Object.entries(gameAssets);
+    let restoredGames = 0;
+    let cloudGamesOk = 0;
+    for (let i = 0; i < assetEntries.length; i++) {
+      const [gid, obj] = assetEntries[i];
+      const htmlText = obj && obj.html ? String(obj.html) : '';
+      if (!htmlText) continue;
+      const title = (obj && obj.title) || 'Game Interaktif';
+      setStatus(`Memulihkan game HTML (${i + 1}/${assetEntries.length}): ${title}...`);
+      memGameCache[gid] = htmlText;
+      await storeMediaHtml(gid, htmlText);
+      restoredGames++;
+
+      const mItem = (state.mediaItems || []).find(m => m && m.id === gid);
+      if (canCloud) {
+        const up = await uploadGameAssetToCloud(gid, title, htmlText);
+        if (up && up.ok) {
+          cloudGamesOk++;
+          if (mItem) {
+            mItem.hasCloudAsset = true;
+            mItem.contentHash = up.hash;
+            mItem.assetSize = up.size;
+            mItem.assetUpdatedAt = up.updatedAt;
+            delete mItem.inlineHtml;
+          }
+        } else if (mItem) {
+          mItem.inlineHtml = htmlText;
+        }
+      } else if (mItem) {
+        mItem.inlineHtml = htmlText;
+      }
+    }
+
+    // 2. Save state locally & push immediately to Supabase teacher_workspaces
+    try { localStorage.setItem(activeStorageKey(), JSON.stringify(state)); } catch (e) {}
+    if (canCloud && typeof pushToCloud === 'function') {
+      setStatus('Menyimpan seluruh workspace ke Cloud akun ini...');
+      await pushToCloud();
+    } else {
+      saveState();
+    }
+
+    // 3. Restore student_game_scores (local cache + Supabase cloud)
+    let scoresCloudWarning = false;
+    if (gameScores.length > 0) {
+      setStatus(`Memulihkan ${gameScores.length} riwayat nilai game...`);
+      const uidKey = getBackupUidKey();
+      const cloudCacheKey = 'pak_brewok_cloud_scores_cache_v1_' + uidKey;
+      try {
+        localStorage.setItem(cloudCacheKey, JSON.stringify({
+          lastTs: gameScores[0].created_at || new Date().toISOString(),
+          rows: gameScores.slice(0, 2000)
+        }));
+      } catch (e) {}
+
+      if (canCloud) {
+        try {
+          const rpcRes = await sbFetch('/rest/v1/rpc/restore_teacher_game_scores', {
+            method: 'POST',
+            body: JSON.stringify({ p_scores: gameScores, p_replace_existing: true })
+          });
+          if (!rpcRes || !rpcRes.ok) throw new Error((rpcRes && rpcRes.error) || 'RPC gagal');
+        } catch (rpcErr) {
+          // Fallback to direct REST insert if INSERT policy exists
+          try {
+            const payloadRows = gameScores.map(x => ({
+              teacher_user_id: authSession.user.id,
+              student_id: x.student_id || '',
+              student_nisn: x.student_nisn || '',
+              student_name: x.student_name || 'Siswa',
+              game_id: x.game_id || '',
+              game_title: x.game_title || 'Game Interaktif',
+              mapel: x.mapel || '',
+              target_mapel_id: x.target_mapel_id || '',
+              target_slot: x.target_slot || '',
+              score: Math.max(0, Math.min(100, Number(x.score || 0))),
+              correct_count: Number(x.correct_count || 0),
+              total_questions: Number(x.total_questions || 0),
+              detail: x.detail || '',
+              created_at: x.created_at || new Date().toISOString()
+            }));
+            await sbFetch('/rest/v1/student_game_scores', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify(payloadRows)
+            });
+          } catch (insErr) {
+            scoresCloudWarning = true;
+          }
+        }
+      } else {
+        try { localStorage.setItem(LOCAL_GAME_SCORES_KEY, JSON.stringify(gameScores)); } catch (e) {}
+      }
+    }
+
+    if (typeof fetchIncomingGameScores === 'function') {
+      await fetchIncomingGameScores(true);
+    }
+    render();
+    closeModal();
+
+    if (scoresCloudWarning) {
+      toast(`Data & ${restoredGames} game berhasil dipulihkan ke Cloud! Jalankan 1x supabase_backup_restore_v4_6_3.sql agar riwayat nilai game juga tersimpan ke Cloud.`);
+    } else {
+      toast(`Restore selesai! ${state.students.length} siswa, ${restoredGames} game HTML${canCloud ? ` (${cloudGamesOk} tersinkron Cloud)` : ''}, dan ${gameScores.length} nilai game berhasil dipulihkan.`);
+    }
   }
 
   document.getElementById('restoreJsonInput').addEventListener('change', async (e) => {
@@ -5390,19 +5733,61 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      if (!parsed.school || !parsed.raport || !Array.isArray(parsed.students)) {
+      const isV2 = parsed && parsed._backupFormat === 'pak_brewok_all_in_one_v2' && parsed.state;
+      const targetState = isV2 ? parsed.state : parsed;
+      if (!targetState || !targetState.school || !targetState.raport || !Array.isArray(targetState.students)) {
         throw new Error('Struktur file backup tidak sesuai.');
       }
-      state = ensureStateDefaults(parsed);
-      saveState(); render();
-      toast('Data berhasil dipulihkan dari file backup!');
+
+      const sc = targetState.school || {};
+      const gCount = isV2 && parsed.gameAssets ? Object.keys(parsed.gameAssets).length : 0;
+      const sCount = isV2 && Array.isArray(parsed.gameScores) ? parsed.gameScores.length : 0;
+      const subCount = (targetState.raport && Array.isArray(targetState.raport.subjects)) ? targetState.raport.subjects.length : 0;
+
+      const previewHtml = `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;font-size:13px;">
+            <div style="font-weight:800;color:#0f172a;margin-bottom:8px;">Pratinjau Isi File Backup</div>
+            <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;font-size:12.5px;">
+              <span style="color:#64748b;">Nama File</span><strong>${esc(file.name)}</strong>
+              <span style="color:#64748b;">Format</span><strong>${isV2 ? 'Full Backup All-in-One (v4.6.3)' : 'Backup JSON Standar (Lama)'}</strong>
+              <span style="color:#64748b;">Waktu Backup</span><strong>${esc(formatBackupDateTime(parsed._exportedAt))}</strong>
+              <span style="color:#64748b;">Sekolah / Kelas</span><strong>${esc(sc.namaSekolah || '-')} · ${esc(sc.kelas || '-')}</strong>
+              <span style="color:#64748b;">Wali Kelas</span><strong>${esc(sc.waliNama || '-')}</strong>
+              <span style="color:#64748b;">Isi Data</span><strong>${targetState.students.length} siswa · ${subCount} mapel · ${gCount} game HTML · ${sCount} nilai game</strong>
+            </div>
+          </div>
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;font-size:12.5px;color:#92400e;">
+            Seluruh data di akun saat ini akan diganti dengan isi file backup di atas dan otomatis disinkronkan ke Cloud. Cadangan darurat kondisi saat ini akan disimpan otomatis di browser sebelum menimpa.
+          </div>
+          <div id="restoreProgressStatus" style="font-size:12.5px;color:#0f4c5c;min-height:18px;"></div>
+        </div>
+      `;
+      openModal(
+        'Konfirmasi Pulihkan Backup',
+        previewHtml,
+        '<button class="btn btn-outline" id="btnCancelRestoreConfirm">Batal</button><button class="btn btn-primary" id="btnConfirmRestoreNow">Ya, Pulihkan Semua Data</button>'
+      );
+      document.getElementById('btnCancelRestoreConfirm').addEventListener('click', closeModal);
+      document.getElementById('btnConfirmRestoreNow').addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        btn.disabled = true;
+        btn.textContent = 'Memulihkan...';
+        try {
+          await executeFullRestore(parsed, document.getElementById('restoreProgressStatus'));
+        } catch (err) {
+          toast('Gagal memulihkan backup: ' + (err.message || err), 'err');
+          btn.disabled = false;
+          btn.textContent = 'Ya, Pulihkan Semua Data';
+        }
+      });
     } catch (err) {
-      toast('Gagal memulihkan backup: ' + err.message, 'err');
+      toast('Gagal membaca file backup: ' + err.message, 'err');
     }
     e.target.value = '';
   });
 
-  ['btnBackupSide', 'btnBackupMob'].forEach(id => document.getElementById(id).addEventListener('click', doBackupJson));
+  ['btnBackupSide', 'btnBackupMob'].forEach(id => document.getElementById(id).addEventListener('click', () => openBackupCenterModal('backup')));
   ['btnRestoreSide', 'btnRestoreMob'].forEach(id => document.getElementById(id).addEventListener('click', triggerRestoreJson));
 
   /* ==================== MASTER RENDER ==================== */
@@ -5447,8 +5832,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Sub 5 · Media Interaktif & Auto-Nilai Game</div>
-          <div class="page-desc">Upload game HTML langsung sinkron ke HP siswa via Cloud & nilainya otomatis masuk ke Penilaian Sumatif (Sub 4)</div>
+          <div class="page-title">Media Interaktif & Auto-Nilai Game</div>
+          <div class="page-desc">Upload game HTML langsung sinkron ke HP siswa via Cloud & nilainya otomatis masuk ke Penilaian Sumatif</div>
         </div>
         <div class="teacher-only" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-emerald btn-sm" id="btnSyncGameScoresNow">↻ Tarik Nilai Game (${incomingGameScores.length})</button>
@@ -5489,7 +5874,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           </div>
 
           <div style="margin-top:12px;padding:12px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;">
-            <div style="font-size:12.5px;font-weight:800;color:#0f4c5c;margin-bottom:8px;">Pengaturan Auto-Nilai ke Penilaian Sub 4 (Raport IKM)</div>
+            <div style="font-size:12.5px;font-weight:800;color:#0f4c5c;margin-bottom:8px;">Pengaturan Auto-Nilai ke Penilaian Raport IKM</div>
             <div class="form-grid-3">
               <div class="field">
                 <label>Target Mapel Rapor</label>
@@ -5580,10 +5965,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div class="card-head">
           <div>
             <div class="card-title">Rekap Nilai Game Masuk dari Portal Siswa (${incomingGameScores.length})</div>
-            <div class="card-sub">Setiap anak selesai bermain di HP, nilainya otomatis masuk ke tabel ini dan langsung mengisi kolom Sumatif (Sub 4) yang dipilih.</div>
+            <div class="card-sub">Setiap anak selesai bermain di HP, nilainya otomatis masuk ke tabel ini dan langsung mengisi kolom Sumatif yang dipilih.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnApplyAllGameScores">Terapkan ke Sub 4 Sekarang</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnApplyAllGameScores">Terapkan ke Sumatif Sekarang</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -5594,7 +5979,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                 <th>Nama Siswa</th>
                 <th>Game / Media</th>
                 <th class="center">Nilai (0–100)</th>
-                <th>Target Penilaian Sub 4</th>
+                <th>Target Penilaian Rapor</th>
               </tr>
             </thead>
             <tbody>
@@ -5629,7 +6014,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const btnApplyAll = document.getElementById('btnApplyAllGameScores');
     if (btnApplyAll) btnApplyAll.addEventListener('click', () => {
       const cnt = applyGameScoresToRaport(incomingGameScores, false);
-      if (cnt === 0) toast('Semua nilai game yang tertaut sudah sesuai di Sub 4.');
+      if (cnt === 0) toast('Semua nilai game yang tertaut sudah sesuai di Penilaian Rapor.');
       renderSub5(root);
     });
     const btnStu = document.getElementById('btnEnterStudentMode');
@@ -5742,7 +6127,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       openModal(`Atur Auto-Nilai — ${m.title}`, `
         <div class="form-grid">
           <div class="field full">
-            <label>Target Mata Pelajaran Rapor (Sub 4)</label>
+            <label>Target Mata Pelajaran Rapor</label>
             <select class="input" id="cfgTargetMapel">
               ${state.raport.subjects.map(s => `<option value="${s.id}" ${s.id === curMapelId ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}
             </select>
@@ -6160,7 +6545,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4.6.2').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.6.3').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;
