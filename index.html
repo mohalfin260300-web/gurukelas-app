@@ -393,7 +393,7 @@ table.data-table tr:hover td { background: #fafcfd; }
 .doc-watermark {
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  width: 340px; max-width: 62%; max-height: 340px;
+  width: var(--wm-size-px, 340px); max-width: 88%; max-height: var(--wm-size-px, 340px);
   object-fit: contain; pointer-events: none; user-select: none;
   z-index: 0;
 }
@@ -479,7 +479,7 @@ table.data-table tr:hover td { background: #fafcfd; }
     position: fixed !important;
     top: 50% !important; left: 50% !important;
     transform: translate(-50%, -50%) !important;
-    width: 105mm !important; max-width: 105mm !important; max-height: 105mm !important;
+    width: var(--wm-size-mm, 105mm) !important; max-width: var(--wm-size-mm, 105mm) !important; max-height: var(--wm-size-mm, 105mm) !important;
     z-index: 0 !important;
   }
   .doc-page-break { page-break-after: always; break-after: page; }
@@ -678,7 +678,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6.5</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.7.0</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -801,6 +801,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       logoDataUrl: '',
       watermarkDataUrl: '',
       watermarkOpacity: 10,
+      watermarkSize: 105,
       ttdWaliDataUrl: '',
       ttdKepsekDataUrl: ''
     };
@@ -993,7 +994,9 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         kenaikan: {},
         absensiOverride: {},
         importedDocs: [],
-        weights: { slm: 50, sts: 25, sas: 25 },
+        weights: { harianBiasa: 0, harianGame: 0, slm: 50, sts: 25, sas: 25 },
+        harianBiasa: {},
+        harianBiasaCols: {},
         kokurikulerEnabled: true,
         kokurikulerStyle: 'p5',
         kokuTema: 'Gaya Hidup Berkelanjutan — Kebun Mini Kelas',
@@ -1034,12 +1037,15 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     raporSplitTahfidz: false,
     raporShowCatatanWali: false,
     raporShowKeputusan: null, // null = otomatis aktif saat Semester II, true/false = manual
+    raporUseKatrol: true,
     selectedStudentPrintId: state.students[0] ? state.students[0].id : '',
     importPreview: null,
     selectedSavingsStudentId: '',
     legerGroup: 'umum',
     legerShowDetail: false,
     katrolMethod: 'linear',
+    katrolNoDowngrade: true,
+    sub4HarianMode: 'biasa',
     batchPrintIds: [],
     noteColor: 'yellow',
     noteShowArchive: false,
@@ -1070,7 +1076,12 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (!Array.isArray(st.teacherNotes)) st.teacherNotes = [];
     if (!Array.isArray(st.mediaItems)) st.mediaItems = createInitialState(false).mediaItems;
     if (!st.raport) st.raport = createInitialState(true).raport;
-    if (!st.raport.weights) st.raport.weights = { slm: 50, sts: 25, sas: 25 };
+    if (st.school.watermarkSize == null || isNaN(Number(st.school.watermarkSize))) st.school.watermarkSize = 105;
+    if (!st.raport.weights) st.raport.weights = { harianBiasa: 0, harianGame: 0, slm: 50, sts: 25, sas: 25 };
+    if (st.raport.weights.harianBiasa == null) st.raport.weights.harianBiasa = 0;
+    if (st.raport.weights.harianGame == null) st.raport.weights.harianGame = 0;
+    if (!st.raport.harianBiasa) st.raport.harianBiasa = {};
+    if (!st.raport.harianBiasaCols) st.raport.harianBiasaCols = {};
     if (typeof st.raport.kokurikulerEnabled !== 'boolean') st.raport.kokurikulerEnabled = false;
     if (!st.raport.kokurikulerStyle) st.raport.kokurikulerStyle = 'p5';
     if (!st.raport.kokurikuler) st.raport.kokurikuler = {};
@@ -1496,6 +1507,21 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     };
   }
 
+  function getHarianBiasaCols(mapelId) {
+    if (!state.raport.harianBiasaCols) state.raport.harianBiasaCols = {};
+    if (!Array.isArray(state.raport.harianBiasaCols[mapelId]) || !state.raport.harianBiasaCols[mapelId].length) {
+      state.raport.harianBiasaCols[mapelId] = ['UH 1', 'Tugas 1', 'UH 2', 'Tugas 2'];
+    }
+    return state.raport.harianBiasaCols[mapelId];
+  }
+
+  function getStudentHarianBiasaAvg(mapelId, studentId) {
+    const arr = (state.raport.harianBiasa && state.raport.harianBiasa[mapelId] && state.raport.harianBiasa[mapelId][studentId]) || [];
+    const nums = arr.filter(v => v !== '' && v != null && !isNaN(Number(v))).map(Number);
+    if (!nums.length) return { avg: null, count: 0 };
+    return { avg: Math.round(nums.reduce((a, b) => a + b, 0) / nums.length), count: nums.length };
+  }
+
   function calcSumatifScores(mapelId, studentId) {
     const rec = (state.raport.sumatif[mapelId] && state.raport.sumatif[mapelId][studentId]) || { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
     const lmNums = (rec.lm || []).filter(v => v !== '' && v != null && !isNaN(Number(v))).map(Number);
@@ -1504,8 +1530,14 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const naSts = hasSts ? Number(rec.sts) : null;
     const sasNums = [rec.nonTes, rec.tes].filter(v => v !== '' && v != null && !isNaN(Number(v))).map(Number);
     const naSas = sasNums.length ? sasNums.reduce((a, b) => a + b, 0) / sasNums.length : null;
-    const w = state.raport.weights || { slm: 50, sts: 25, sas: 25 };
+    const hb = getStudentHarianBiasaAvg(mapelId, studentId);
+    const mapelObj = (state.raport.subjects || []).find(m => m.id === mapelId);
+    const stuObj = (state.students || []).find(s => s.id === studentId);
+    const hg = (typeof getStudentDailyGameAvg === 'function' && mapelObj && stuObj) ? getStudentDailyGameAvg(mapelObj, stuObj) : { avg: null, count: 0 };
+    const w = state.raport.weights || { harianBiasa: 0, harianGame: 0, slm: 50, sts: 25, sas: 25 };
     let wSum = 0, wTot = 0;
+    if (hb.avg !== null && Number(w.harianBiasa) > 0) { wSum += hb.avg * Number(w.harianBiasa); wTot += Number(w.harianBiasa); }
+    if (hg.avg !== null && Number(w.harianGame) > 0) { wSum += hg.avg * Number(w.harianGame); wTot += Number(w.harianGame); }
     if (naSlm !== null && Number(w.slm) > 0) { wSum += naSlm * Number(w.slm); wTot += Number(w.slm); }
     if (naSts !== null && Number(w.sts) > 0) { wSum += naSts * Number(w.sts); wTot += Number(w.sts); }
     if (naSas !== null && Number(w.sas) > 0) { wSum += naSas * Number(w.sas); wTot += Number(w.sas); }
@@ -1513,6 +1545,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const hasKatrol = rec.katrol !== '' && rec.katrol != null && !isNaN(Number(rec.katrol));
     const naRapor = hasKatrol ? Math.round(Number(rec.katrol)) : naMurni;
     return {
+      naHarianBiasa: hb.avg,
+      naHarianGame: hg.avg,
       naSlm: naSlm !== null ? Math.round(naSlm) : null,
       naSts: naSts !== null ? Math.round(naSts) : null,
       naSas: naSas !== null ? Math.round(naSas) : null,
@@ -1522,22 +1556,35 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     };
   }
 
+  function getActiveRaporScore(calc) {
+    if (!calc) return null;
+    return (ui.raporUseKatrol !== false) ? calc.naRapor : calc.naMurni;
+  }
+
   function computeKatrolPreview(mapelId, method, params) {
     const sts = activeStudents();
     const mapel = state.raport.subjects.find(m => m.id === mapelId);
     const kktp = mapel ? (Number(mapel.kktp) || 75) : 75;
+    const noDowngrade = params && params.noDowngrade !== undefined ? Boolean(params.noDowngrade) : true;
     const raws = sts.map(s => ({ id: s.id, raw: calcSumatifScores(mapelId, s.id).naMurni }));
     const valid = raws.filter(r => r.raw !== null).map(r => r.raw);
-    const minRaw = valid.length ? Math.min(...valid) : 0;
-    const maxRaw = valid.length ? Math.max(...valid) : 100;
+    const minRaw = valid.length ? Math.min(...valid) : null;
+    const maxRaw = valid.length ? Math.max(...valid) : null;
     const out = {};
     raws.forEach(({ id, raw }) => {
+      // Abaikan siswa yang nilainya masih kosong (perbaikan celah sel kosong Excel)
       if (raw === null) { out[id] = null; return; }
       let v = raw;
       if (method === 'linear') {
         const tMin = Number(params.minTarget) || kktp;
-        const tMax = Number(params.maxTarget) || 96;
-        v = maxRaw === minRaw ? tMin : tMin + ((raw - minRaw) / (maxRaw - minRaw)) * (tMax - tMin);
+        const tMax = Number(params.maxTarget) || 95;
+        if (maxRaw === minRaw) {
+          // Perbaikan division-by-zero saat semua nilai sama atau baru 1 siswa dinilai
+          v = raw < tMin ? tMin : (raw > tMax && !noDowngrade ? tMax : Math.max(tMin, Math.min(tMax, raw)));
+        } else {
+          // Rumus Konversi Nilai Secara Adil (Interpolasi Linear Min-Max ala Excel)
+          v = tMin + (((raw - minRaw) / (maxRaw - minRaw)) * (tMax - tMin));
+        }
       } else if (method === 'kktp') {
         const floorVal = Number(params.kktpTarget) || kktp;
         v = raw < floorVal ? floorVal : raw;
@@ -1549,6 +1596,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         const exp = Math.max(0.25, 1 - strength * 0.55);
         v = 100 * Math.pow(raw / 100, exp);
       }
+      if (noDowngrade && v < raw) v = raw;
       out[id] = Math.min(100, Math.max(0, Math.round(v)));
     });
     return out;
@@ -2426,14 +2474,28 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             <input type="file" class="input" id="upWatermark" accept="image/*">
             <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
               ${s.watermarkDataUrl
-                ? `<img src="${s.watermarkDataUrl}" style="height:40px;border-radius:6px;opacity:0.45;border:1px dashed #cbd5e1;padding:2px;"><button type="button" class="btn btn-outline btn-xs" id="clrWatermark">Hapus</button>`
+                ? `<div id="wmMiniPreviewWrap" style="position:relative;width:72px;height:72px;border-radius:8px;border:1px dashed #cbd5e1;background:#fff;display:grid;place-items:center;overflow:hidden;flex-shrink:0;">
+                    <span style="font-size:7px;color:#94a3b8;text-align:center;line-height:1.2;pointer-events:none;">LAPORAN<br>HASIL BELAJAR<br>SISWA</span>
+                    <img id="wmMiniPreviewImg" src="${s.watermarkDataUrl}" style="position:absolute;opacity:${(Number(s.watermarkOpacity) || 10)/100};width:${Math.round((Number(s.watermarkSize) || 105) * 0.42)}px;max-width:68px;max-height:68px;object-fit:contain;pointer-events:none;">
+                  </div>
+                  <button type="button" class="btn btn-outline btn-xs" id="clrWatermark">Hapus</button>`
                 : (s.logoDataUrl ? `<button type="button" class="btn btn-outline btn-xs" id="btnUseLogoAsWm">Gunakan Logo Sekolah sebagai Watermark</button>` : `<span style="font-size:11.5px;color:var(--text-3);">Unggah PNG transparan / logo sekolah untuk watermark tengah rapor.</span>`)}
-              <label style="font-size:11.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:4px;margin-left:auto;">
-                Ketebalan:
-                <select class="input" name="watermarkOpacity" style="width:auto;padding:3px 6px;font-size:11.5px;">
-                  ${[6, 10, 14, 18, 22].map(v => `<option value="${v}" ${Number(s.watermarkOpacity || 10) === v ? 'selected' : ''}>${v}%</option>`).join('')}
-                </select>
-              </label>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--text-2);margin-bottom:3px;">
+                  <span>Degradasi / Transparansi</span>
+                  <strong id="wmOpValLbl">${Number(s.watermarkOpacity) || 10}%</strong>
+                </div>
+                <input type="range" id="wmOpRange" name="watermarkOpacity" min="4" max="35" step="1" value="${Number(s.watermarkOpacity) || 10}" style="width:100%;accent-color:var(--primary);">
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--text-2);margin-bottom:3px;">
+                  <span>Ukuran Watermark</span>
+                  <strong id="wmSizeValLbl">${Number(s.watermarkSize) || 105} mm</strong>
+                </div>
+                <input type="range" id="wmSizeRange" name="watermarkSize" min="40" max="170" step="5" value="${Number(s.watermarkSize) || 105}" style="width:100%;accent-color:var(--primary);">
+              </div>
             </div>
           </div>
           <div class="field">
@@ -2471,6 +2533,20 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const c1 = document.getElementById('clrLogo'); if (c1) c1.addEventListener('click', () => { state.school.logoDataUrl = ''; saveState(); render(); });
     const cWm = document.getElementById('clrWatermark'); if (cWm) cWm.addEventListener('click', () => { state.school.watermarkDataUrl = ''; saveState(); render(); });
     const btnUseWm = document.getElementById('btnUseLogoAsWm'); if (btnUseWm) btnUseWm.addEventListener('click', () => { state.school.watermarkDataUrl = state.school.logoDataUrl; saveState(); render(); toast('Logo sekolah dipakai sebagai Watermark Tengah Rapor!'); });
+    const wmOpR = document.getElementById('wmOpRange');
+    const wmSizeR = document.getElementById('wmSizeRange');
+    if (wmOpR) wmOpR.addEventListener('input', () => {
+      state.school.watermarkOpacity = Number(wmOpR.value) || 10;
+      const lbl = document.getElementById('wmOpValLbl'); if (lbl) lbl.textContent = `${state.school.watermarkOpacity}%`;
+      const img = document.getElementById('wmMiniPreviewImg'); if (img) img.style.opacity = state.school.watermarkOpacity / 100;
+    });
+    if (wmOpR) wmOpR.addEventListener('change', () => saveState());
+    if (wmSizeR) wmSizeR.addEventListener('input', () => {
+      state.school.watermarkSize = Number(wmSizeR.value) || 105;
+      const lbl = document.getElementById('wmSizeValLbl'); if (lbl) lbl.textContent = `${state.school.watermarkSize} mm`;
+      const img = document.getElementById('wmMiniPreviewImg'); if (img) img.style.width = `${Math.round(state.school.watermarkSize * 0.42)}px`;
+    });
+    if (wmSizeR) wmSizeR.addEventListener('change', () => saveState());
     const c2 = document.getElementById('clrTtdWali'); if (c2) c2.addEventListener('click', () => { state.school.ttdWaliDataUrl = ''; saveState(); render(); });
     const c3 = document.getElementById('clrTtdKepsek'); if (c3) c3.addEventListener('click', () => { state.school.ttdKepsekDataUrl = ''; saveState(); render(); });
 
@@ -4102,7 +4178,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <button class="tab-btn ${tab === 'pengaturan' ? 'active' : ''}" data-t4="pengaturan">Mapel, Bobot & Kokurikuler</button>
         <button class="tab-btn ${tab === 'impor' ? 'active' : ''}" data-t4="impor">Impor Excel / Word / PDF</button>
         <button class="tab-btn ${tab === 'formatif' ? 'active' : ''}" data-t4="formatif">Formatif (Deskripsi)</button>
-        <button class="tab-btn ${tab === 'harian' ? 'active' : ''}" data-t4="harian">Nilai Harian (Game)</button>
+        <button class="tab-btn ${tab === 'harian' ? 'active' : ''}" data-t4="harian">Nilai Harian (Biasa & Game)</button>
         <button class="tab-btn ${tab === 'sumatif' ? 'active' : ''}" data-t4="sumatif">Sumatif (SLM, STS & SAS)</button>
         <button class="tab-btn ${tab === 'katrol' ? 'active' : ''}" data-t4="katrol">Katrol Nilai</button>
         ${state.raport.kokurikulerEnabled ? `<button class="tab-btn ${tab === 'kokurikuler' ? 'active' : ''}" data-t4="kokurikuler">Kokurikuler</button>` : ''}
@@ -4195,16 +4271,28 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Bobot Penilaian Sumatif (SLM, STS & SAS)</div>
-              <div class="card-sub">Total bobot harus 100%. Komponen yang kosong otomatis diabaikan secara proporsional.</div>
+              <div class="card-title">Bobot Penilaian Fleksibel (Harian & Sumatif)</div>
+              <div class="card-sub">Pilih preset cepat atau atur persentase sendiri (total 100%). Isi 0% jika komponen tidak dipakai.</div>
             </div>
+            <span id="wTotalBadge" class="badge b-emerald">Total: 100%</span>
           </div>
-          <div class="form-grid-3">
-            <div class="field"><label>Bobot SLM (%)</label><input type="number" class="input" id="wSlmInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.slm != null) ? state.raport.weights.slm : 50}"></div>
-            <div class="field"><label>Bobot STS (%)</label><input type="number" class="input" id="wStsInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.sts != null) ? state.raport.weights.sts : 25}"></div>
-            <div class="field"><label>Bobot SAS (%)</label><input type="number" class="input" id="wSasInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.sas != null) ? state.raport.weights.sas : 25}"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-outline btn-xs" data-wpreset="0,0,50,25,25">50 / 25 / 25 (Standar)</button>
+            <button type="button" class="btn btn-outline btn-xs" data-wpreset="0,0,40,30,30">40 / 30 / 30 (Ala Excel)</button>
+            <button type="button" class="btn btn-outline btn-xs" data-wpreset="0,0,60,20,20">60 / 20 / 20</button>
+            <button type="button" class="btn btn-outline btn-xs" data-wpreset="0,0,50,0,50">50 / 0 / 50 (Tanpa STS)</button>
+            <button type="button" class="btn btn-outline btn-xs" data-wpreset="20,10,30,20,20">Harian Biasa + Game + Sumatif</button>
+            <button type="button" class="btn btn-outline btn-xs" data-wpreset="25,0,25,25,25">25 / 25 / 25 / 25 (Dengan Harian)</button>
           </div>
-          <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;">
+            <div class="field"><label>Harian Biasa (%)</label><input type="number" class="input w-inp" id="wHbInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.harianBiasa != null) ? state.raport.weights.harianBiasa : 0}"></div>
+            <div class="field"><label>Harian Game (%)</label><input type="number" class="input w-inp" id="wHgInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.harianGame != null) ? state.raport.weights.harianGame : 0}"></div>
+            <div class="field"><label>SLM / LM (%)</label><input type="number" class="input w-inp" id="wSlmInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.slm != null) ? state.raport.weights.slm : 50}"></div>
+            <div class="field"><label>STS (%)</label><input type="number" class="input w-inp" id="wStsInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.sts != null) ? state.raport.weights.sts : 25}"></div>
+            <div class="field"><label>SAS (%)</label><input type="number" class="input w-inp" id="wSasInp" min="0" max="100" value="${(state.raport.weights && state.raport.weights.sas != null) ? state.raport.weights.sas : 25}"></div>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--text-3);">* Komponen bernilai 0% atau kosong otomatis diabaikan secara proporsional.</span>
             <button type="button" class="btn btn-primary btn-sm" id="btnSaveWeights">Simpan Bobot</button>
           </div>
         </div>
@@ -4257,13 +4345,36 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       state.raport.subjects = state.raport.subjects.filter(x => x.id !== b.dataset.delMapel);
       saveState(); renderSub4Pengaturan(el); toast('Mata pelajaran dihapus.');
     }));
+    function updateWeightTotalBadge() {
+      const tot = ['wHbInp', 'wHgInp', 'wSlmInp', 'wStsInp', 'wSasInp'].reduce((a, id) => a + (Number(document.getElementById(id)?.value) || 0), 0);
+      const b = document.getElementById('wTotalBadge');
+      if (b) {
+        b.textContent = tot === 100 ? 'Total: 100% ✓' : `Total: ${tot}% (Harus 100%)`;
+        b.className = `badge ${tot === 100 ? 'b-emerald' : 'b-rose'}`;
+      }
+      return tot;
+    }
+    el.querySelectorAll('.w-inp').forEach(i => i.addEventListener('input', updateWeightTotalBadge));
+    el.querySelectorAll('[data-wpreset]').forEach(btn => btn.addEventListener('click', () => {
+      const [hb, hg, slm, sts, sas] = btn.dataset.wpreset.split(',').map(Number);
+      document.getElementById('wHbInp').value = hb;
+      document.getElementById('wHgInp').value = hg;
+      document.getElementById('wSlmInp').value = slm;
+      document.getElementById('wStsInp').value = sts;
+      document.getElementById('wSasInp').value = sas;
+      updateWeightTotalBadge();
+    }));
+    updateWeightTotalBadge();
     document.getElementById('btnSaveWeights').addEventListener('click', () => {
+      const harianBiasa = Number(document.getElementById('wHbInp').value) || 0;
+      const harianGame = Number(document.getElementById('wHgInp').value) || 0;
       const slm = Number(document.getElementById('wSlmInp').value) || 0;
       const sts = Number(document.getElementById('wStsInp').value) || 0;
       const sas = Number(document.getElementById('wSasInp').value) || 0;
-      if (slm + sts + sas !== 100) { toast(`Total bobot ${slm + sts + sas}%, harus tepat 100%!`, 'err'); return; }
-      state.raport.weights = { slm, sts, sas };
-      saveState(); toast('Rumus bobot SLM/STS/SAS tersimpan!');
+      const tot = harianBiasa + harianGame + slm + sts + sas;
+      if (tot !== 100) { toast(`Total bobot ${tot}%, harus tepat 100%!`, 'err'); return; }
+      state.raport.weights = { harianBiasa, harianGame, slm, sts, sas };
+      saveState(); toast('Rumus bobot penilaian tersimpan!');
     });
     document.getElementById('chkKokuEnabled').addEventListener('change', (e) => {
       state.raport.kokurikulerEnabled = e.target.checked;
@@ -4571,12 +4682,146 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
   function renderSub4NilaiHarian(el) {
     const sts = activeStudents();
+    const mode = ui.sub4HarianMode || 'biasa';
+    const mapel = state.raport.subjects.find(m => m.id === ui.selectedMapelId) || state.raport.subjects[0];
+    const defaultMapelId = (mapel || {}).id || '';
+
+    if (mode === 'biasa') {
+      if (!mapel) { el.innerHTML = '<div class="card">Tambahkan mapel terlebih dahulu di tab Pengaturan.</div>'; return; }
+      const cols = getHarianBiasaCols(mapel.id);
+      if (!state.raport.harianBiasa) state.raport.harianBiasa = {};
+      if (!state.raport.harianBiasa[mapel.id]) state.raport.harianBiasa[mapel.id] = {};
+      const filledStudents = sts.filter(s => getStudentHarianBiasaAvg(mapel.id, s.id).avg !== null).length;
+
+      el.innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-hmode="biasa">📝 Nilai Harian Biasa (Kelas)</button>
+          <button type="button" class="btn btn-outline btn-sm" data-hmode="game">🎮 Nilai Harian Game Interaktif</button>
+        </div>
+        <div class="card" style="border-color:#bfdbfe;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">📝 Nilai Harian Biasa (Ulangan Harian & Tugas Kelas)</div>
+              <div class="card-sub">Terpisah dari nilai Game Interaktif · Rata-rata tampil di Sumatif & bisa diberi bobot sendiri di tab Mapel & Bobot</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <select class="input" id="hbMapelSel" style="max-width:230px;padding:6px 10px;font-size:12px;">
+                ${state.raport.subjects.map(m => `<option value="${m.id}" ${m.id === mapel.id ? 'selected' : ''}>${esc(m.nama)}</option>`).join('')}
+              </select>
+              <button type="button" class="btn btn-emerald btn-xs" id="btnHbAddCol">+ Kolom</button>
+              <button type="button" class="btn btn-outline btn-xs" id="btnHbDelCol" style="color:var(--rose);">- Hapus Kolom</button>
+              <button type="button" class="btn btn-outline btn-xs" id="btnHbExportCsv">⬇ Ekspor CSV</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #dbeafe;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span class="badge b-indigo">Terisi: ${filledStudents} / ${sts.length} siswa</span>
+              <span class="badge b-slate">Bobot Harian Biasa: ${(state.raport.weights || {}).harianBiasa ?? 0}%</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span style="font-size:11.5px;font-weight:700;color:#1e40af;">Salin Rata-rata ke Sumatif:</span>
+              <select class="input" id="hbCopySlotSel" style="width:auto;padding:4px 8px;font-size:12px;">
+                ${(mapel.lms || []).map((_, i) => `<option value="lm:${i}">LM ${i + 1}</option>`).join('')}
+                <option value="sts">STS</option><option value="nonTes">SAS Non-Tes</option><option value="tes">SAS Tes</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-xs" id="btnHbCopyToSumatif">Salin ke Sumatif</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:44px;">No</th>
+                  <th>Nama Siswa</th>
+                  ${cols.map((c, idx) => `<th class="center" style="min-width:86px;">
+                    <input type="text" class="input" data-hb-col-name="${idx}" value="${esc(c)}" style="width:76px;padding:3px 5px;font-size:11px;font-weight:700;text-align:center;">
+                  </th>`).join('')}
+                  <th class="center" style="background:#1e3a8a;color:#fff;width:115px;">Rata-rata</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sts.length ? sts.map(s => {
+                  const arr = state.raport.harianBiasa[mapel.id][s.id] || [];
+                  const hb = getStudentHarianBiasaAvg(mapel.id, s.id);
+                  return `<tr>
+                    <td>${esc(s.no)}</td>
+                    <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
+                    ${cols.map((_, idx) => `<td class="center"><input type="number" min="0" max="100" class="score-input" data-hb-val="${s.id}:${idx}" value="${arr[idx] != null && arr[idx] !== '' ? arr[idx] : ''}"></td>`).join('')}
+                    <td class="center">${hb.avg !== null ? `<span class="badge ${hb.avg >= (Number(mapel.kktp) || 75) ? 'b-emerald' : 'b-amber'}" style="font-size:13px;padding:4px 10px;">${hb.avg}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>
+                  </tr>`;
+                }).join('') : `<tr><td colspan="${cols.length + 3}" class="center" style="padding:18px;color:var(--text-3);">Belum ada siswa aktif di menu Identitas & Siswa.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('[data-hmode]').forEach(b => b.addEventListener('click', () => { ui.sub4HarianMode = b.dataset.hmode; renderSub4NilaiHarian(el); }));
+      document.getElementById('hbMapelSel').addEventListener('change', (e) => { ui.selectedMapelId = e.target.value; renderSub4NilaiHarian(el); });
+      el.querySelectorAll('[data-hb-col-name]').forEach(inp => inp.addEventListener('change', () => {
+        const idx = Number(inp.dataset.hbColName);
+        cols[idx] = inp.value.trim() || `Harian ${idx + 1}`;
+        saveState();
+      }));
+      el.querySelectorAll('[data-hb-val]').forEach(inp => inp.addEventListener('change', () => {
+        const [sid, idx] = inp.dataset.hbVal.split(':');
+        if (!Array.isArray(state.raport.harianBiasa[mapel.id][sid])) state.raport.harianBiasa[mapel.id][sid] = [];
+        state.raport.harianBiasa[mapel.id][sid][Number(idx)] = inp.value === '' ? '' : Math.min(100, Math.max(0, Number(inp.value)));
+        saveState(); renderSub4NilaiHarian(el);
+      }));
+      document.getElementById('btnHbAddCol').addEventListener('click', () => {
+        if (cols.length >= 10) { toast('Maksimal 10 kolom Nilai Harian Biasa per mapel.', 'err'); return; }
+        cols.push(`UH ${cols.length + 1}`);
+        saveState(); renderSub4NilaiHarian(el);
+      });
+      document.getElementById('btnHbDelCol').addEventListener('click', () => {
+        if (cols.length <= 1) { toast('Minimal harus ada 1 kolom.', 'err'); return; }
+        cols.pop();
+        saveState(); renderSub4NilaiHarian(el);
+      });
+      document.getElementById('btnHbCopyToSumatif').addEventListener('click', () => {
+        const slot = document.getElementById('hbCopySlotSel').value;
+        if (!slot) return;
+        if (!state.raport.sumatif[mapel.id]) state.raport.sumatif[mapel.id] = {};
+        let copied = 0;
+        sts.forEach(s => {
+          const hb = getStudentHarianBiasaAvg(mapel.id, s.id);
+          if (hb.avg === null) return;
+          if (!state.raport.sumatif[mapel.id][s.id]) state.raport.sumatif[mapel.id][s.id] = { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
+          const rec = state.raport.sumatif[mapel.id][s.id];
+          if (!Array.isArray(rec.lm)) rec.lm = [];
+          if (slot.startsWith('lm:')) rec.lm[Number(slot.split(':')[1])] = hb.avg;
+          else rec[slot] = hb.avg;
+          copied++;
+        });
+        if (copied > 0) { saveState(); toast(`${copied} rata-rata Harian Biasa disalin ke Sumatif!`); }
+        else toast('Belum ada Nilai Harian Biasa yang terisi untuk disalin.', 'err');
+      });
+      document.getElementById('btnHbExportCsv').addEventListener('click', () => {
+        const rows = [['No', 'NISN', 'Nama Siswa', ...cols, 'Rata-rata Harian Biasa']];
+        sts.forEach(s => {
+          const arr = state.raport.harianBiasa[mapel.id][s.id] || [];
+          const hb = getStudentHarianBiasaAvg(mapel.id, s.id);
+          rows.push([s.no, s.nisn || '', s.nama, ...cols.map((_, i) => arr[i] ?? ''), hb.avg ?? '']);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile(`Nilai_Harian_Biasa_${mapel.nama.replace(/\s+/g, '_')}_${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+        toast('Rekap Nilai Harian Biasa berhasil diunduh (.csv)!');
+      });
+      return;
+    }
+
     const selGameId = ui.dashHarianGameId || 'ALL';
     const filteredScores = incomingGameScores.filter(x => selGameId === 'ALL' || x.game_id === selGameId);
     const doneCount = sts.filter(s => filteredScores.some(x => x.student_id === s.id || (s.nisn && x.student_nisn && String(s.nisn) === String(x.student_nisn)))).length;
-    const defaultMapelId = (state.raport.subjects.find(m => m.id === ui.selectedMapelId) || state.raport.subjects[0] || {}).id || '';
 
     el.innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" data-hmode="biasa">📝 Nilai Harian Biasa (Kelas)</button>
+        <button type="button" class="btn btn-primary btn-sm" data-hmode="game">🎮 Nilai Harian Game Interaktif</button>
+      </div>
       <div class="card" style="border-color:#99f6e4;">
         <div class="card-head">
           <div>
@@ -4670,6 +4915,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       </div>
     `;
 
+    el.querySelectorAll('[data-hmode]').forEach(b => b.addEventListener('click', () => { ui.sub4HarianMode = b.dataset.hmode; renderSub4NilaiHarian(el); }));
     document.getElementById('s4HarianGameSel').addEventListener('change', (e) => { ui.dashHarianGameId = e.target.value; renderSub4NilaiHarian(el); });
     el.querySelectorAll('[data-s4dh-view]').forEach(b => b.addEventListener('click', () => { ui.dashHarianView = b.dataset.s4dhView; renderSub4NilaiHarian(el); }));
     document.getElementById('btnS4RefreshHarian').addEventListener('click', async () => { await fetchIncomingGameScores(false); renderSub4NilaiHarian(el); });
@@ -4736,7 +4982,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
               ${state.raport.subjects.map(m => `<option value="${m.id}" ${m.id === mapel.id ? 'selected' : ''}>${esc(m.nama)}</option>`).join('')}
             </select>
           </div>
-          <span class="badge b-indigo">Bobot: ${(state.raport.weights || {}).slm ?? 50}% SLM · ${(state.raport.weights || {}).sts ?? 25}% STS · ${(state.raport.weights || {}).sas ?? 25}% SAS</span>
+          <span class="badge b-indigo">Bobot: ${(() => { const w = state.raport.weights || {}; const parts = []; if (Number(w.harianBiasa) > 0) parts.push(`${w.harianBiasa}% Harian`); if (Number(w.harianGame) > 0) parts.push(`${w.harianGame}% Game`); parts.push(`${w.slm ?? 50}% SLM`, `${w.sts ?? 25}% STS`, `${w.sas ?? 25}% SAS`); return parts.join(' · '); })()}</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -4744,7 +4990,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
               <tr>
                 <th>No</th>
                 <th>Nama Siswa</th>
-                <th class="center" style="background:#ccfbf1;color:#0f4c5c;" title="Otomatis dari Game Interaktif mapel ini">Nilai Harian</th>
+                <th class="center" style="background:#dbeafe;color:#1e40af;" title="Rata-rata dari tab Nilai Harian Biasa">Harian Biasa</th>
+                <th class="center" style="background:#ccfbf1;color:#0f4c5c;" title="Otomatis dari Game Interaktif mapel ini">Harian Game</th>
                 ${mapel.lms.map((lm, i) => `<th class="center" title="${esc(lm)}">LM ${i + 1}</th>`).join('')}
                 <th class="center" style="background:#e6f4f5;">NA SLM</th>
                 <th class="center" style="background:#fef3c7;">STS</th>
@@ -4763,8 +5010,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
                   <td>${esc(s.no)}</td>
                   <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
                   ${(() => {
+                    const hb = getStudentHarianBiasaAvg(mapel.id, s.id);
                     const nh = getStudentDailyGameAvg(mapel, s);
-                    return `<td class="center" style="background:#f0fdfa;">${nh.avg !== null ? `<span class="badge ${nh.avg >= 75 ? 'b-emerald' : 'b-amber'}" title="${nh.count}x game">${nh.avg}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>`;
+                    return `<td class="center" style="background:#eff6ff;">${hb.avg !== null ? `<span class="badge ${hb.avg >= 75 ? 'b-indigo' : 'b-amber'}" title="${hb.count} nilai harian biasa">${hb.avg}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>
+                    <td class="center" style="background:#f0fdfa;">${nh.avg !== null ? `<span class="badge ${nh.avg >= 75 ? 'b-emerald' : 'b-amber'}" title="${nh.count}x game">${nh.avg}</span>` : '<span style="color:var(--text-3);">-</span>'}</td>`;
                   })()}
                   ${mapel.lms.map((_, i) => `<td class="center"><input type="number" min="0" max="100" class="score-input" data-sum-lm="${s.id}:${i}" value="${rec.lm && rec.lm[i] != null ? rec.lm[i] : ''}"></td>`).join('')}
                   <td class="center" style="font-weight:700;background:#f0fdfa;">${calc.naSlm !== null ? calc.naSlm : '-'}</td>
@@ -4804,32 +5053,55 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (!mapel) { el.innerHTML = '<div class="card">Tambahkan mapel terlebih dahulu di tab Pengaturan.</div>'; return; }
     const kktp = Number(mapel.kktp) || 75;
     const method = ui.katrolMethod || 'linear';
+    const rawVals = sts.map(s => calcSumatifScores(mapel.id, s.id).naMurni).filter(v => v !== null);
+    const rawMin = rawVals.length ? Math.min(...rawVals) : null;
+    const rawMax = rawVals.length ? Math.max(...rawVals) : null;
+    const rawAvg = rawVals.length ? Math.round(rawVals.reduce((a, b) => a + b, 0) / rawVals.length) : null;
 
     el.innerHTML = `
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Katrol Nilai Aman (Nilai Asli Tetap Tersimpan)</div>
-            <div class="card-sub">Simulasikan hasil katrol sebelum diterapkan. Nilai murni tidak akan hilang dan bisa di-reset kapan saja.</div>
+            <div class="card-title">Katrol Nilai Adil & Terintegrasi ke Rapor</div>
+            <div class="card-sub">Konversi proporsional (Min–Max ala Excel) yang menjaga urutan peringkat. Nilai asli tetap tersimpan aman dan bisa di-toggle langsung saat cetak Rapor.</div>
           </div>
           <select class="input" id="katMapelSel" style="max-width:270px;">
             ${state.raport.subjects.map(m => `<option value="${m.id}" ${m.id === mapel.id ? 'selected' : ''}>[${m.isTahfidz ? 'Tahfidz' : 'Umum'}] ${esc(m.nama)}</option>`).join('')}
           </select>
         </div>
 
+        <div class="grid-2" style="margin-bottom:12px;gap:10px;">
+          <div style="padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;">Nilai Rapor Sebenarnya (Otomatis)</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <div><span style="font-size:11px;color:var(--text-3);">Tertinggi:</span> <strong style="font-size:15px;color:#059669;">${rawMax !== null ? rawMax : '-'}</strong></div>
+              <div><span style="font-size:11px;color:var(--text-3);">Terendah:</span> <strong style="font-size:15px;color:#e11d48;">${rawMin !== null ? rawMin : '-'}</strong></div>
+              <div><span style="font-size:11px;color:var(--text-3);">Rata-rata:</span> <strong style="font-size:15px;color:#0f4c5c;">${rawAvg !== null ? rawAvg : '-'}</strong></div>
+              <span class="badge b-slate" style="margin-left:auto;">${rawVals.length}/${sts.length} dinilai</span>
+            </div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#92400e;cursor:pointer;">
+              <input type="checkbox" id="chkKatNoDown" ${ui.katrolNoDowngrade !== false ? 'checked' : ''} style="width:16px;height:16px;">
+              Anti-Turun (jangan turunkan nilai asli yang sudah di atas target)
+            </label>
+            <button type="button" class="btn btn-outline btn-xs" id="btnKatGoRapor">📄 Lihat di Cetak Rapor →</button>
+          </div>
+        </div>
+
         <div class="form-grid-3" style="margin-bottom:12px;">
           <div class="field">
             <label>Pilih Metode Katrol</label>
             <select class="input" id="katMethodSel">
-              <option value="linear" ${method === 'linear' ? 'selected' : ''}>1. Katrol Linear Proporsional (Min–Max)</option>
+              <option value="linear" ${method === 'linear' ? 'selected' : ''}>1. Konversi Adil Proporsional (Min–Max · Ala Excel)</option>
               <option value="kktp" ${method === 'kktp' ? 'selected' : ''}>2. Katrol Batas KKTP (Safety Net)</option>
               <option value="plus" ${method === 'plus' ? 'selected' : ''}>3. Tambah Poin Tetap (+Bonus, Maks 100)</option>
               <option value="curve" ${method === 'curve' ? 'selected' : ''}>4. Katrol Kurva Halus (Akar / Berjenjang)</option>
             </select>
           </div>
           ${method === 'linear' ? `
-            <div class="field"><label>Target Minimal</label><input type="number" class="input kat-inp" id="kpMin" value="${kktp}" min="50" max="95"></div>
-            <div class="field"><label>Target Maksimal</label><input type="number" class="input kat-inp" id="kpMax" value="97" min="70" max="100"></div>
+            <div class="field"><label>Target Nilai Terendah</label><input type="number" class="input kat-inp" id="kpMin" value="${kktp}" min="50" max="95"></div>
+            <div class="field"><label>Target Nilai Tertinggi</label><input type="number" class="input kat-inp" id="kpMax" value="95" min="70" max="100"></div>
           ` : method === 'kktp' ? `
             <div class="field"><label>Batas Minimal KKTP</label><input type="number" class="input kat-inp" id="kpKktp" value="${kktp}" min="50" max="95"></div>
             <div class="field"></div>
@@ -4845,7 +5117,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
           <button type="button" class="btn btn-primary btn-sm" id="btnApplyKatOne">Terapkan ke Mapel Ini</button>
           <button type="button" class="btn btn-indigo btn-sm" id="btnApplyKatAll">Terapkan ke Semua Mapel</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnResetKatOne" style="color:var(--rose);">Kembalikan Nilai Asli Mapel Ini</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnResetKatOne" style="color:var(--rose);">Reset Mapel Ini</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnResetKatAll" style="color:var(--rose);">Reset Semua Mapel</button>
         </div>
 
         <div class="table-wrap">
@@ -4868,10 +5141,11 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     function readParams() {
       return {
         minTarget: document.getElementById('kpMin') ? document.getElementById('kpMin').value : kktp,
-        maxTarget: document.getElementById('kpMax') ? document.getElementById('kpMax').value : 97,
+        maxTarget: document.getElementById('kpMax') ? document.getElementById('kpMax').value : 95,
         kktpTarget: document.getElementById('kpKktp') ? document.getElementById('kpKktp').value : kktp,
         bonus: document.getElementById('kpBonus') ? document.getElementById('kpBonus').value : 5,
-        strength: document.getElementById('kpCurve') ? document.getElementById('kpCurve').value : 0.45
+        strength: document.getElementById('kpCurve') ? document.getElementById('kpCurve').value : 0.45,
+        noDowngrade: document.getElementById('chkKatNoDown') ? document.getElementById('chkKatNoDown').checked : true
       };
     }
 
@@ -4888,7 +5162,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           <td class="center">${c.naMurni !== null ? c.naMurni : '-'}</td>
           <td class="center" style="font-weight:700;color:var(--primary);">${c.naRapor !== null ? c.naRapor : '-'}${c.isKatroled ? ' ★' : ''}</td>
           <td class="center" style="font-weight:800;background:#fffbeb;color:#b45309;">${sv !== null ? sv : '-'}</td>
-          <td class="center" style="font-weight:700;color:${diff > 0 ? '#059669' : diff < 0 ? '#e11d48' : '#64748b'};">${diff > 0 ? '+' + diff : diff}</td>
+          <td class="center" style="font-weight:700;color:${diff > 0 ? '#059669' : diff < 0 ? '#e11d48' : '#64748b'};">${sv === null ? '-' : (diff > 0 ? '+' + diff : diff)}</td>
         </tr>`;
       }).join('');
     }
@@ -4896,6 +5170,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     document.getElementById('katMapelSel').addEventListener('change', (e) => { ui.selectedMapelId = e.target.value; renderSub4Katrol(el); });
     document.getElementById('katMethodSel').addEventListener('change', (e) => { ui.katrolMethod = e.target.value; renderSub4Katrol(el); });
+    document.getElementById('chkKatNoDown').addEventListener('change', (e) => { ui.katrolNoDowngrade = e.target.checked; refreshPreview(); });
+    document.getElementById('btnKatGoRapor').addEventListener('click', () => { ui.subTab.sub4 = 'cetak'; ui.raporUseKatrol = true; render(); });
     el.querySelectorAll('.kat-inp').forEach(i => i.addEventListener('input', refreshPreview));
     document.getElementById('btnApplyKatOne').addEventListener('click', () => {
       const sim = computeKatrolPreview(mapel.id, ui.katrolMethod || 'linear', readParams());
@@ -4905,7 +5181,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         if (!state.raport.sumatif[mapel.id][sid]) state.raport.sumatif[mapel.id][sid] = { lm: [], sts: '', nonTes: '', tes: '', katrol: null };
         state.raport.sumatif[mapel.id][sid].katrol = sim[sid];
       });
-      saveState(); refreshPreview(); toast(`Katrol diterapkan ke ${mapel.nama}! Nilai asli tetap aman.`);
+      ui.raporUseKatrol = true;
+      saveState(); refreshPreview(); toast(`Katrol diterapkan ke ${mapel.nama} & langsung aktif di Rapor!`);
     });
     document.getElementById('btnApplyKatAll').addEventListener('click', () => {
       const params = readParams();
@@ -4918,13 +5195,20 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           state.raport.sumatif[m.id][sid].katrol = sim[sid];
         });
       });
-      saveState(); refreshPreview(); toast('Katrol diterapkan ke seluruh mata pelajaran!');
+      ui.raporUseKatrol = true;
+      saveState(); refreshPreview(); toast('Katrol diterapkan ke seluruh mapel & langsung aktif di Rapor!');
     });
     document.getElementById('btnResetKatOne').addEventListener('click', () => {
       if (state.raport.sumatif[mapel.id]) {
         Object.values(state.raport.sumatif[mapel.id]).forEach(r => { r.katrol = null; });
       }
-      saveState(); refreshPreview(); toast('Nilai dikembalikan ke Nilai Murni (Asli).');
+      saveState(); refreshPreview(); toast('Nilai mapel ini dikembalikan ke Nilai Murni (Asli).');
+    });
+    document.getElementById('btnResetKatAll').addEventListener('click', () => {
+      Object.values(state.raport.sumatif || {}).forEach(mapelRec => {
+        Object.values(mapelRec || {}).forEach(r => { if (r) r.katrol = null; });
+      });
+      saveState(); refreshPreview(); toast('Seluruh mapel dikembalikan ke Nilai Murni (Asli).');
     });
   }
 
@@ -5128,14 +5412,14 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             <tbody>
               ${sts.map(s => {
                 const calcs = legerSubs.map(m => calcSumatifScores(m.id, s.id));
-                const valid = calcs.map(c => c.naRapor).filter(v => v !== null);
+                const valid = calcs.map(c => getActiveRaporScore(c)).filter(v => v !== null);
                 const sum = valid.reduce((a, b) => a + b, 0);
                 const avg = valid.length ? (sum / valid.length).toFixed(1) : '-';
                 const att = getStudentAttendanceSummary(s.id);
                 return `<tr>
                   <td>${esc(s.no)}</td>
                   <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
-                  ${calcs.map(c => `<td class="center"><strong>${c.naRapor !== null ? c.naRapor : '-'}</strong>${ui.legerShowDetail ? `<div style="font-size:10px;color:var(--text-3);">STS:${c.naSts ?? '-'} SAS:${c.naSas ?? '-'}</div>` : ''}</td>`).join('')}
+                  ${calcs.map(c => { const scVal = getActiveRaporScore(c); return `<td class="center"><strong>${scVal !== null ? scVal : '-'}</strong>${(ui.raporUseKatrol !== false && c.isKatroled) ? '<span style="color:#d97706;font-size:10px;" title="Nilai Katrol">★</span>' : ''}${ui.legerShowDetail ? `<div style="font-size:10px;color:var(--text-3);">M:${c.naMurni ?? '-'} · STS:${c.naSts ?? '-'} · SAS:${c.naSas ?? '-'}</div>` : ''}</td>`; }).join('')}
                   <td class="center">${valid.length ? sum : '-'}</td>
                   <td class="center"><strong>${avg}</strong></td>
                   <td class="center">${att.S}/${att.I}/${att.A}</td>
@@ -5186,14 +5470,30 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           </div>
         </div>
         ${ui.selectedDocType === 'rapor' ? `
-        <div class="no-print" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px;margin-bottom:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#334155;">
-          <strong>Opsi Rapor (Times New Roman 12pt):</strong>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporKoku" ${state.raport.kokurikulerEnabled ? 'checked' : ''}> Kotak Kokurikuler</label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporKeputusan" ${(ui.raporShowKeputusan === null ? (state.school.semester || '').includes('II') : ui.raporShowKeputusan) ? 'checked' : ''}> Kotak Keputusan Naik Kelas</label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporLogoKop" ${ui.raporShowLogoKop ? 'checked' : ''}> Logo Kop Atas</label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporSplitTahfidz" ${ui.raporSplitTahfidz ? 'checked' : ''}> Pisah Tabel Tahfidz</label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporCatatanWali" ${ui.raporShowCatatanWali ? 'checked' : ''}> Catatan Wali Kelas</label>
-          <span style="margin-left:auto;color:#64748b;">Watermark: <strong>${state.school.watermarkDataUrl ? 'Aktif (' + (Number(state.school.watermarkOpacity) || 10) + '%)' : 'Belum diisi'}</strong></span>
+        <div class="no-print" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin-bottom:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#334155;">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <strong>Opsi Rapor (Times New Roman 12pt):</strong>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:3px 8px;border-radius:6px;background:${ui.raporUseKatrol !== false ? '#fef3c7' : '#e2e8f0'};font-weight:700;color:${ui.raporUseKatrol !== false ? '#92400e' : '#334155'};">
+              <input type="checkbox" id="chkRaporUseKatrol" ${ui.raporUseKatrol !== false ? 'checked' : ''}> Pakai Nilai Katrol
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporKoku" ${state.raport.kokurikulerEnabled ? 'checked' : ''}> Kotak Kokurikuler</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporKeputusan" ${(ui.raporShowKeputusan === null ? (state.school.semester || '').includes('II') : ui.raporShowKeputusan) ? 'checked' : ''}> Kotak Keputusan Naik Kelas</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporLogoKop" ${ui.raporShowLogoKop ? 'checked' : ''}> Logo Kop Atas</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporSplitTahfidz" ${ui.raporSplitTahfidz ? 'checked' : ''}> Pisah Tabel Tahfidz</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporCatatanWali" ${ui.raporShowCatatanWali ? 'checked' : ''}> Catatan Wali Kelas</label>
+          </div>
+          ${state.school.watermarkDataUrl ? `
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #cbd5e1;">
+            <strong>Watermark:</strong>
+            <label style="display:inline-flex;align-items:center;gap:6px;">
+              Degradasi <strong id="cetakWmOpLbl">${Number(state.school.watermarkOpacity) || 10}%</strong>
+              <input type="range" id="cetakWmOp" min="4" max="35" step="1" value="${Number(state.school.watermarkOpacity) || 10}" style="width:100px;accent-color:var(--primary);">
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;">
+              Ukuran <strong id="cetakWmSzLbl">${Number(state.school.watermarkSize) || 105} mm</strong>
+              <input type="range" id="cetakWmSz" min="40" max="170" step="5" value="${Number(state.school.watermarkSize) || 105}" style="width:110px;accent-color:var(--primary);">
+            </label>
+          </div>` : `<div style="font-size:11.5px;color:#64748b;">Watermark belum diunggah (atur di menu Identitas Sekolah).</div>`}
         </div>` : ''}
         <div id="printableDocArea">
           ${st ? buildPrintableDocumentHtml(st, ui.selectedDocType) : '<p style="color:var(--text-3);">Tambahkan siswa di menu Identitas & Siswa untuk melihat pratinjau dokumen.</p>'}
@@ -5236,6 +5536,30 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const ps = document.getElementById('printStudentSel');
     if (ps) ps.addEventListener('change', (e) => { ui.selectedStudentPrintId = e.target.value; renderSub4Cetak(el); });
     document.getElementById('printDocTypeSel').addEventListener('change', (e) => { ui.selectedDocType = e.target.value; renderSub4Cetak(el); });
+    const ckKat = document.getElementById('chkRaporUseKatrol');
+    if (ckKat) ckKat.addEventListener('change', (e) => { ui.raporUseKatrol = e.target.checked; renderSub4Cetak(el); toast(e.target.checked ? 'Rapor menggunakan Nilai Hasil Katrol (jika tersedia).' : 'Rapor menampilkan Nilai Murni (Asli).'); });
+    const cWmOp = document.getElementById('cetakWmOp');
+    if (cWmOp) {
+      cWmOp.addEventListener('input', () => {
+        state.school.watermarkOpacity = Number(cWmOp.value) || 10;
+        const l = document.getElementById('cetakWmOpLbl'); if (l) l.textContent = `${state.school.watermarkOpacity}%`;
+        el.querySelectorAll('.doc-watermark').forEach(im => { im.style.opacity = state.school.watermarkOpacity / 100; });
+      });
+      cWmOp.addEventListener('change', () => saveState());
+    }
+    const cWmSz = document.getElementById('cetakWmSz');
+    if (cWmSz) {
+      cWmSz.addEventListener('input', () => {
+        state.school.watermarkSize = Number(cWmSz.value) || 105;
+        const l = document.getElementById('cetakWmSzLbl'); if (l) l.textContent = `${state.school.watermarkSize} mm`;
+        const px = Math.round(state.school.watermarkSize * 3.24);
+        el.querySelectorAll('.doc-watermark').forEach(im => {
+          im.style.setProperty('--wm-size-px', `${px}px`);
+          im.style.setProperty('--wm-size-mm', `${state.school.watermarkSize}mm`);
+        });
+      });
+      cWmSz.addEventListener('change', () => saveState());
+    }
     const ckKoku = document.getElementById('chkRaporKoku');
     if (ckKoku) ckKoku.addEventListener('change', (e) => { state.raport.kokurikulerEnabled = e.target.checked; saveState(); render(); });
     const ckKep = document.getElementById('chkRaporKeputusan');
@@ -5263,7 +5587,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     function buildTable(title, subs) {
       const headers = ['No', 'NIS', 'NISN', 'Nama Siswa', ...subs.map(m => m.nama), 'Jumlah', 'Rata-rata', 'S', 'I', 'A'];
       const rows = sts.map(s => {
-        const vals = subs.map(m => calcSumatifScores(m.id, s.id).naRapor);
+        const vals = subs.map(m => getActiveRaporScore(calcSumatifScores(m.id, s.id)));
         const valid = vals.filter(v => v !== null);
         const sum = valid.reduce((a, b) => a + b, 0);
         const avg = valid.length ? (sum / valid.length).toFixed(1) : '';
@@ -5354,7 +5678,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             <tbody>
               ${state.raport.subjects.map((m, i) => {
                 const c = calcSumatifScores(m.id, st.id);
-                return `<tr><td class="center">${i + 1}</td><td>${esc(m.nama)}</td><td class="center"><strong>${c.naRapor !== null ? c.naRapor : '-'}</strong></td></tr>`;
+                const val = getActiveRaporScore(c);
+                return `<tr><td class="center">${i + 1}</td><td>${esc(m.nama)}</td><td class="center"><strong>${val !== null ? val : '-'}</strong></td></tr>`;
               }).join('')}
             </tbody>
           </table>
@@ -5364,14 +5689,17 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     // Default: RAPOR IKM (Format Resmi Times New Roman 12pt + Watermark Logo Tengah)
     const wmUrl = sc.watermarkDataUrl || '';
-    const wmOp = Math.max(4, Math.min(30, Number(sc.watermarkOpacity) || 10)) / 100;
+    const wmOp = Math.max(4, Math.min(35, Number(sc.watermarkOpacity) || 10)) / 100;
+    const wmSizeMm = Math.max(40, Math.min(170, Number(sc.watermarkSize) || 105));
+    const wmSizePx = Math.round(wmSizeMm * 3.24);
     const cleanEks = eks.filter(ek => ek && String(ek.nama || '').trim() !== '' && String(ek.nama || '').trim() !== '0');
 
     const renderMapelTable = (subs, titleCol) => {
       const groups = subs.map((m, i) => {
         const calc = calcSumatifScores(m.id, st.id);
         const desc = buildFormatifDescription(m, st);
-        const naVal = calc.naRapor !== null ? calc.naRapor : '-';
+        const activeNa = getActiveRaporScore(calc);
+        const naVal = activeNa !== null ? activeNa : '-';
         return `<tbody class="mapel-group">
           <tr>
             <td rowspan="2" class="center mid" style="width:38px;">${i + 1}</td>
@@ -5424,7 +5752,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
 
     return `
       <div class="doc-preview">
-        ${wmUrl ? `<img src="${wmUrl}" class="doc-watermark" style="opacity:${wmOp};" alt="">` : ''}
+        ${wmUrl ? `<img src="${wmUrl}" class="doc-watermark" style="opacity:${wmOp};--wm-size-px:${wmSizePx}px;--wm-size-mm:${wmSizeMm}mm;" alt="">` : ''}
         <div class="doc-content">
           <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:18px;">
             ${ui.raporShowLogoKop && sc.logoDataUrl ? `<img src="${sc.logoDataUrl}" style="height:52px;">` : ''}
