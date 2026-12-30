@@ -379,21 +379,62 @@ table.data-table tr:hover td { background: #fafcfd; }
 .toast.ok { background: #065f46; }
 .toast.err { background: #9f1239; }
 
-/* Print / Raport Document Sheet */
+/* Print / Raport Document Sheet (Standar Times New Roman 12pt + Watermark Tengah) */
 .doc-preview {
+  position: relative;
   background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
-  padding: 28px 32px; color: #000; font-size: 12.5px; line-height: 1.45;
+  padding: 30px 36px; color: #000;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12pt; line-height: 1.38;
   box-shadow: var(--shadow);
+  overflow: hidden;
 }
-.doc-preview h2 { font-size: 16px; text-align: center; text-transform: uppercase; margin-bottom: 2px; }
-.doc-preview h3 { font-size: 13.5px; text-align: center; margin-bottom: 14px; font-weight: 600; }
-.doc-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-bottom: 14px; font-size: 12px; }
-.doc-meta-row { display: grid; grid-template-columns: 125px 10px 1fr; }
-.doc-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12px; }
-.doc-table th, .doc-table td { border: 1px solid #1e293b; padding: 6px 8px; vertical-align: top; }
-.doc-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
-.doc-sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 22px; text-align: center; }
-.doc-sign-center { text-align: center; margin-top: 18px; }
+.doc-content { position: relative; z-index: 1; }
+.doc-watermark {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 340px; max-width: 62%; max-height: 340px;
+  object-fit: contain; pointer-events: none; user-select: none;
+  z-index: 0;
+}
+.doc-preview h2 {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 14pt; font-weight: 700; text-align: center;
+  text-transform: uppercase; margin-bottom: 2px; line-height: 1.3;
+}
+.doc-preview h3 {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 13pt; text-align: center; margin-bottom: 16px; font-weight: 700;
+}
+.doc-meta-grid {
+  display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 3px 22px;
+  margin-bottom: 14px; font-size: 12pt; line-height: 1.35;
+}
+.doc-meta-row { display: grid; grid-template-columns: 148px 12px 1fr; }
+.doc-meta-row-r { display: grid; grid-template-columns: 118px 12px 1fr; }
+.doc-table {
+  width: 100%; border-collapse: collapse; margin-bottom: 14px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12pt; line-height: 1.35;
+  background: transparent;
+}
+.doc-table thead { display: table-header-group; }
+.doc-table tbody.mapel-group { break-inside: avoid; page-break-inside: avoid; }
+.doc-table tr { break-inside: avoid; page-break-inside: avoid; }
+.doc-table th, .doc-table td {
+  border: 1px solid #000; padding: 5px 8px; vertical-align: top;
+  background: transparent;
+}
+.doc-table th { text-align: center; font-weight: 700; vertical-align: middle; }
+.doc-table td.mid { vertical-align: middle; }
+.doc-sign-wrap { break-inside: avoid; page-break-inside: avoid; margin-top: 22px; }
+.doc-sign-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  text-align: center; font-size: 12pt; line-height: 1.35;
+}
+.doc-sign-center {
+  text-align: center; margin-top: 18px; font-size: 12pt; line-height: 1.35;
+}
 .sig-img { max-height: 54px; margin: 4px auto; }
 .sampul-box {
   border: 3px double #0f4c5c; padding: 36px 28px; text-align: center; min-height: 520px;
@@ -429,12 +470,21 @@ table.data-table tr:hover td { background: #fafcfd; }
 }
 
 @media print {
-  body { background: #fff !important; }
+  body { background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   .sidebar, .mobile-header, .bottom-nav, .no-print, .tabs-bar, .page-header, .toast-wrap, .modal-backdrop { display: none !important; }
   .main-wrap { margin: 0 !important; padding: 0 !important; }
-  .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
-  .doc-preview { border: none !important; box-shadow: none !important; padding: 0 !important; }
-  @page { size: A4 portrait; margin: 12mm; }
+  .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+  .doc-preview { border: none !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; background: transparent !important; }
+  .doc-watermark {
+    position: fixed !important;
+    top: 50% !important; left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 105mm !important; max-width: 105mm !important; max-height: 105mm !important;
+    z-index: 0 !important;
+  }
+  .doc-page-break { page-break-after: always; break-after: page; }
+  .doc-page-break:last-child { page-break-after: auto; break-after: auto; }
+  @page { size: A4 portrait; margin: 15mm 14mm; }
 }
 
 /* Splash / Loading Screen */
@@ -628,7 +678,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6.3</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.6.5</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -749,6 +799,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       tahunAjaran: '2026/2027',
       tempatTanggalRapor: empty ? '' : 'Salatiga, 19 Desember 2026',
       logoDataUrl: '',
+      watermarkDataUrl: '',
+      watermarkOpacity: 10,
       ttdWaliDataUrl: '',
       ttdKepsekDataUrl: ''
     };
@@ -978,6 +1030,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     studentStatusFilter: 'Semua',
     selectedMapelId: state.raport.subjects[0] ? state.raport.subjects[0].id : '',
     selectedDocType: 'rapor',
+    raporShowLogoKop: false,
+    raporSplitTahfidz: false,
+    raporShowCatatanWali: false,
+    raporShowKeputusan: null, // null = otomatis aktif saat Semester II, true/false = manual
     selectedStudentPrintId: state.students[0] ? state.students[0].id : '',
     importPreview: null,
     selectedSavingsStudentId: '',
@@ -1506,6 +1562,17 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     return clean.slice(0, -1).join(', ') + ', serta ' + clean[clean.length - 1];
   }
 
+  function cleanTpPhrase(txt) {
+    let s = String(txt || '').trim().replace(/[.,;:\s]+$/g, '').replace(/\s+/g, ' ');
+    if (!s) return '';
+    // Lowercase first letter unless acronym or proper religious/national term
+    const keepUpper = /^(Allah|Nabi|Rasul|Q\.S\.|QS|Al-|As-|Ar-|An-|At-|Ad-|NKRI|Pancasila|Indonesia|Islam|Tuhan|P5|TIK|BTQ|IPAS|IPA|IPS)\b/;
+    if (!keepUpper.test(s) && /^[A-Z][a-z]/.test(s)) {
+      s = s.charAt(0).toLowerCase() + s.slice(1);
+    }
+    return s;
+  }
+
   function buildFormatifDescription(mapel, student) {
     const mapelFmt = (state.raport.formatif[mapel.id] && state.raport.formatif[mapel.id][student.id]) || {};
     const tinggi = [];
@@ -1513,12 +1580,14 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     (mapel.tps || []).forEach((tpText, idx) => {
       const cell = mapelFmt[idx];
       if (!cell || Number(cell.tampil) !== 1) return;
-      if (Number(cell.kktp) === 1) tinggi.push(tpText);
-      else rendah.push(tpText);
+      const cleaned = cleanTpPhrase(tpText);
+      if (!cleaned) return;
+      if (Number(cell.kktp) === 1) tinggi.push(cleaned);
+      else rendah.push(cleaned);
     });
     const nama = student.panggilan || student.nama;
-    const descTinggi = tinggi.length ? `${nama} menunjukkan pemahaman yang baik dalam ${joinIndoList(tinggi)}.` : '';
-    const descRendah = rendah.length ? `${nama} masih membutuhkan bimbingan dalam ${joinIndoList(rendah)}.` : '';
+    const descTinggi = tinggi.length ? `${nama} menunjukkan pemahaman dalam ${joinIndoList(tinggi)}.` : '';
+    const descRendah = rendah.length ? `${nama} membutuhkan bimbingan dalam ${joinIndoList(rendah)}.` : '';
     return { descTinggi, descRendah };
   }
 
@@ -2346,11 +2415,26 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           </div>
         </div>
         <div style="height:16px;"></div>
-        <div class="form-grid-3">
+        <div class="form-grid">
           <div class="field">
-            <label>Logo Sekolah (Untuk Sampul/Kop)</label>
+            <label>Logo Sekolah (Untuk Sampul / Kop)</label>
             <input type="file" class="input" id="upLogo" accept="image/*">
             ${s.logoDataUrl ? `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;"><img src="${s.logoDataUrl}" style="height:40px;border-radius:6px;"><button type="button" class="btn btn-outline btn-xs" id="clrLogo">Hapus</button></div>` : ''}
+          </div>
+          <div class="field">
+            <label>Watermark Logo Tengah Rapor (Otomatis di Setiap Halaman)</label>
+            <input type="file" class="input" id="upWatermark" accept="image/*">
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              ${s.watermarkDataUrl
+                ? `<img src="${s.watermarkDataUrl}" style="height:40px;border-radius:6px;opacity:0.45;border:1px dashed #cbd5e1;padding:2px;"><button type="button" class="btn btn-outline btn-xs" id="clrWatermark">Hapus</button>`
+                : (s.logoDataUrl ? `<button type="button" class="btn btn-outline btn-xs" id="btnUseLogoAsWm">Gunakan Logo Sekolah sebagai Watermark</button>` : `<span style="font-size:11.5px;color:var(--text-3);">Unggah PNG transparan / logo sekolah untuk watermark tengah rapor.</span>`)}
+              <label style="font-size:11.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:4px;margin-left:auto;">
+                Ketebalan:
+                <select class="input" name="watermarkOpacity" style="width:auto;padding:3px 6px;font-size:11.5px;">
+                  ${[6, 10, 14, 18, 22].map(v => `<option value="${v}" ${Number(s.watermarkOpacity || 10) === v ? 'selected' : ''}>${v}%</option>`).join('')}
+                </select>
+              </label>
+            </div>
           </div>
           <div class="field">
             <label>Tanda Tangan Wali Kelas (Opsional)</label>
@@ -2381,9 +2465,12 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       });
     }
     bindImgUpload('upLogo', 'logoDataUrl');
+    bindImgUpload('upWatermark', 'watermarkDataUrl');
     bindImgUpload('upTtdWali', 'ttdWaliDataUrl');
     bindImgUpload('upTtdKepsek', 'ttdKepsekDataUrl');
     const c1 = document.getElementById('clrLogo'); if (c1) c1.addEventListener('click', () => { state.school.logoDataUrl = ''; saveState(); render(); });
+    const cWm = document.getElementById('clrWatermark'); if (cWm) cWm.addEventListener('click', () => { state.school.watermarkDataUrl = ''; saveState(); render(); });
+    const btnUseWm = document.getElementById('btnUseLogoAsWm'); if (btnUseWm) btnUseWm.addEventListener('click', () => { state.school.watermarkDataUrl = state.school.logoDataUrl; saveState(); render(); toast('Logo sekolah dipakai sebagai Watermark Tengah Rapor!'); });
     const c2 = document.getElementById('clrTtdWali'); if (c2) c2.addEventListener('click', () => { state.school.ttdWaliDataUrl = ''; saveState(); render(); });
     const c3 = document.getElementById('clrTtdKepsek'); if (c3) c3.addEventListener('click', () => { state.school.ttdKepsekDataUrl = ''; saveState(); render(); });
 
@@ -4849,7 +4936,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <div class="card-head">
           <div>
             <div class="card-title">Penilaian Kokurikuler (${style === 'p5' ? 'Mode P5 · BB / MB / BSH / SAB' : 'Mode Naratif Ringkas'})</div>
-            <div class="card-sub">Bagian ini otomatis masuk ke cetakan Rapor IKM selama Kokurikuler aktif di Pengaturan</div>
+            <div class="card-sub">Ditampilkan sebagai 1 kotak catatan penuh di antara tabel Muatan Pelajaran & Ekstrakurikuler (opsional — jika kosong tidak ikut tercetak)</div>
           </div>
           <button type="button" class="btn btn-indigo btn-sm" id="btnFillKokuTemplate">Isi Template ke Siswa Kosong</button>
         </div>
@@ -5098,6 +5185,16 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             <button class="btn btn-indigo btn-sm" id="btnExportWord">${ICONS.download} Word Satuan (.doc)</button>
           </div>
         </div>
+        ${ui.selectedDocType === 'rapor' ? `
+        <div class="no-print" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px;margin-bottom:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;color:#334155;">
+          <strong>Opsi Rapor (Times New Roman 12pt):</strong>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporKoku" ${state.raport.kokurikulerEnabled ? 'checked' : ''}> Kotak Kokurikuler</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporKeputusan" ${(ui.raporShowKeputusan === null ? (state.school.semester || '').includes('II') : ui.raporShowKeputusan) ? 'checked' : ''}> Kotak Keputusan Naik Kelas</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporLogoKop" ${ui.raporShowLogoKop ? 'checked' : ''}> Logo Kop Atas</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporSplitTahfidz" ${ui.raporSplitTahfidz ? 'checked' : ''}> Pisah Tabel Tahfidz</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="chkRaporCatatanWali" ${ui.raporShowCatatanWali ? 'checked' : ''}> Catatan Wali Kelas</label>
+          <span style="margin-left:auto;color:#64748b;">Watermark: <strong>${state.school.watermarkDataUrl ? 'Aktif (' + (Number(state.school.watermarkOpacity) || 10) + '%)' : 'Belum diisi'}</strong></span>
+        </div>` : ''}
         <div id="printableDocArea">
           ${st ? buildPrintableDocumentHtml(st, ui.selectedDocType) : '<p style="color:var(--text-3);">Tambahkan siswa di menu Identitas & Siswa untuk melihat pratinjau dokumen.</p>'}
         </div>
@@ -5131,7 +5228,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       const picked = sts.filter(s => ui.batchPrintIds.includes(s.id));
       if (!picked.length) { toast('Centang minimal 1 siswa untuk unduh Word akumulasi.', 'err'); return; }
       const bodyHtml = picked.map((s, idx) => (idx > 0 ? '<br clear="all" style="page-break-before:always" />' : '') + buildPrintableDocumentHtml(s, ui.selectedDocType)).join('');
-      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;}h2,h3{text-align:center;}</style></head><body>${bodyHtml}</body></html>`;
+      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.35;}table{width:100%;border-collapse:collapse;font-family:'Times New Roman',Times,serif;font-size:12pt;}th,td{border:1px solid #000;padding:5px 8px;vertical-align:top;}th{text-align:center;font-weight:bold;}h2,h3{text-align:center;font-family:'Times New Roman',Times,serif;}h2{font-size:14pt;}h3{font-size:13pt;}.doc-watermark{display:none;}</style></head><body>${bodyHtml}</body></html>`;
       downloadFile(`${ui.selectedDocType}_AKUMULASI_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}.doc`, docContent, 'application/msword');
       toast(`Word Akumulasi (${picked.length} siswa) berhasil diunduh!`);
     });
@@ -5139,11 +5236,21 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     const ps = document.getElementById('printStudentSel');
     if (ps) ps.addEventListener('change', (e) => { ui.selectedStudentPrintId = e.target.value; renderSub4Cetak(el); });
     document.getElementById('printDocTypeSel').addEventListener('change', (e) => { ui.selectedDocType = e.target.value; renderSub4Cetak(el); });
+    const ckKoku = document.getElementById('chkRaporKoku');
+    if (ckKoku) ckKoku.addEventListener('change', (e) => { state.raport.kokurikulerEnabled = e.target.checked; saveState(); render(); });
+    const ckKep = document.getElementById('chkRaporKeputusan');
+    if (ckKep) ckKep.addEventListener('change', (e) => { ui.raporShowKeputusan = e.target.checked; renderSub4Cetak(el); });
+    const ckLogo = document.getElementById('chkRaporLogoKop');
+    if (ckLogo) ckLogo.addEventListener('change', (e) => { ui.raporShowLogoKop = e.target.checked; renderSub4Cetak(el); });
+    const ckSplit = document.getElementById('chkRaporSplitTahfidz');
+    if (ckSplit) ckSplit.addEventListener('change', (e) => { ui.raporSplitTahfidz = e.target.checked; renderSub4Cetak(el); });
+    const ckCat = document.getElementById('chkRaporCatatanWali');
+    if (ckCat) ckCat.addEventListener('change', (e) => { ui.raporShowCatatanWali = e.target.checked; renderSub4Cetak(el); });
     document.getElementById('btnPrintDoc').addEventListener('click', () => window.print());
     document.getElementById('btnExportWord').addEventListener('click', () => {
       if (!st) return;
       const htmlDoc = document.getElementById('printableDocArea').innerHTML;
-      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5px 7px;vertical-align:top;}h2,h3{text-align:center;}</style></head><body>${htmlDoc}</body></html>`;
+      const docContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.35;}table{width:100%;border-collapse:collapse;font-family:'Times New Roman',Times,serif;font-size:12pt;}th,td{border:1px solid #000;padding:5px 8px;vertical-align:top;}th{text-align:center;font-weight:bold;}h2,h3{text-align:center;font-family:'Times New Roman',Times,serif;}h2{font-size:14pt;}h3{font-size:13pt;}.doc-watermark{display:none;}</style></head><body>${htmlDoc}</body></html>`;
       downloadFile(`${ui.selectedDocType}_${st.nama.replace(/\s+/g, '_')}.doc`, docContent, 'application/msword');
       toast('Dokumen Word satuan (.doc) berhasil diunduh!');
     });
@@ -5255,126 +5362,188 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       `;
     }
 
-    // Default: RAPOR IKM
+    // Default: RAPOR IKM (Format Resmi Times New Roman 12pt + Watermark Logo Tengah)
+    const wmUrl = sc.watermarkDataUrl || '';
+    const wmOp = Math.max(4, Math.min(30, Number(sc.watermarkOpacity) || 10)) / 100;
+    const cleanEks = eks.filter(ek => ek && String(ek.nama || '').trim() !== '' && String(ek.nama || '').trim() !== '0');
+
+    const renderMapelTable = (subs, titleCol) => {
+      const groups = subs.map((m, i) => {
+        const calc = calcSumatifScores(m.id, st.id);
+        const desc = buildFormatifDescription(m, st);
+        const naVal = calc.naRapor !== null ? calc.naRapor : '-';
+        return `<tbody class="mapel-group">
+          <tr>
+            <td rowspan="2" class="center mid" style="width:38px;">${i + 1}</td>
+            <td rowspan="2" class="mid" style="width:168px;">${esc((m.nama || '').toUpperCase())}</td>
+            <td rowspan="2" class="center mid" style="width:66px;">${naVal}</td>
+            <td style="text-align:left;">${desc.descTinggi ? esc(desc.descTinggi) : '-'}</td>
+          </tr>
+          <tr>
+            <td style="text-align:left;">${desc.descRendah ? esc(desc.descRendah) : '-'}</td>
+          </tr>
+        </tbody>`;
+      }).join('');
+      return `
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th style="width:38px;">No</th>
+              <th style="width:168px;">${esc(titleCol)}</th>
+              <th style="width:66px;">Nilai<br>Akhir</th>
+              <th>Capaian Kompetensi</th>
+            </tr>
+          </thead>
+          ${groups}
+        </table>`;
+    };
+
+    const mapelTablesHtml = (() => {
+      let out = '';
+      if (ui.raporSplitTahfidz) {
+        const umumSubs = state.raport.subjects.filter(m => !m.isTahfidz);
+        const tahfidzSubs = state.raport.subjects.filter(m => m.isTahfidz);
+        out += renderMapelTable(umumSubs, 'Muatan Pelajaran');
+        if (tahfidzSubs.length) out += renderMapelTable(tahfidzSubs, 'Program Tahfidz / Al-Qur\'an');
+      } else {
+        out += renderMapelTable(state.raport.subjects, 'Muatan Pelajaran');
+      }
+      if (state.raport.kokurikulerEnabled) {
+        const k = (state.raport.kokurikuler && state.raport.kokurikuler[st.id]) || { desc: '' };
+        const kNote = String(k.desc || '').trim();
+        if (kNote) {
+          out += `
+            <table class="doc-table">
+              <thead><tr><th>Kokurikuler</th></tr></thead>
+              <tbody><tr><td style="text-align:left;padding:7px 10px;">${esc(kNote)}</td></tr></tbody>
+            </table>`;
+        }
+      }
+      return out;
+    })();
+
     return `
       <div class="doc-preview">
-        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;">
-          ${sc.logoDataUrl ? `<img src="${sc.logoDataUrl}" style="height:48px;">` : ''}
-          <div>
-            <h2>LAPORAN HASIL BELAJAR (RAPOR)</h2>
-            <h3 style="margin-bottom:0;">${esc(sc.namaSekolah)}</h3>
+        ${wmUrl ? `<img src="${wmUrl}" class="doc-watermark" style="opacity:${wmOp};" alt="">` : ''}
+        <div class="doc-content">
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:18px;">
+            ${ui.raporShowLogoKop && sc.logoDataUrl ? `<img src="${sc.logoDataUrl}" style="height:52px;">` : ''}
+            <div>
+              <h2 style="margin-bottom:2px;">LAPORAN HASIL BELAJAR</h2>
+              <h2 style="margin-bottom:0;">(RAPOR)</h2>
+            </div>
           </div>
-        </div>
-        <div class="doc-meta-grid" style="border-top:2px solid #0f172a;padding-top:10px;">
-          <div>
-            <div class="doc-meta-row"><span>Nama Peserta Didik</span><span>:</span><strong>${esc(st.nama)}</strong></div>
-            <div class="doc-meta-row"><span>NIS / NISN</span><span>:</span><span>${esc(st.nis || '-')} / ${esc(st.nisn || '-')}</span></div>
-            <div class="doc-meta-row"><span>Sekolah</span><span>:</span><span>${esc(sc.namaSekolah)}</span></div>
-            <div class="doc-meta-row"><span>Alamat</span><span>:</span><span>${esc(sc.alamat)}</span></div>
+
+          <div class="doc-meta-grid">
+            <div>
+              <div class="doc-meta-row"><span>Nama Peserta Didik</span><span>:</span><span>${esc((st.nama || '').toUpperCase())}</span></div>
+              <div class="doc-meta-row"><span>NISN</span><span>:</span><span>${esc(st.nisn || st.nis || '-')}</span></div>
+              <div class="doc-meta-row"><span>Sekolah</span><span>:</span><span>${esc((sc.namaSekolah || '').toUpperCase())}</span></div>
+              <div class="doc-meta-row"><span>Alamat</span><span>:</span><span>${esc(sc.alamat || '-')}</span></div>
+            </div>
+            <div>
+              <div class="doc-meta-row-r"><span>Kelas</span><span>:</span><span>${esc(sc.kelas || '-')}</span></div>
+              <div class="doc-meta-row-r"><span>Fase</span><span>:</span><span>${esc(sc.fase || '-')}</span></div>
+              <div class="doc-meta-row-r"><span>Semester</span><span>:</span><span>${esc(sc.semester || '-')}</span></div>
+              <div class="doc-meta-row-r"><span>Tahun Pelajaran</span><span>:</span><span>${esc(sc.tahunAjaran || '-')}</span></div>
+            </div>
           </div>
-          <div>
-            <div class="doc-meta-row"><span>Kelas</span><span>:</span><span>${esc(sc.kelas)}</span></div>
-            <div class="doc-meta-row"><span>Fase</span><span>:</span><span>${esc(sc.fase)}</span></div>
-            <div class="doc-meta-row"><span>Semester</span><span>:</span><span>${esc(sc.semester)}</span></div>
-            <div class="doc-meta-row"><span>Tahun Pelajaran</span><span>:</span><span>${esc(sc.tahunAjaran)}</span></div>
-          </div>
-        </div>
 
-        ${(() => {
-          const umumSubs = state.raport.subjects.filter(m => !m.isTahfidz);
-          const tahfidzSubs = state.raport.subjects.filter(m => m.isTahfidz);
-          const rowFn = (m, i) => {
-            const calc = calcSumatifScores(m.id, st.id);
-            const desc = buildFormatifDescription(m, st);
-            return `<tr>
-              <td class="center">${i + 1}</td>
-              <td>${esc(m.nama)}</td>
-              <td class="center"><strong>${calc.naRapor !== null ? calc.naRapor : '-'}</strong></td>
-              <td>
-                ${desc.descTinggi ? `<div style="margin-bottom:4px;">${esc(desc.descTinggi)}</div>` : ''}
-                ${desc.descRendah ? `<div>${esc(desc.descRendah)}</div>` : ''}
-                ${!desc.descTinggi && !desc.descRendah ? '-' : ''}
-              </td>
-            </tr>`;
-          };
-          let out = `
-            <table class="doc-table">
-              <thead><tr><th style="width:36px;">No</th><th style="width:200px;">Muatan Pelajaran Umum</th><th style="width:68px;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
-              <tbody>${umumSubs.map(rowFn).join('')}</tbody>
-            </table>`;
-          if (tahfidzSubs.length) {
-            out += `
-              <table class="doc-table">
-                <thead><tr><th style="width:36px;">No</th><th style="width:200px;">Program Tahfidz / Al-Qur'an</th><th style="width:68px;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
-                <tbody>${tahfidzSubs.map(rowFn).join('')}</tbody>
-              </table>`;
-          }
-          if (state.raport.kokurikulerEnabled) {
-            const k = (state.raport.kokurikuler && state.raport.kokurikuler[st.id]) || { skala: 'BSH', desc: '-' };
-            const isP5 = (state.raport.kokurikulerStyle || 'p5') === 'p5';
-            out += `
-              <table class="doc-table">
-                <thead><tr><th style="width:236px;">Kokurikuler ${isP5 ? '(P5)' : ''}</th>${isP5 ? '<th style="width:68px;">Capaian</th>' : ''}<th>Deskripsi Perkembangan</th></tr></thead>
-                <tbody><tr>
-                  <td><strong>${esc(state.raport.kokuTema || '-')}</strong>${state.raport.kokuDimensi ? `<div style="font-size:11px;margin-top:2px;">${esc(state.raport.kokuDimensi)}</div>` : ''}</td>
-                  ${isP5 ? `<td class="center"><strong>${esc(k.skala)}</strong></td>` : ''}
-                  <td>${esc(k.desc || '-')}</td>
-                </tr></tbody>
-              </table>`;
-          }
-          return out;
-        })()}
+          ${mapelTablesHtml}
 
-        <table class="doc-table">
-          <thead><tr><th style="width:36px;">No</th><th style="width:200px;">Ekstrakurikuler</th><th>Keterangan</th></tr></thead>
-          <tbody>
-            ${eks.length ? eks.map((ek, i) => `<tr><td class="center">${i + 1}</td><td>${esc(ek.nama)}</td><td>${esc(ek.desc || '-')}</td></tr>`).join('') : '<tr><td class="center">1</td><td>-</td><td>-</td></tr>'}
-          </tbody>
-        </table>
-
-        <div class="grid-2" style="gap:12px;">
           <table class="doc-table">
-            <thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead>
+            <thead>
+              <tr>
+                <th style="width:38px;">No</th>
+                <th style="width:168px;">Ekstrakurikuler</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td>Sakit</td><td style="width:90px;">${att.S} hari</td></tr>
-              <tr><td>Izin</td><td>${att.I} hari</td></tr>
-              <tr><td>Tanpa Keterangan</td><td>${att.A} hari</td></tr>
+              ${cleanEks.length
+                ? cleanEks.map((ek, i) => `<tr><td class="center mid">${i + 1}</td><td class="mid">${esc(ek.nama)}</td><td>${esc(ek.desc || '-')}</td></tr>`).join('')
+                : '<tr><td class="center">1</td><td>-</td><td>-</td></tr>'}
             </tbody>
           </table>
-          <table class="doc-table">
-            <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
-            <tbody><tr><td style="min-height:66px;">${esc(state.raport.catatanWali[st.id] || 'Terus tingkatkan semangat belajar dan jaga akhlak mulia.')}</td></tr></tbody>
-          </table>
-        </div>
 
-        ${isSem2 ? `
-          <div style="border:1px solid #0f172a;padding:8px 10px;margin-bottom:12px;font-size:12px;">
-            <strong>Keputusan:</strong> Berdasarkan pencapaian seluruh kompetensi, peserta didik dinyatakan <strong>${esc(state.raport.kenaikan[st.id] || 'Naik ke kelas berikutnya')}</strong>.
-          </div>
-        ` : ''}
+          ${(() => {
+            const showKep = ui.raporShowKeputusan === null ? isSem2 : Boolean(ui.raporShowKeputusan);
+            const rawKelas = String(sc.kelas || '').trim();
+            const nextClassMap = {
+              '1': 'II (dua)', 'I': 'II (dua)',
+              '2': 'III (tiga)', 'II': 'III (tiga)',
+              '3': 'IV (empat)', 'III': 'IV (empat)',
+              '4': 'V (lima)', 'IV': 'V (lima)',
+              '5': 'VI (enam)', 'V': 'VI (enam)',
+              '6': 'lulus dari satuan pendidikan', 'VI': 'lulus dari satuan pendidikan'
+            };
+            const firstToken = rawKelas.split(/\s+/)[0].replace(/[^0-9IVX]/gi, '').toUpperCase();
+            const defaultKepText = nextClassMap[firstToken]
+              ? (firstToken === '6' || firstToken === 'VI' ? nextClassMap[firstToken] : 'naik kelas ' + nextClassMap[firstToken])
+              : 'naik ke kelas berikutnya';
+            const savedKep = String((state.raport.kenaikan && state.raport.kenaikan[st.id]) || '').trim();
+            const kepDisplay = savedKep && savedKep !== 'Naik ke kelas berikutnya' ? savedKep : defaultKepText;
 
-        <div class="doc-sign-grid">
-          <div>
-            <div>Mengetahui,<br>Orang Tua / Wali</div>
-            <div style="height:56px;"></div>
-            <div>( ........................................ )</div>
+            const attTableHtml = `
+              <table class="doc-table" style="${showKep ? 'margin-bottom:0;' : 'width:52%;min-width:260px;'}">
+                <thead><tr><th colspan="3">Ketidakhadiran</th></tr></thead>
+                <tbody>
+                  <tr><td>Sakit</td><td class="center" style="width:52px;border-right:none;">${att.S}</td><td style="width:64px;border-left:none;">hari</td></tr>
+                  <tr><td>Izin</td><td class="center" style="border-right:none;">${att.I}</td><td style="border-left:none;">hari</td></tr>
+                  <tr><td>Tanpa Keterangan</td><td class="center" style="border-right:none;">${att.A}</td><td style="border-left:none;">hari</td></tr>
+                </tbody>
+              </table>`;
+
+            const kepTableHtml = `
+              <table class="doc-table" style="margin-bottom:0;">
+                <thead><tr><th>Keputusan:</th></tr></thead>
+                <tbody><tr><td style="text-align:center;vertical-align:middle;padding:12px 10px;line-height:1.45;">
+                  Berdasarkan pencapaian seluruh kompetensi,<br>
+                  peserta didik dinyatakan <strong>${esc(kepDisplay)}</strong>.
+                </td></tr></tbody>
+              </table>`;
+
+            let out = '';
+            if (showKep) {
+              out += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;margin-bottom:14px;">${attTableHtml}${kepTableHtml}</div>`;
+            } else {
+              out += attTableHtml;
+            }
+            if (ui.raporShowCatatanWali) {
+              out += `
+                <table class="doc-table">
+                  <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
+                  <tbody><tr><td style="min-height:56px;">${esc(state.raport.catatanWali[st.id] || 'Terus tingkatkan semangat belajar dan jaga akhlak mulia.')}</td></tr></tbody>
+                </table>`;
+            }
+            return out;
+          })()}
+
+          <div class="doc-sign-wrap">
+            <div class="doc-sign-grid">
+              <div>
+                <div><br>Orang Tua,</div>
+                <div style="height:64px;"></div>
+                <div>.............................................</div>
+              </div>
+              <div>
+                <div>${esc(sc.tempatTanggalRapor || 'Tempat, Tanggal')}<br>Wali Kelas</div>
+                ${sc.ttdWaliDataUrl ? `<img src="${sc.ttdWaliDataUrl}" class="sig-img">` : '<div style="height:64px;"></div>'}
+                <div>${esc(sc.waliNama || '........................')}<br>${esc(formatIdPrefix(sc.waliIdType, sc.waliNip))}</div>
+              </div>
+            </div>
+            <div class="doc-sign-center">
+              <div>Mengetahui,<br>Kepala Sekolah</div>
+              ${sc.ttdKepsekDataUrl ? `<img src="${sc.ttdKepsekDataUrl}" class="sig-img">` : '<div style="height:64px;"></div>'}
+              <div>${esc(sc.kepsekNama || '........................')}<br>${esc(formatIdPrefix(sc.kepsekIdType, sc.kepsekNip))}</div>
+            </div>
           </div>
-          <div>
-            <div>${esc(sc.tempatTanggalRapor || 'Tempat, Tanggal')}<br>Wali Kelas ${esc(sc.kelas)}</div>
-            ${sc.ttdWaliDataUrl ? `<img src="${sc.ttdWaliDataUrl}" class="sig-img">` : '<div style="height:56px;"></div>'}
-            <div><strong>${esc(sc.waliNama || '........................')}</strong><br>${esc(formatIdPrefix(sc.waliIdType, sc.waliNip))}</div>
-          </div>
-        </div>
-        <div class="doc-sign-center">
-          <div>Mengetahui,<br>Kepala Sekolah</div>
-          ${sc.ttdKepsekDataUrl ? `<img src="${sc.ttdKepsekDataUrl}" class="sig-img">` : '<div style="height:54px;"></div>'}
-          <div><strong>${esc(sc.kepsekNama || '........................')}</strong><br>${esc(formatIdPrefix(sc.kepsekIdType, sc.kepsekNip))}</div>
         </div>
       </div>
     `;
   }
 
-  /* ==================== FULL BACKUP & RESTORE ALL-IN-ONE (v4.6.3) ==================== */
+  /* ==================== FULL BACKUP & RESTORE ALL-IN-ONE (v4.6.5) ==================== */
   function getBackupUidKey() {
     return (typeof authSession !== 'undefined' && authSession && authSession.user && authSession.user.id)
       ? authSession.user.id
@@ -5750,7 +5919,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             <div style="font-weight:800;color:#0f172a;margin-bottom:8px;">Pratinjau Isi File Backup</div>
             <div style="display:grid;grid-template-columns:130px 1fr;gap:6px;font-size:12.5px;">
               <span style="color:#64748b;">Nama File</span><strong>${esc(file.name)}</strong>
-              <span style="color:#64748b;">Format</span><strong>${isV2 ? 'Full Backup All-in-One (v4.6.3)' : 'Backup JSON Standar (Lama)'}</strong>
+              <span style="color:#64748b;">Format</span><strong>${isV2 ? 'Full Backup All-in-One (v4.6.5)' : 'Backup JSON Standar (Lama)'}</strong>
               <span style="color:#64748b;">Waktu Backup</span><strong>${esc(formatBackupDateTime(parsed._exportedAt))}</strong>
               <span style="color:#64748b;">Sekolah / Kelas</span><strong>${esc(sc.namaSekolah || '-')} · ${esc(sc.kelas || '-')}</strong>
               <span style="color:#64748b;">Wali Kelas</span><strong>${esc(sc.waliNama || '-')}</strong>
@@ -6545,7 +6714,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   // Register Service Worker & Handle PWA Install Prompt
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4.6.3').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4.6.5').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     });
   }
   let deferredInstallPrompt = null;
