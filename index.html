@@ -678,7 +678,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.7.0</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.7.1</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -1043,6 +1043,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     selectedSavingsStudentId: '',
     legerGroup: 'umum',
     legerShowDetail: false,
+    legerSortByRank: false,
     katrolMethod: 'linear',
     katrolNoDowngrade: true,
     sub4HarianMode: 'biasa',
@@ -5372,30 +5373,30 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       ui.batchPrintIds = sts.map(s => s.id);
     }
 
-    const lg = ui.legerGroup || 'umum';
-    const legerSubs = lg === 'gabungan'
-      ? state.raport.subjects
-      : state.raport.subjects.filter(m => lg === 'tahfidz' ? Boolean(m.isTahfidz) : !m.isTahfidz);
+    const legerSubs = state.raport.subjects || [];
+    const legerRowsRaw = computeLegerRows(legerSubs);
+    const legerRows = ui.legerSortByRank
+      ? [...legerRowsRaw].sort((a, b) => (a.rank ?? 9999) - (b.rank ?? 9999) || (Number(a.student.no) || 0) - (Number(b.student.no) || 0))
+      : legerRowsRaw;
 
     el.innerHTML = `
       <div class="card no-print">
         <div class="card-head">
           <div>
-            <div class="card-title">Leger Nilai Akhir (Terpisah Mapel Umum & Tahfidz)</div>
-            <div class="card-sub">Rekap otomatis SLM, STS & SAS — pilih tab Mapel Umum atau Tahfidz</div>
+            <div class="card-title">Leger Nilai Akhir & Peringkat Kelas</div>
+            <div class="card-sub">Rekap otomatis seluruh mata pelajaran lengkap dengan Jumlah, Rata-rata, Ranking otomatis, dan cetak A4 PDF</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" id="chkLegerDetail" ${ui.legerShowDetail ? 'checked' : ''}> Detail STS/SAS
+              <input type="checkbox" id="chkLegerDetail" ${ui.legerShowDetail ? 'checked' : ''}> Detail M/STS/SAS
             </label>
-            <button class="btn btn-emerald btn-sm" id="btnExpLegerXls">${ICONS.download} Ekspor Excel (.xls)</button>
+            <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="chkLegerSortRank" ${ui.legerSortByRank ? 'checked' : ''}> Urutkan Ranking
+            </label>
+            <button class="btn btn-primary btn-sm" id="btnExpLegerPdf">${ICONS.print} Download PDF (A4)</button>
+            <button class="btn btn-emerald btn-sm" id="btnExpLegerXls">${ICONS.download} Excel (.xls)</button>
             <button class="btn btn-outline btn-sm" id="btnExpLegerCsv">${ICONS.download} CSV</button>
           </div>
-        </div>
-        <div class="chip-bar" style="margin-bottom:12px;">
-          <button type="button" class="chip-btn ${lg === 'umum' ? 'active' : ''}" data-lg="umum">Leger Mapel Umum</button>
-          <button type="button" class="chip-btn ${lg === 'tahfidz' ? 'active' : ''}" data-lg="tahfidz">Leger Tahfidz</button>
-          <button type="button" class="chip-btn ${lg === 'gabungan' ? 'active' : ''}" data-lg="gabungan">Leger Gabungan</button>
         </div>
         <div class="table-wrap">
           ${legerSubs.length ? `
@@ -5403,30 +5404,32 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             <thead>
               <tr>
                 <th>No</th><th>Nama Siswa</th>
-                ${legerSubs.map(m => `<th class="center" style="background:${m.isTahfidz ? '#d1fae5' : '#e6f4f5'};" title="${esc(m.nama)}">${esc(m.nama.slice(0, 14))}</th>`).join('')}
+                ${legerSubs.map(m => `<th class="center" style="background:#e6f4f5;" title="${esc(m.nama)}">${esc(m.nama.slice(0, 14))}</th>`).join('')}
                 <th class="center">Jumlah</th>
                 <th class="center">Rata-rata</th>
+                <th class="center" style="background:#fef3c7;color:#92400e;">Ranking</th>
                 <th class="center">S/I/A</th>
               </tr>
             </thead>
             <tbody>
-              ${sts.map(s => {
-                const calcs = legerSubs.map(m => calcSumatifScores(m.id, s.id));
-                const valid = calcs.map(c => getActiveRaporScore(c)).filter(v => v !== null);
-                const sum = valid.reduce((a, b) => a + b, 0);
-                const avg = valid.length ? (sum / valid.length).toFixed(1) : '-';
-                const att = getStudentAttendanceSummary(s.id);
+              ${legerRows.map(r => {
+                const s = r.student;
+                const rkBadge = r.rank === 1 ? 'background:#fef08a;color:#854d0e;border:1px solid #facc15;'
+                  : r.rank === 2 ? 'background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;'
+                  : r.rank === 3 ? 'background:#fed7aa;color:#9a3412;border:1px solid #fdba74;'
+                  : '';
                 return `<tr>
                   <td>${esc(s.no)}</td>
                   <td style="white-space:nowrap;"><strong>${esc(s.nama)}</strong></td>
-                  ${calcs.map(c => { const scVal = getActiveRaporScore(c); return `<td class="center"><strong>${scVal !== null ? scVal : '-'}</strong>${(ui.raporUseKatrol !== false && c.isKatroled) ? '<span style="color:#d97706;font-size:10px;" title="Nilai Katrol">★</span>' : ''}${ui.legerShowDetail ? `<div style="font-size:10px;color:var(--text-3);">M:${c.naMurni ?? '-'} · STS:${c.naSts ?? '-'} · SAS:${c.naSas ?? '-'}</div>` : ''}</td>`; }).join('')}
-                  <td class="center">${valid.length ? sum : '-'}</td>
-                  <td class="center"><strong>${avg}</strong></td>
-                  <td class="center">${att.S}/${att.I}/${att.A}</td>
+                  ${r.calcs.map(c => { const scVal = getActiveRaporScore(c); return `<td class="center"><strong>${scVal !== null ? scVal : '-'}</strong>${(ui.raporUseKatrol !== false && c.isKatroled) ? '<span style="color:#d97706;font-size:10px;" title="Nilai Katrol">★</span>' : ''}${ui.legerShowDetail ? `<div style="font-size:10px;color:var(--text-3);">M:${c.naMurni ?? '-'} · STS:${c.naSts ?? '-'} · SAS:${c.naSas ?? '-'}</div>` : ''}</td>`; }).join('')}
+                  <td class="center">${r.validCount ? r.sum : '-'}</td>
+                  <td class="center"><strong>${r.avgStr}</strong></td>
+                  <td class="center" style="font-weight:800;">${r.rank !== null ? `<span style="display:inline-block;min-width:26px;padding:2px 7px;border-radius:99px;font-size:12px;${rkBadge}">${r.rank}</span>` : '-'}</td>
+                  <td class="center">${r.att.S}/${r.att.I}/${r.att.A}</td>
                 </tr>`;
               }).join('')}
             </tbody>
-          </table>` : '<div style="padding:18px;text-align:center;color:var(--text-3);font-size:13px;">Belum ada mapel pada kategori ini. Atur kategori Mapel Umum / Tahfidz di tab Pengaturan.</div>'}
+          </table>` : '<div style="padding:18px;text-align:center;color:var(--text-3);font-size:13px;">Belum ada mata pelajaran. Tambahkan mapel di tab Mapel, Bobot & Kokurikuler.</div>'}
         </div>
       </div>
 
@@ -5501,8 +5504,9 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       </div>
     `;
 
-    el.querySelectorAll('[data-lg]').forEach(b => b.addEventListener('click', () => { ui.legerGroup = b.dataset.lg; renderSub4Cetak(el); }));
     document.getElementById('chkLegerDetail').addEventListener('change', (e) => { ui.legerShowDetail = e.target.checked; renderSub4Cetak(el); });
+    document.getElementById('chkLegerSortRank').addEventListener('change', (e) => { ui.legerSortByRank = e.target.checked; renderSub4Cetak(el); });
+    document.getElementById('btnExpLegerPdf').addEventListener('click', () => printLegerA4Pdf());
     document.getElementById('btnExpLegerXls').addEventListener('click', () => exportLeger('xls'));
     document.getElementById('btnExpLegerCsv').addEventListener('click', () => exportLeger('csv'));
 
@@ -5580,34 +5584,197 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     });
   }
 
-  function exportLeger(fmt) {
+  function computeLegerRows(subs) {
     const sts = activeStudents();
-    const umumSubs = state.raport.subjects.filter(m => !m.isTahfidz);
-    const tahfidzSubs = state.raport.subjects.filter(m => m.isTahfidz);
-    function buildTable(title, subs) {
-      const headers = ['No', 'NIS', 'NISN', 'Nama Siswa', ...subs.map(m => m.nama), 'Jumlah', 'Rata-rata', 'S', 'I', 'A'];
-      const rows = sts.map(s => {
-        const vals = subs.map(m => getActiveRaporScore(calcSumatifScores(m.id, s.id)));
-        const valid = vals.filter(v => v !== null);
-        const sum = valid.reduce((a, b) => a + b, 0);
-        const avg = valid.length ? (sum / valid.length).toFixed(1) : '';
-        const att = getStudentAttendanceSummary(s.id);
-        return [s.no, s.nis, s.nisn, s.nama, ...vals.map(v => v ?? ''), valid.length ? sum : '', avg, att.S, att.I, att.A];
-      });
-      return { title, headers, rows };
-    }
-    const tUmum = buildTable('LEGER MAPEL UMUM - ' + state.school.namaSekolah + ' (' + state.school.kelas + ')', umumSubs);
-    const tTahfidz = buildTable('LEGER TAHFIDZ - ' + state.school.namaSekolah + ' (' + state.school.kelas + ')', tahfidzSubs);
+    const rows = sts.map(s => {
+      const calcs = subs.map(m => calcSumatifScores(m.id, s.id));
+      const vals = calcs.map(c => getActiveRaporScore(c));
+      const valid = vals.filter(v => v !== null);
+      const sum = valid.reduce((a, b) => a + b, 0);
+      const avgNum = valid.length ? (sum / valid.length) : null;
+      const avgStr = avgNum !== null ? avgNum.toFixed(1) : '-';
+      const att = getStudentAttendanceSummary(s.id);
+      return { student: s, calcs, vals, validCount: valid.length, sum, avgNum, avgStr, att, rank: null };
+    });
+    const ranked = rows.filter(r => r.validCount > 0).sort((a, b) => b.sum - a.sum || b.avgNum - a.avgNum);
+    let prevKey = null, prevRank = 0;
+    ranked.forEach((r, idx) => {
+      const key = `${r.sum}|${r.avgNum.toFixed(4)}`;
+      if (key === prevKey) {
+        r.rank = prevRank;
+      } else {
+        r.rank = idx + 1;
+        prevRank = r.rank;
+        prevKey = key;
+      }
+    });
+    return rows;
+  }
+
+  function printLegerA4Pdf() {
+    const subs = state.raport.subjects || [];
+    if (!subs.length) { toast('Belum ada mata pelajaran untuk dicetak ke Leger.', 'err'); return; }
+    const sc = state.school || {};
+    const rowsRaw = computeLegerRows(subs);
+    const rows = ui.legerSortByRank
+      ? [...rowsRaw].sort((a, b) => (a.rank ?? 9999) - (b.rank ?? 9999) || (Number(a.student.no) || 0) - (Number(b.student.no) || 0))
+      : rowsRaw;
+
+    const colStats = subs.map((_, idx) => {
+      const nums = rows.map(r => r.vals[idx]).filter(v => v !== null);
+      if (!nums.length) return { avg: '-', max: '-', min: '-' };
+      return {
+        avg: (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1),
+        max: Math.max(...nums),
+        min: Math.min(...nums)
+      };
+    });
+    const validSums = rows.filter(r => r.validCount > 0).map(r => r.sum);
+    const validAvgs = rows.filter(r => r.avgNum !== null).map(r => r.avgNum);
+    const clsAvgSum = validSums.length ? (validSums.reduce((a, b) => a + b, 0) / validSums.length).toFixed(1) : '-';
+    const clsAvgAll = validAvgs.length ? (validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length).toFixed(1) : '-';
+
+    const fontSizePt = subs.length > 12 ? 8 : (subs.length > 9 ? 8.8 : 9.5);
+    const tglStr = sc.tempatTanggalRapor || `${sc.kota || ''}, ${todayISO()}`;
+    const kepsekLbl = sc.kepsekIdType || 'NIP';
+    const waliLbl = sc.waliIdType || 'NIP';
+
+    const win = window.open('', '_blank', 'width=1120,height=780');
+    if (!win) { toast('Izinkan pop-up browser agar Leger A4 PDF bisa dibuka.', 'err'); return; }
+    win.document.write(`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><title>Leger Nilai Akhir - ${esc(sc.kelas || '')}</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Times New Roman', Times, serif; color: #000; margin: 0; padding: 14px; font-size: ${fontSizePt}pt; background: #fff; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 8px 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 12px; }
+  .toolbar button { padding: 7px 14px; border: none; border-radius: 7px; background: #0f4c5c; color: #fff; font-weight: 700; cursor: pointer; }
+  .hdr { text-align: center; margin-bottom: 8px; }
+  .hdr h2 { margin: 0; font-size: 13pt; text-transform: uppercase; letter-spacing: 0.4px; }
+  .hdr h3 { margin: 2px 0 0; font-size: 11.5pt; text-transform: uppercase; font-weight: 700; }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; font-size: 9.5pt; }
+  table { width: 100%; border-collapse: collapse; table-layout: auto; }
+  thead { display: table-header-group; }
+  th, td { border: 1px solid #000; padding: 3px 4px; vertical-align: middle; }
+  th { background: #e8f1f5; font-weight: 700; text-align: center; line-height: 1.2; }
+  td.c { text-align: center; }
+  td.nm { text-align: left; white-space: nowrap; }
+  tr.sum-row td { background: #f8fafc; font-weight: 700; }
+  .rk-top { font-weight: 700; background: #fef9c3; }
+  .sign-grid { display: flex; justify-content: space-between; margin-top: 18px; page-break-inside: avoid; font-size: 10pt; }
+  .sign-box { width: 36%; text-align: center; }
+  .sign-space { height: 48px; }
+  @media print {
+    body { padding: 0; }
+    .toolbar { display: none !important; }
+  }
+</style>
+</head><body>
+  <div class="toolbar">
+    <span><strong>Pratinjau Leger A4 Landscape</strong> — Pilih tujuan <strong>Save as PDF / Simpan sebagai PDF</strong> pada dialog cetak.</span>
+    <button onclick="window.print()">Cetak / Simpan PDF (A4)</button>
+  </div>
+  <div class="hdr">
+    <h2>LEGER NILAI AKHIR PESERTA DIDIK</h2>
+    <h3>${esc(sc.namaSekolah || '')}</h3>
+  </div>
+  <div class="meta">
+    <div><strong>Kelas:</strong> ${esc(sc.kelas || '-')} &nbsp;|&nbsp; <strong>Fase:</strong> ${esc(sc.fase || '-')}</div>
+    <div><strong>Semester:</strong> ${esc(sc.semester || '-')} &nbsp;|&nbsp; <strong>Tahun Ajaran:</strong> ${esc(sc.tahunAjaran || '-')}</div>
+    <div><strong>Sumber Nilai:</strong> ${ui.raporUseKatrol !== false ? 'Nilai Rapor (Katrol Aktif)' : 'Nilai Murni (Asli)'}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24px;">No</th>
+        <th style="width:52px;">NIS</th>
+        <th>Nama Peserta Didik</th>
+        ${subs.map(m => `<th>${esc(m.nama)}</th>`).join('')}
+        <th style="width:42px;">Jumlah</th>
+        <th style="width:40px;">Rata²</th>
+        <th style="width:36px;background:#fef3c7;">Rank</th>
+        <th style="width:22px;">S</th>
+        <th style="width:22px;">I</th>
+        <th style="width:22px;">A</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map(r => `<tr>
+        <td class="c">${esc(r.student.no)}</td>
+        <td class="c">${esc(r.student.nis || '-')}</td>
+        <td class="nm">${esc(r.student.nama)}</td>
+        ${r.vals.map(v => `<td class="c">${v !== null ? v : '-'}</td>`).join('')}
+        <td class="c"><strong>${r.validCount ? r.sum : '-'}</strong></td>
+        <td class="c"><strong>${r.avgStr}</strong></td>
+        <td class="c ${r.rank && r.rank <= 3 ? 'rk-top' : ''}"><strong>${r.rank !== null ? r.rank : '-'}</strong></td>
+        <td class="c">${r.att.S}</td>
+        <td class="c">${r.att.I}</td>
+        <td class="c">${r.att.A}</td>
+      </tr>`).join('')}
+      <tr class="sum-row">
+        <td colspan="3" class="c">Rata-rata Kelas</td>
+        ${colStats.map(cs => `<td class="c">${cs.avg}</td>`).join('')}
+        <td class="c">${clsAvgSum}</td>
+        <td class="c">${clsAvgAll}</td>
+        <td colspan="4" class="c">-</td>
+      </tr>
+      <tr class="sum-row">
+        <td colspan="3" class="c">Nilai Tertinggi</td>
+        ${colStats.map(cs => `<td class="c">${cs.max}</td>`).join('')}
+        <td colspan="6" class="c"></td>
+      </tr>
+      <tr class="sum-row">
+        <td colspan="3" class="c">Nilai Terendah</td>
+        ${colStats.map(cs => `<td class="c">${cs.min}</td>`).join('')}
+        <td colspan="6" class="c"></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="sign-grid">
+    <div class="sign-box">
+      <div>Mengetahui,</div>
+      <div>Kepala Sekolah</div>
+      <div class="sign-space"></div>
+      <div><strong><u>${esc(sc.kepsek || '..............................')}</u></strong></div>
+      <div>${esc(kepsekLbl)}. ${esc(sc.kepsekNip || '-')}</div>
+    </div>
+    <div class="sign-box">
+      <div>${esc(tglStr)}</div>
+      <div>Wali Kelas ${esc(sc.kelas || '')}</div>
+      <div class="sign-space"></div>
+      <div><strong><u>${esc(sc.waliKelas || '..............................')}</u></strong></div>
+      <div>${esc(waliLbl)}. ${esc(sc.waliNip || '-')}</div>
+    </div>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 350); };<\/script>
+</body></html>`);
+    win.document.close();
+  }
+
+  function exportLeger(fmt) {
+    const subs = state.raport.subjects || [];
+    const rowsRaw = computeLegerRows(subs);
+    const rowsData = ui.legerSortByRank
+      ? [...rowsRaw].sort((a, b) => (a.rank ?? 9999) - (b.rank ?? 9999) || (Number(a.student.no) || 0) - (Number(b.student.no) || 0))
+      : rowsRaw;
+    const title = 'LEGER NILAI AKHIR - ' + (state.school.namaSekolah || '') + ' (' + (state.school.kelas || '') + ')';
+    const headers = ['No', 'NIS', 'NISN', 'Nama Siswa', ...subs.map(m => m.nama), 'Jumlah', 'Rata-rata', 'Ranking', 'S', 'I', 'A'];
+    const rows = rowsData.map(r => [
+      r.student.no, r.student.nis, r.student.nisn, r.student.nama,
+      ...r.vals.map(v => v ?? ''),
+      r.validCount ? r.sum : '',
+      r.avgNum !== null ? r.avgStr : '',
+      r.rank !== null ? r.rank : '',
+      r.att.S, r.att.I, r.att.A
+    ]);
     if (fmt === 'csv') {
-      const activeT = ui.legerGroup === 'tahfidz' ? tTahfidz : tUmum;
-      const csv = '\uFEFF' + [activeT.headers, ...activeT.rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(`Leger_${ui.legerGroup}_${state.school.kelas.replace(/\s+/g, '_')}.csv`, csv, 'text/csv;charset=utf-8;');
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(`Leger_Nilai_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}.csv`, csv, 'text/csv;charset=utf-8;');
     } else {
-      const renderTbl = (t) => `<h3>${esc(t.title)}</h3><table border="1"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><br/>`;
-      const tbl = `<html><head><meta charset="utf-8"></head><body>${renderTbl(tUmum)}${tahfidzSubs.length ? renderTbl(tTahfidz) : ''}</body></html>`;
-      downloadFile(`Leger_Umum_Tahfidz_${state.school.kelas.replace(/\s+/g, '_')}.xls`, tbl, 'application/vnd.ms-excel');
+      const tbl = `<html><head><meta charset="utf-8"></head><body><h3>${esc(title)}</h3><table border="1"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+      downloadFile(`Leger_Nilai_${(state.school.kelas || 'Kelas').replace(/\s+/g, '_')}.xls`, tbl, 'application/vnd.ms-excel');
     }
-    toast(`Leger terpisah (.${fmt}) berhasil diunduh!`);
+    toast(`Leger lengkap dengan Ranking (.${fmt}) berhasil diunduh!`);
   }
 
   function buildPrintableDocumentHtml(st, type) {
