@@ -678,7 +678,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.8.1</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.8.3</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -1074,6 +1074,15 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (!Array.isArray(st.teacherNotes)) st.teacherNotes = [];
     if (!st.admin) st.admin = createInitialState(true).admin;
     if (!Array.isArray(st.admin.announcements)) st.admin.announcements = [];
+    if (Array.isArray(st.admin.piket) && Array.isArray(st.students)) {
+      st.admin.piket.forEach(p => {
+        if (!p || !Array.isArray(p.members)) return;
+        p.memberNames = p.members.map(id => {
+          const found = st.students.find(s => s.id === id);
+          return found ? (found.panggilan || found.nama) : '';
+        }).filter(Boolean);
+      });
+    }
     if (!Array.isArray(st.mediaItems)) st.mediaItems = [];
     st.mediaItems = st.mediaItems.filter(m => m && !m.builtinKey);
     if (!st.raport) st.raport = createInitialState(true).raport;
@@ -3876,7 +3885,7 @@ _Info lengkap & surat PDF juga tersedia di Portal Siswa._`;
       el.querySelectorAll('[data-sch-idx]').forEach(inp => {
         state.admin.schedule[Number(inp.dataset.schIdx)].mapel = inp.value.trim();
       });
-      saveState(); toast('Jadwal pelajaran disimpan!');
+      saveState(); toast('Jadwal pelajaran disimpan & tersinkron ke Portal Siswa!');
     });
     el.querySelectorAll('[data-piket-done]').forEach(b => b.addEventListener('click', () => {
       const p = state.admin.piket[Number(b.dataset.piketDone)];
@@ -3900,7 +3909,8 @@ _Info lengkap & surat PDF juga tersedia di Portal Siswa._`;
       `, '<button class="btn btn-outline" id="mCloseDef">Batal</button><button class="btn btn-primary" id="savePiketBtn">Simpan Regu</button>');
       document.getElementById('savePiketBtn').addEventListener('click', () => {
         p.members = Array.from(document.querySelectorAll('input[name="pm"]:checked')).map(c => c.value);
-        saveState(); closeModal(); renderSub2Jadwal(el); toast(`Regu piket ${p.hari} diperbarui!`);
+        p.memberNames = p.members.map(id => { const s = getStudentById(id); return s ? (s.panggilan || s.nama) : ''; }).filter(Boolean);
+        saveState(); closeModal(); renderSub2Jadwal(el); toast(`Regu piket ${p.hari} diperbarui & tersinkron ke Portal Siswa!`);
       });
     }));
   }
