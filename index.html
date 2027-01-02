@@ -678,7 +678,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
       </div>
       <div>
-        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.7.1</small></h1>
+        <h1>GuruKelas SD <small style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:6px;">v4.8.0</small></h1>
         <span id="sbClassSub">Offline Terpadu</span>
       </div>
     </div>
@@ -944,6 +944,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
           { hari: 'Jumat', mapel: 'Pembiasaan Pagi, Pendidikan Pancasila, Bahasa Indonesia' },
           { hari: 'Sabtu', mapel: 'Ekstrakurikuler & Kegiatan Pengembangan Diri' }
         ],
+        announcements: [],
         piket: [
           { hari: 'Senin', members: empty ? [] : ['s1', 's2'], doneDates: empty ? [] : [today] },
           { hari: 'Selasa', members: empty ? [] : ['s3', 's4'], doneDates: [] },
@@ -1011,11 +1012,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         { id: 'tn1', title: 'Persiapan Mengajar Besok', body: 'Bawa kertas karton untuk proyek IPAS\nCek layar IFP sebelum jam pertama\nKumpulkan buku tabungan siswa', color: 'yellow', isChecklist: true, checked: [true, false, false], pinned: true, archived: false, tanggal: today },
         { id: 'tn2', title: 'Titipan Orang Tua', body: 'Wali dari Aisyah mengabari besok dijemput pukul 14.00.', color: 'pink', isChecklist: false, checked: [], pinned: false, archived: false, tanggal: today }
       ],
-      mediaItems: [
-        { id: 'med_math', title: 'Misi Detektif Perkalian Cepat', mapel: 'Matematika', type: 'html', topik: 'Bab 2 · Perkalian Bilangan Cacah', desc: 'Game kuis 10 soal perkalian cepat siap dimainkan di layar IFP.', favorite: true, builtinKey: 'math', tanggal: today },
-        { id: 'med_tahfidz', title: 'Tebak Surah Juz 30 Interaktif', mapel: 'Tahfidz Al-Qur\'an (Juz 30)', type: 'html', topik: 'Muraja\'ah Surah Pendek', desc: 'Latihan cepat menebak nama surah dari potongan ayat Juz 30.', favorite: true, builtinKey: 'tahfidz', tanggal: today },
-        { id: 'med_ipas', title: 'Detektif Metamorfosis Hewan', mapel: 'IPAS (Ilmu Pengetahuan Alam & Sosial)', type: 'html', topik: 'Siklus Hidup Makhluk Hidup', desc: 'Tebak metamorfosis sempurna atau tidak sempurna untuk siswa SD.', favorite: false, builtinKey: 'ipas', tanggal: today }
-      ]
+      mediaItems: []
     };
   }
 
@@ -1075,7 +1072,10 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       });
     }
     if (!Array.isArray(st.teacherNotes)) st.teacherNotes = [];
-    if (!Array.isArray(st.mediaItems)) st.mediaItems = createInitialState(false).mediaItems;
+    if (!st.admin) st.admin = createInitialState(true).admin;
+    if (!Array.isArray(st.admin.announcements)) st.admin.announcements = [];
+    if (!Array.isArray(st.mediaItems)) st.mediaItems = [];
+    st.mediaItems = st.mediaItems.filter(m => m && !m.builtinKey);
     if (!st.raport) st.raport = createInitialState(true).raport;
     if (st.school.watermarkSize == null || isNaN(Number(st.school.watermarkSize))) st.school.watermarkSize = 105;
     if (!st.raport.weights) st.raport.weights = { harianBiasa: 0, harianGame: 0, slm: 50, sts: 25, sas: 25 };
@@ -1104,12 +1104,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     return `${lbl}. ${val || '-'}`;
   }
 
-  // Built-in Sample HTML Games & IndexedDB storage for Sub 5
-  const BUILTIN_GAMES = {
-    math: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Misi Detektif Perkalian</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b3945,#0d7377);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.q{font-size:46px;font-weight:800;margin:18px 0;color:#0f4c5c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}button{padding:16px;font-size:22px;font-weight:800;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.hud{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#475569}.msg{min-height:26px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><div class="hud"><span>Skor: <b id="sc">0</b></span><span>Soal: <b id="no">1</b>/10</span></div><h2 style="margin:10px 0 0;color:#0d7377">Misi Detektif Perkalian</h2><div class="q" id="q">3 × 4 = ?</div><div class="grid" id="opts"></div><div class="msg" id="msg"></div></div><script>let sc=0,no=1,ans=0;function next(){if(no>10){document.getElementById('q').textContent='Selesai! Nilai: '+sc;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:sc,correct:Math.round(sc/10),total:10,detail:'Perkalian Cepat'},'*');}catch(e){}document.getElementById('opts').innerHTML='<button style="grid-column:span 2;background:#0d7377;color:#fff" onclick="sc=0;no=1;next()">Main Lagi</button>';return;}const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*8)+2;ans=a*b;document.getElementById('q').textContent=a+' × '+b+' = ?';document.getElementById('no').textContent=no;document.getElementById('sc').textContent=sc;let s=new Set([ans]);while(s.size<4){s.add(ans+Math.floor(Math.random()*11)-5);}let arr=[...s].filter(x=>x>0);while(arr.length<4)arr.push(ans+arr.length+2);arr.sort(()=>Math.random()-0.5);document.getElementById('opts').innerHTML=arr.map(v=>'<button onclick="pick('+v+')">'+v+'</button>').join('');}function pick(v){const m=document.getElementById('msg');if(v===ans){sc+=10;m.style.color='#059669';m.textContent='Hebat! Jawaban Benar +10';}else{m.style.color='#dc2626';m.textContent='Ups! Yang benar '+ans;}no++;setTimeout(()=>{m.textContent='';next();},650);}next();<\/script></body></html>`,
-    tahfidz: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tebak Surah Juz 30</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#064e3b,#0b3945);color:#fff;padding:16px}.card{background:#fff;color:#0f172a;border-radius:22px;padding:28px;max-width:480px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}.ayat{font-size:22px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:18px;border-radius:14px;margin:16px 0;color:#065f46}.opts{display:grid;gap:10px}button{padding:13px;font-size:16px;font-weight:700;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;cursor:pointer}button:hover{background:#fef3c7;border-color:#d97706}.msg{min-height:24px;margin-top:12px;font-weight:700}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569"><span>Tahfidz Juz 30</span><span>Skor: <b id="s">0</b></span></div><h2 style="margin:8px 0 0;color:#065f46">Tebak Nama Surah</h2><div class="ayat" id="ay"></div><div class="opts" id="op"></div><div class="msg" id="m"></div></div><script>const bank=[{a:'Qul huwallahu ahad...',c:'Al-Ikhlas',o:['Al-Ikhlas','Al-Falaq','An-Nas']},{a:'Idzaa jaa-a nashrullaahi wal fath...',c:'An-Nasr',o:['Al-Kafirun','An-Nasr','Al-Lahab']},{a:'Innaa a’thainaakal kautsar...',c:'Al-Kautsar',o:['Al-Ma’un','Al-Kautsar','Al-Quraisy']},{a:'Wal ‘ashri, innal insaana lafii khusr...',c:'Al-‘Asr',o:['At-Takasur','Al-‘Asr','Al-Fil']}];let i=0,s=0;function show(){if(i>=bank.length){document.getElementById('ay').textContent='MasyaAllah! Nilai: '+s;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:s,correct:Math.round(s/25),total:bank.length,detail:'Tebak Surah Juz 30'},'*');}catch(e){}document.getElementById('op').innerHTML='<button onclick="i=0;s=0;show()">Ulangi</button>';return;}const b=bank[i];document.getElementById('s').textContent=s;document.getElementById('ay').textContent='"'+b.a+'"';document.getElementById('op').innerHTML=b.o.map(x=>'<button onclick="cek(\''+x+'\')">'+x+'</button>').join('');}function cek(x){const m=document.getElementById('m');if(x===bank[i].c){s+=25;m.style.color='#059669';m.textContent='Benar! Barakallahu fiik';}else{m.style.color='#dc2626';m.textContent='Jawaban yang tepat: '+bank[i].c;}i++;setTimeout(()=>{m.textContent='';show();},800);}show();<\/script></body></html>`,
-    ipas: `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Detektif Metamorfosis</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#0d9488);padding:16px}.card{background:#fff;border-radius:22px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}.animal{font-size:32px;font-weight:800;margin:18px 0;color:#0f172a}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{padding:15px;border-radius:14px;border:2px solid #cbd5e1;font-weight:700;font-size:15px;cursor:pointer;background:#f8fafc}button:hover{background:#dcfce7;border-color:#10b981}.msg{min-height:24px;margin-top:14px;font-weight:700}</style></head><body><div class="card"><span class="badge">IPAS · Skor: <b id="sc">0</b></span><h2 style="margin:10px 0 0">Metamorfosis Sempurna atau Tidak?</h2><div class="animal" id="an">Kupu-kupu</div><div class="row"><button onclick="ans(true)">Sempurna (Ada Pupa)</button><button onclick="ans(false)">Tidak Sempurna</button></div><div class="msg" id="msg"></div></div><script>const items=[{n:'Kupu-kupu',s:true},{n:'Belalang',s:false},{n:'Nyamuk',s:true},{n:'Kecoak',s:false},{n:'Katak',s:true}];let idx=0,sc=0;function load(){if(idx>=items.length){document.getElementById('an').textContent='Misi Selesai! Nilai: '+sc;try{window.parent.postMessage({type:'PAK_BREWOK_GAME_SCORE',score:sc,correct:Math.round(sc/20),total:items.length,detail:'Metamorfosis Hewan'},'*');}catch(e){}return;}document.getElementById('sc').textContent=sc;document.getElementById('an').textContent=items[idx].n;}function ans(v){if(idx>=items.length){idx=0;sc=0;load();return;}const m=document.getElementById('msg');if(v===items[idx].s){sc+=20;m.style.color='#059669';m.textContent='Tepat sekali! +20';}else{m.style.color='#dc2626';m.textContent='Kurang tepat, coba ingat tahap pupa!';}idx++;setTimeout(()=>{m.textContent='';load();},750);}load();<\/script></body></html>`
-  };
+  // Built-in games dihapus (v4.8.0) agar Media Interaktif / Arena Belajar bersih dan kosong di awal
+  const BUILTIN_GAMES = {};
   const memGameCache = {};
   function openMediaIdb() {
     return new Promise((resolve, reject) => {
@@ -3017,7 +3013,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     return [
       `Assalamu'alaikum Bapak/Ibu Orang Tua dari *${stu.nama}* (${state.school.kelas || 'Kelas'}),`,
       '',
-      `Berikut akses *Portal Siswa & Orang Tua* untuk memantau Nilai, Tahfidz, Tabungan, Absensi, Jadwal, dan Arena Game Belajar:`,
+      `Berikut akses *Portal Siswa & Orang Tua* untuk memantau Nilai, Tahfidz, Tabungan, Absensi, Jadwal, dan Arena Belajar:`,
       `Link Aplikasi: ${url}`,
       `Username (NISN/NIS): *${uname}*`,
       `PIN Login: *${pin}*`,
@@ -3298,7 +3294,8 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         </div>
       </div>
       <div class="tabs-bar">
-        <button class="tab-btn ${tab === 'absensi' ? 'active' : ''}" data-t2="absensi">Absensi & Rekap</button>
+        <button class="tab-btn ${tab === 'absensi' ? 'active' : ''}" data-t2="absensi">Absensi & Izin Online${incomingLeaveRequests.length ? ` <span class="badge b-amber" style="margin-left:4px;">${incomingLeaveRequests.length}</span>` : ''}</button>
+        <button class="tab-btn ${tab === 'pengumuman' ? 'active' : ''}" data-t2="pengumuman">Pengumuman & Surat PDF (${(state.admin.announcements || []).length})</button>
         <button class="tab-btn ${tab === 'jurnal' ? 'active' : ''}" data-t2="jurnal">Jurnal Mengajar</button>
         <button class="tab-btn ${tab === 'kejadian' ? 'active' : ''}" data-t2="kejadian">Catatan Kejadian</button>
         <button class="tab-btn ${tab === 'jadwal' ? 'active' : ''}" data-t2="jadwal">Jadwal & Piket</button>
@@ -3311,6 +3308,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     }));
     const body = document.getElementById('sub2Body');
     if (tab === 'absensi') renderSub2Absensi(body);
+    else if (tab === 'pengumuman') renderSub2Pengumuman(body);
     else if (tab === 'jurnal') renderSub2Jurnal(body);
     else if (tab === 'kejadian') renderSub2Kejadian(body);
     else if (tab === 'jadwal') renderSub2Jadwal(body);
@@ -3339,6 +3337,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             </label>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-amber btn-sm" id="btnSyncLeaveNow">↻ Tarik Izin Portal (${incomingLeaveRequests.length})</button>
             <button class="btn btn-emerald btn-sm" id="btnAllPresent">Semua Hadir (1-Klik)</button>
             <button class="btn btn-outline btn-sm" id="btnCopyAttWa">${ICONS.copy} Salin Rekap WA</button>
           </div>
@@ -3373,6 +3372,40 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         `}
       </div>
 
+
+      <div class="card" style="border:1.5px solid #99f6e4;background:#f0fdfa;">
+        <div class="card-head">
+          <div>
+            <div class="card-title" style="color:#0f4c5c;">Laporan Izin / Sakit dari Portal Siswa (Otomatis Terisi)</div>
+            <div class="card-sub">Pengajuan izin/sakit + alasan dari Orang Tua di Portal Siswa langsung disinkronkan ke daftar absensi di atas</div>
+          </div>
+          <span class="badge b-emerald">${incomingLeaveRequests.length} Laporan</span>
+        </div>
+        ${incomingLeaveRequests.length ? `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Tanggal</th><th>Nama Siswa</th><th>Jenis</th><th>Alasan & Pengirim</th><th class="center">Aksi</th></tr></thead>
+              <tbody>
+                ${incomingLeaveRequests.slice(0, 30).map(r => `
+                  <tr>
+                    <td><strong>${esc(r.leave_date)}</strong></td>
+                    <td><strong>${esc(r.student_name || '-')}</strong></td>
+                    <td><span class="badge ${r.leave_type === 'S' ? 'b-rose' : 'b-amber'}">${r.leave_type === 'S' ? 'Sakit (S)' : 'Izin (I)'}</span></td>
+                    <td>
+                      <div style="font-size:12.5px;">${esc(r.reason || '-')}</div>
+                      ${r.parent_name ? `<div style="font-size:11px;color:var(--text-3);">Pengirim: ${esc(r.parent_name)}</div>` : ''}
+                    </td>
+                    <td class="center">
+                      <button type="button" class="btn btn-outline btn-sm" data-jump-att-date="${esc(r.leave_date)}">Lihat Tanggal</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div style="font-size:12.5px;color:var(--text-3);padding:8px 0;">Belum ada laporan izin/sakit masuk dari Portal Siswa. Klik <strong>↻ Tarik Izin Portal</strong> untuk mengecek data terbaru.</div>`}
+      </div>
+
       <div class="card">
         <div class="card-head">
           <div>
@@ -3404,6 +3437,17 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
       </div>
     `;
 
+    const btnSyncLv = document.getElementById('btnSyncLeaveNow');
+    if (btnSyncLv) btnSyncLv.addEventListener('click', async () => {
+      btnSyncLv.disabled = true;
+      btnSyncLv.textContent = '⏳ Menarik izin...';
+      await fetchIncomingLeaveRequests(false);
+      renderSub2Absensi(el);
+    });
+    el.querySelectorAll('[data-jump-att-date]').forEach(b => b.addEventListener('click', () => {
+      ui.attDate = b.dataset.jumpAttDate;
+      renderSub2Absensi(el);
+    }));
     document.getElementById('attDatePicker').addEventListener('change', (e) => { ui.attDate = e.target.value; renderSub2Absensi(el); });
     document.getElementById('attHolidayToggle').addEventListener('change', (e) => {
       dayObj.holiday = e.target.checked; saveState(); renderSub2Absensi(el);
@@ -3433,6 +3477,228 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         (tidakHadir.length ? `\nSiswa Tidak Hadir:\n${tidakHadir.join('\n')}` : '\nAlhamdulillah seluruh siswa hadir.');
       copyText(txt, 'Rekap absensi WA berhasil disalin!');
     });
+  }
+
+  async function uploadAnnouncementPdfToCloud(file) {
+    if (!file) return { pdfUrl: '', pdfDataUrl: '', pdfName: '' };
+    const safeName = (file.name || 'surat.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+    // 1. Coba unggah ke Supabase Storage bucket 'portal-pengumuman' jika login Cloud
+    if (SB_CONFIGURED && authSession && authSession.access_token && authSession.user) {
+      try {
+        const path = `${authSession.user.id}/${Date.now()}_${safeName}`;
+        const doUp = () => fetch(`${SB_URL}/storage/v1/object/portal-pengumuman/${path}`, {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Authorization': 'Bearer ' + authSession.access_token,
+            'Content-Type': 'application/pdf',
+            'x-upsert': 'true'
+          },
+          body: file
+        });
+        let res = await doUp();
+        if (res.status === 401 && typeof refreshSupabaseToken === 'function' && await refreshSupabaseToken()) {
+          res = await doUp();
+        }
+        if (res.ok) {
+          return {
+            pdfUrl: `${SB_URL}/storage/v1/object/public/portal-pengumuman/${path}`,
+            pdfDataUrl: '',
+            pdfName: file.name || safeName
+          };
+        }
+      } catch (e) {}
+    }
+    // 2. Fallback otomatis ke Data URL Base64 untuk file <= 1.5 MB agar langsung jalan tanpa tunggu bucket
+    if (file.size <= 1.5 * 1024 * 1024) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+      return { pdfUrl: '', pdfDataUrl: String(dataUrl || ''), pdfName: file.name || safeName };
+    }
+    throw new Error('File PDF > 1.5 MB memerlukan bucket Supabase "portal-pengumuman" (jalankan SQL v4.8.0) atau gunakan Link PDF Google Drive.');
+  }
+
+  async function syncAnnouncementToCloud(item) {
+    if (!SB_CONFIGURED || !authSession || !authSession.user) return;
+    try {
+      await sbFetch('/rest/v1/class_announcements', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({
+          id: item.id,
+          teacher_user_id: authSession.user.id,
+          title: item.title,
+          body: item.body || '',
+          category: item.category || 'Pengumuman Umum',
+          tanggal: item.tanggal || todayISO(),
+          pdf_url: item.pdfUrl || '',
+          pdf_name: item.pdfName || '',
+          pdf_data_url: item.pdfDataUrl || '',
+          pinned: Boolean(item.pinned)
+        })
+      });
+    } catch (e) {}
+  }
+
+  async function deleteAnnouncementFromCloud(id) {
+    if (!SB_CONFIGURED || !authSession || !authSession.user) return;
+    try {
+      await sbFetch('/rest/v1/class_announcements?id=eq.' + encodeURIComponent(id) + '&teacher_user_id=eq.' + encodeURIComponent(authSession.user.id), {
+        method: 'DELETE',
+        headers: { 'Prefer': 'return=minimal' }
+      });
+    } catch (e) {}
+  }
+
+  function renderSub2Pengumuman(el) {
+    if (!Array.isArray(state.admin.announcements)) state.admin.announcements = [];
+    const list = state.admin.announcements.slice().sort((a, b) => {
+      if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+      return String(b.tanggal || '').localeCompare(String(a.tanggal || ''));
+    });
+
+    el.innerHTML = `
+      <form class="card" id="annForm" style="border:1.5px solid var(--primary-2);">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Buat Pengumuman Umum / Unggah Surat PDF</div>
+            <div class="card-sub">Otomatis tersinkron dan dapat dibaca serta diunduh oleh Orang Tua di Portal Siswa</div>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field"><label>Judul Pengumuman / Surat *</label><input class="input" id="annTitleInp" required placeholder="Mis: Surat Edaran Pengambilan Rapor"></div>
+          <div class="field"><label>Kategori</label>
+            <select class="input" id="annCatSel">
+              <option value="Pengumuman Umum">Pengumuman Umum</option>
+              <option value="Surat Edaran">Surat Edaran</option>
+              <option value="Undangan">Undangan</option>
+              <option value="Penting">Penting</option>
+            </select>
+          </div>
+          <div class="field"><label>Tanggal</label><input type="date" class="input" id="annDateInp" value="${todayISO()}"></div>
+          <div class="field full"><label>Isi Catatan / Keterangan Pengumuman</label><textarea class="input" id="annBodyInp" rows="3" placeholder="Tuliskan catatan pengumuman untuk orang tua/siswa..."></textarea></div>
+          <div class="field"><label>Unggah Lampiran Surat PDF (Opsional)</label><input type="file" class="input" id="annPdfFileInp" accept="application/pdf,.pdf"><span style="font-size:11px;color:var(--text-3);">Format .pdf (maks 5 MB via Cloud / 1.5 MB lokal)</span></div>
+          <div class="field"><label>Atau Link PDF / Google Drive (Opsional)</label><input type="url" class="input" id="annPdfLinkInp" placeholder="https://drive.google.com/file/d/..."></div>
+          <div class="field" style="justify-content:flex-end;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:20px;">
+              <input type="checkbox" id="annPinChk"> Sematkan sebagai Pengumuman Penting (Pin)
+            </label>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+          <button type="submit" class="btn btn-primary" id="btnSaveAnn">Kirim & Sinkronkan ke Portal Siswa</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Daftar Pengumuman & Surat Terkirim (${list.length})</div>
+            <div class="card-sub">Tampil otomatis di tab Info & Beranda Portal Siswa</div>
+          </div>
+        </div>
+        ${list.length ? `
+          <div style="display:grid;gap:12px;">
+            ${list.map(a => {
+              const src = a.pdfUrl || a.pdfDataUrl || '';
+              return `
+                <div style="padding:14px;border-radius:14px;border:1px solid ${a.pinned ? '#fcd34d' : 'var(--border)'};background:${a.pinned ? '#fffbeb' : '#f8fafc'};">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+                        ${a.pinned ? '<span class="badge b-amber">📌 Penting</span>' : ''}
+                        <span class="badge b-emerald">${esc(a.category || 'Pengumuman Umum')}</span>
+                        <span style="font-size:11.5px;color:var(--text-3);">${esc(a.tanggal || '-')}</span>
+                      </div>
+                      <div style="font-weight:800;font-size:15px;color:var(--text-1);">${esc(a.title)}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${src ? `<a href="${esc(src)}" target="_blank" rel="noopener noreferrer" download="${esc(a.pdfName || 'surat.pdf')}" class="btn btn-outline btn-sm" style="text-decoration:none;">📄 Lihat/Unduh PDF</a>` : ''}
+                      <button type="button" class="btn btn-outline btn-sm" data-copy-ann="${esc(a.id)}">Salin WA</button>
+                      <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-del-ann="${esc(a.id)}">Hapus</button>
+                    </div>
+                  </div>
+                  ${a.body ? `<div style="font-size:13px;color:var(--text-2);margin-top:8px;white-space:pre-line;line-height:1.55;">${esc(a.body)}</div>` : ''}
+                  ${a.pdfName ? `<div style="font-size:11.5px;color:#0f4c5c;margin-top:6px;font-weight:600;">📎 Lampiran: ${esc(a.pdfName)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `<div style="text-align:center;padding:24px;color:var(--text-3);font-size:13px;">Belum ada pengumuman atau surat edaran. Buat pengumuman di atas agar langsung muncul di Portal Siswa.</div>`}
+      </div>
+    `;
+
+    document.getElementById('annForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('annTitleInp').value.trim();
+      const category = document.getElementById('annCatSel').value;
+      const tanggal = document.getElementById('annDateInp').value || todayISO();
+      const body = document.getElementById('annBodyInp').value.trim();
+      const pdfFile = document.getElementById('annPdfFileInp').files[0];
+      const pdfLink = document.getElementById('annPdfLinkInp').value.trim();
+      const pinned = document.getElementById('annPinChk').checked;
+      if (!title) return;
+
+      const btn = document.getElementById('btnSaveAnn');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Menyimpan & mengunggah...';
+      try {
+        let pdfInfo = { pdfUrl: pdfLink, pdfDataUrl: '', pdfName: pdfLink ? 'Surat_Edaran.pdf' : '' };
+        if (pdfFile) {
+          pdfInfo = await uploadAnnouncementPdfToCloud(pdfFile);
+        }
+        const item = {
+          id: 'ann_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          category,
+          tanggal,
+          body,
+          pdfUrl: pdfInfo.pdfUrl,
+          pdfDataUrl: pdfInfo.pdfDataUrl,
+          pdfName: pdfInfo.pdfName,
+          pinned
+        };
+        state.admin.announcements.unshift(item);
+        saveState();
+        await syncAnnouncementToCloud(item);
+        toast('Pengumuman berhasil disimpan & disinkronkan ke Portal Siswa!');
+        renderSub2Pengumuman(el);
+      } catch (err) {
+        toast('Gagal mengunggah PDF: ' + (err.message || err), 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    el.querySelectorAll('[data-del-ann]').forEach(b => b.addEventListener('click', async () => {
+      const id = b.dataset.delAnn;
+      if (!confirm('Hapus pengumuman ini dari Aplikasi Guru & Portal Siswa?')) return;
+      state.admin.announcements = (state.admin.announcements || []).filter(x => x.id !== id);
+      saveState();
+      await deleteAnnouncementFromCloud(id);
+      toast('Pengumuman dihapus.');
+      renderSub2Pengumuman(el);
+    }));
+
+    el.querySelectorAll('[data-copy-ann]').forEach(b => b.addEventListener('click', () => {
+      const a = (state.admin.announcements || []).find(x => x.id === b.dataset.copyAnn);
+      if (!a) return;
+      const txt = `*${a.category || 'PENGUMUMAN'} — ${a.title}*
+Tanggal: ${a.tanggal}
+
+${a.body || ''}${a.pdfUrl ? `
+
+Surat PDF: ${a.pdfUrl}` : ''}
+
+_Info lengkap & surat PDF juga tersedia di Portal Siswa._`;
+      copyText(txt, 'Teks pengumuman WA berhasil disalin!');
+    }));
   }
 
   function renderSub2Jurnal(el) {
@@ -6380,7 +6646,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     }
 
     if (typeof fetchIncomingGameScores === 'function') {
-      await fetchIncomingGameScores(true);
+      await fetchIncomingGameScores(true); await fetchIncomingLeaveRequests(true);
     }
     render();
     closeModal();
@@ -6496,7 +6762,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     root.innerHTML = `
       <div class="page-header">
         <div>
-          <div class="page-title">Media Interaktif & Auto-Nilai Game</div>
+          <div class="page-title">Media Interaktif (Arena Belajar)</div>
           <div class="page-desc">Upload game HTML langsung sinkron ke HP siswa via Cloud & nilainya otomatis masuk ke Penilaian Sumatif</div>
         </div>
         <div class="teacher-only" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -6972,7 +7238,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
             state = ensureStateDefaults(cachedLocal);
             setCloudStatus('Tersinkron Cloud (Hemat)', true);
             await migrateLocalHtmlToCloud();
-            await fetchIncomingGameScores(true);
+            await fetchIncomingGameScores(true); await fetchIncomingLeaveRequests(true);
             return true;
           }
         }
@@ -6988,7 +7254,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
         } catch (e) {}
         setCloudStatus('Tersinkron Cloud', true);
         await migrateLocalHtmlToCloud();
-        await fetchIncomingGameScores(true);
+        await fetchIncomingGameScores(true); await fetchIncomingLeaveRequests(true);
         return true;
       } else {
         let loaded = cachedLocal;
@@ -7125,6 +7391,78 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
     if (el) el.addEventListener('click', doLogout);
   });
 
+  const LOCAL_LEAVE_REQUESTS_KEY = 'pak_brewok_leave_requests_local_v1';
+  let incomingLeaveRequests = [];
+
+  function applyLeaveRequestsToAttendance(reqs, silent = false) {
+    if (!Array.isArray(reqs) || !reqs.length) return 0;
+    let applied = 0;
+    const sts = state.students || [];
+    reqs.forEach(r => {
+      if (!r || !r.leave_date) return;
+      const stu = sts.find(s => s.id === r.student_id)
+        || sts.find(s => r.student_nisn && (String(s.nisn || '').trim() === String(r.student_nisn).trim() || String(s.nis || '').trim() === String(r.student_nisn).trim()));
+      if (!stu) return;
+      const dt = String(r.leave_date).slice(0, 10);
+      if (!state.admin.attendance[dt]) state.admin.attendance[dt] = { holiday: false, records: {} };
+      const existing = state.admin.attendance[dt].records[stu.id];
+      const newStatus = r.leave_type === 'S' ? 'S' : 'I';
+      const newNote = `[Portal Ortu${r.parent_name ? ' - ' + r.parent_name : ''}] ${r.reason || ''}`.trim();
+      // Isi otomatis jika belum diisi guru atau sumbernya dari portal
+      if (!existing || !existing.status || existing.source === 'portal') {
+        if (!existing || existing.status !== newStatus || existing.note !== newNote) {
+          state.admin.attendance[dt].records[stu.id] = {
+            status: newStatus,
+            note: newNote,
+            source: 'portal',
+            leaveReqId: r.id || ''
+          };
+          applied++;
+        }
+      }
+    });
+    if (applied > 0) {
+      saveState();
+      if (!silent) toast(`${applied} izin/sakit dari Portal Siswa otomatis terisi di Absensi!`);
+    }
+    return applied;
+  }
+
+  async function fetchIncomingLeaveRequests(silent = false) {
+    let combined = [];
+    try {
+      const rawLoc = localStorage.getItem(LOCAL_LEAVE_REQUESTS_KEY);
+      if (rawLoc) {
+        const arr = JSON.parse(rawLoc);
+        if (Array.isArray(arr)) combined = combined.concat(arr);
+      }
+    } catch (e) {}
+
+    if (SB_CONFIGURED && authSession && authSession.user) {
+      try {
+        const rows = await sbFetch('/rest/v1/student_leave_requests?teacher_user_id=eq.' + encodeURIComponent(authSession.user.id) + '&order=created_at.desc&limit=200');
+        if (Array.isArray(rows)) combined = rows.concat(combined);
+      } catch (e) {
+        if (!silent) toast('Gagal tarik Izin Cloud: ' + (e.message || 'Pastikan SQL v4.8.0 sudah dijalankan di Supabase.'), 'err');
+      }
+    }
+
+    const seen = new Set();
+    incomingLeaveRequests = combined.filter(r => {
+      if (!r) return false;
+      const k = r.id || `${r.student_id || r.student_nisn}_${r.leave_date}_${r.leave_type}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+
+    const applied = applyLeaveRequestsToAttendance(incomingLeaveRequests, silent);
+    if (!silent && applied === 0) {
+      toast(`Sinkron selesai: ${incomingLeaveRequests.length} laporan izin/sakit dari Portal Siswa.`);
+    }
+    return incomingLeaveRequests;
+  }
+
   async function fetchIncomingGameScores(silent = false) {
     let combined = [];
     const uidKey = (authSession && authSession.user && authSession.user.id) ? authSession.user.id : 'local';
@@ -7187,7 +7525,7 @@ body.student-mode .main-wrap { margin-left: 0 !important; padding-top: 16px !imp
   }
 
   // Also fetch local game scores on boot in offline mode
-  setTimeout(async () => { await migrateLocalHtmlToCloud(); await fetchIncomingGameScores(true); if (ui.page === 'dashboard') renderDashNilaiHarian(); }, 600);
+  setTimeout(async () => { await migrateLocalHtmlToCloud(); await fetchIncomingGameScores(true); await fetchIncomingLeaveRequests(true); if (ui.page === 'dashboard') renderDashNilaiHarian(); }, 600);
 
   // Restore saved session on boot
   (async function bootCloudAuth() {
